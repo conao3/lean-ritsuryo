@@ -13,12 +13,12 @@
 </p>
 
 <p align="center">
-  <a href="#インストール">インストール</a> ·
-  <a href="https://github.com/conao3/lean-ritsuryo/releases">リリース</a> ·
-  <a href="#使用例">使用例</a> ·
-  <a href="docs/basis.md">条文と定理の対応</a> ·
-  <a href="docs/interpretation.md">条文の読み方</a> ·
-  <a href="https://aixiv.online/abs/2611.00464">論文</a> ·
+  <a href="#インストール">インストール</a> |
+  <a href="https://github.com/conao3/lean-ritsuryo/releases">リリース</a> |
+  <a href="#使用例">使用例</a> |
+  <a href="docs/basis.md">条文と定理の対応</a> |
+  <a href="docs/interpretation.md">条文の読み方</a> |
+  <a href="https://aixiv.online/abs/2611.00464">論文</a> |
   <a href="README.md">English</a>
 </p>
 
