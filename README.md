@@ -519,7 +519,7 @@ The `Release` workflow makes the GitHub releases. It runs only when dispatched o
 $ gh workflow run release.yml --ref master -f version_bump=patch
 ```
 
-`version_bump` is `patch`, `minor`, or `major`. One run raises the version in `lakefile.toml`, `Main.lean`, and `flake.nix`, checks that `ritsuryo --version` prints it, pushes the version commit to `master` together with the annotated tag `v<version>`, builds the CLI from the tag with the upstream toolchain on GitHub-hosted runners (x86_64-linux, aarch64-linux, aarch64-darwin), runs the library and CLI tests, and attaches the built archives to a new release. The version on `master` is always the latest released one. If a job after the tag push fails, use "Re-run failed jobs" on the same run.
+`version_bump` is `patch`, `minor`, or `major`. One run raises the version in `lakefile.toml`, `Main.lean`, `flake.nix`, and the install example in `README.md` and `README-ja.md`, checks that `ritsuryo --version` prints it, pushes the version commit to `master` together with the annotated tag `v<version>`, builds the CLI from the tag with the upstream toolchain on GitHub-hosted runners (x86_64-linux, aarch64-linux, aarch64-darwin), runs the library and CLI tests, and attaches the built archives to a new release. The version on `master` is always the latest released one. If a job after the tag push fails, use "Re-run failed jobs" on the same run.
 
 ## Layout
 

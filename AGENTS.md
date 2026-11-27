@@ -36,4 +36,4 @@ After adding or renaming a `.lean` file, run `git add -N <file>` before `nix bui
 
 ## Release
 
-Releases run only from the `Release` workflow: `gh workflow run release.yml --ref master -f version_bump=patch` (or `minor`, `major`). The run bumps the version in `lakefile.toml`, `Main.lean`, and `flake.nix`, pushes the commit and the tag `v<version>`, builds the archives, and creates the GitHub Release. Do not edit the version or push tags by hand.
+Releases run only from the `Release` workflow: `gh workflow run release.yml --ref master -f version_bump=patch` (or `minor`, `major`). The run bumps the version in `lakefile.toml`, `Main.lean`, `flake.nix`, and the install example in both READMEs, pushes the commit and the tag `v<version>`, builds the archives, and creates the GitHub Release. Do not edit the version or push tags by hand.

@@ -16,7 +16,7 @@ concurrency:
   group: release
 env:
   PACKAGE: ritsuryo
-  VERSION_FILES: lakefile.toml Main.lean flake.nix
+  VERSION_FILES: lakefile.toml Main.lean flake.nix README.md README-ja.md
   DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
 defaults:
   run:
@@ -72,13 +72,29 @@ jobs:
           sed -i "s/^version = \"$CURRENT\"$/version = \"$VERSION\"/" lakefile.toml
           sed -i "s/^def version : String := \"$CURRENT\"$/def version : String := \"$VERSION\"/" Main.lean
           sed -i "s/^\( *\)version = \"$CURRENT\";$/\1version = \"$VERSION\";/" flake.nix
-          read -ra files <<< "$VERSION_FILES"
-          for file in "${files[@]}"; do
-            if ! grep -q "\"$VERSION\"" "$file"; then
-              echo "::error::$file does not contain $VERSION."
+          for readme in README.md README-ja.md; do
+            sed -i -e "s|/releases/download/v$CURRENT/|/releases/download/v$VERSION/|" \
+              -e "s/^$PACKAGE $CURRENT$/$PACKAGE $VERSION/" "$readme"
+          done
+          while IFS='|' read -r file expected; do
+            if ! grep -qxF "$expected" "$file"; then
+              echo "::error::$file has no line '$expected'."
+              exit 1
+            fi
+          done <<EOF
+          lakefile.toml|version = "$VERSION"
+          Main.lean|def version : String := "$VERSION"
+          flake.nix|            version = "$VERSION";
+          README.md|$PACKAGE $VERSION
+          README-ja.md|$PACKAGE $VERSION
+          EOF
+          for readme in README.md README-ja.md; do
+            if ! grep -qF "/releases/download/v$VERSION/" "$readme"; then
+              echo "::error::$readme has no download URL for v$VERSION."
               exit 1
             fi
           done
+          read -ra files <<< "$VERSION_FILES"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Bump version to $VERSION" -- "${files[@]}"
