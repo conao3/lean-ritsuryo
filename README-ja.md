@@ -504,7 +504,13 @@ v0.5.0 の x86_64-linux のリリースを NixOS（14 ハードウェアスレ�
 
 ## リリースの作り方
 
-GitHub のリリースは `Release` ワークフローが作る。ワークフローは GitHub のランナー（x86_64-linux、aarch64-linux、aarch64-darwin）で上流のツールチェインを使って CLI をビルドし、ライブラリと CLI のテストを実行する。`v*` のタグを push すると、ビルドしたアーカイブをリリースに添付する。
+GitHub のリリースは `Release` ワークフローが作る。ワークフローは `master` で手動実行したときだけ動く。
+
+```console
+$ gh workflow run release.yml --ref master -f version_bump=patch
+```
+
+`version_bump` は `patch`・`minor`・`major` のどれか。1 回の実行で、`lakefile.toml`・`Main.lean`・`flake.nix` の版を上げ、`ritsuryo --version` がその版を出すことを確かめ、版の commit と注釈付きタグ `v<版>` を `master` へ同時に push し、タグから GitHub のランナー（x86_64-linux、aarch64-linux、aarch64-darwin）で上流のツールチェインを使って CLI をビルドし、ライブラリと CLI のテストを実行し、ビルドしたアーカイブを添付したリリースを作る。`master` の版は常に最新のリリースの版になっている。タグの push の後の job が失敗したら、同じ実行の「Re-run failed jobs」で出し直す。
 
 ## 構成
 

@@ -513,7 +513,13 @@ The measurements used to decide how to build (binary size by import style, the d
 
 ## How releases are built
 
-The `Release` workflow makes the GitHub releases. The workflow builds the CLI with the upstream toolchain on GitHub-hosted runners (x86_64-linux, aarch64-linux, aarch64-darwin) and runs the library and CLI tests. When a `v*` tag is pushed, it attaches the built archives to a release.
+The `Release` workflow makes the GitHub releases. It runs only when dispatched on `master`:
+
+```console
+$ gh workflow run release.yml --ref master -f version_bump=patch
+```
+
+`version_bump` is `patch`, `minor`, or `major`. One run raises the version in `lakefile.toml`, `Main.lean`, and `flake.nix`, checks that `ritsuryo --version` prints it, pushes the version commit to `master` together with the annotated tag `v<version>`, builds the CLI from the tag with the upstream toolchain on GitHub-hosted runners (x86_64-linux, aarch64-linux, aarch64-darwin), runs the library and CLI tests, and attaches the built archives to a new release. The version on `master` is always the latest released one. If a job after the tag push fails, use "Re-run failed jobs" on the same run.
 
 ## Layout
 
