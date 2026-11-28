@@ -458,7 +458,7 @@ Lean checks every theorem during `lake build`. No theorem's proof uses `sorry`, 
 | PER-1 | `Period.per1_compute_eq_spec` | the implementation's start date, corresponding day, and last day equal the 民法 140・143 条 spec |
 | PER-2 | `Period.per2_from_beginning` | the 143 条 2 項 formula gives the calendar result for periods starting on the 1st, on 1 January, and on Sunday |
 | PER-3 | `Period.per3_weeks_years` | n weeks equals 7n days; n years equals 12n months |
-| PER-4 | `Period.per4_not_additive`, `Period.per4_bound` | 1 month + 1 month from 2025-01-31 ends on 03-31 but 2 months ends on 03-30; chaining is always 0〜3 days later |
+| PER-4 | `Period.per4_not_additive`, `Period.per4_bound_attained`, `Period.per4_bound` | 1 month + 1 month from 2025-01-31 ends on 03-31 but 2 months ends on 03-30; from 2025-01-29 the chained periods end 3 days later (03-31 against 03-28); chaining is always 0〜3 days later |
 | PER-5 | `Period.per5_monotone` | the last day is monotone in the event date and in the length |
 | PER-6 | `Period.per6_months_from_event` | n months after an event end at the end of the month if the event is a month end, else on the event's day n months later (or that month's end) |
 | PER-7 | `Period.per7_national_tax_general` | 国税通則法 10 条 1 項 gives the same last day as 民法 for days, months, and years |
@@ -479,7 +479,7 @@ Lean checks every theorem during `lake build`. No theorem's proof uses `sorry`, 
 | RND-1 | `Tax.rnd1_floorTo` | flooring to k yen is at most the amount, less than k below it, a multiple of k, idempotent, and monotone |
 | RND-2 | `Tax.rnd2_incidentalFinal` | the 附帯税 rounding (dropped below 1,000 or 5,000 yen) is monotone, at most the amount, and 0 or at least the minimum |
 | CON-1 | `Tax.Consumption.con1_combined_rate` | 7.8% and 6.24% plus 22/78 of themselves are 10% and 8% |
-| CON-2 | `Tax.Consumption.con2_per_rate_rounding` | rounding each of n items and rounding the total differ by at most n − 1 yen, for every rounding mode and price basis |
+| CON-2 | `Tax.Consumption.con2_per_rate_rounding`, `Tax.Consumption.con2_floor_per_item_le`, `Tax.Consumption.con2_ceil_per_rate_le`, `Tax.Consumption.con2_halfUp_either_direction` | rounding each of n items and rounding the total differ by at most n − 1 yen, for every rounding mode and price basis; with floor the per-item sum is never larger than the per-rate tax, with ceiling never smaller, and with half-up it can be either |
 | DEL-1 | `Tax.Delinquency.del1_special_rates_le` | the special 延滞税 rates never exceed 7.3% and 14.6%, and the 利子税 rate never exceeds 7.3% |
 | DEL-2 | `Tax.Delinquency.del2_additive_monotone` | the unfloored amount (the sum over days of tax × rate) is additive over splitting the period, monotone in the tax and the length, and equals the sum over the implementation's segments |
 | PEN-1 | `Tax.Penalty.pen1_no_return_tiers` | the 無申告加算税 tiers of 66 条 3 項 equal the 2 項 wording up to 300万円 and are monotone in the tax |

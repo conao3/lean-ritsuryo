@@ -10,7 +10,8 @@ meta import Ritsuryo.Basis
 
 - PER-2（`per2_from_beginning`）: 月・年・週の初めから起算する期間（第143条第1項）も、第2項の式で暦どおりの結果になる。
 - PER-3（`per3_weeks_years`）: n 週は 7n 日、n 年は 12n か月と同じ末日になる。
-- PER-4（`per4_not_additive`・`per4_bound`）: 1 か月の期間を 2 回つなぐと 2 か月の期間と一致しないことがあり、ずれは 0〜3 日。
+- PER-4（`per4_not_additive`・`per4_bound_attained`・`per4_bound`）: 1 か月の期間を 2 回つなぐと 2 か月の期間と一致しないことがあり、
+  ずれは 0〜3 日。2025年1月29日の起算でずれは上限の 3 日になる。
 - PER-5（`per5_monotone`）: 末日は出来事の日と期間の長さについて単調。
 - PER-6（`per6_months_from_event`）: 出来事から n か月の末日の閉じた式（月末の出来事は n か月後の月末）。
 - PER-7（`per7_national_tax_general`）: 国税通則法第10条第1項の仕様は民法の仕様と同じ末日になる。
@@ -197,6 +198,21 @@ theorem per4_not_additive :
         (nextDate (Civil.expiryFromStartSpec ⟨2025, 1, 31⟩ (.months 1))) (.months 1) =
       ⟨2025, 3, 31⟩ ∧
     Civil.expiryFromStartSpec ⟨2025, 1, 31⟩ (.months 2) = ⟨2025, 3, 30⟩ := by
+  decide
+
+/-- PER-4 の上限 3 日に届く例: 2025年1月29日に起算する 1 か月の期間は2月28日に満了し（2月に29日がないので月の末日）、
+その翌日の3月1日から 1 か月の期間は3月31日に満了する。一方、1月29日に起算する 2 か月の期間は3月28日に満了する。
+つないだ期間の末日は 2 か月の期間の末日の 3 日後で、`per4_bound` の上限と等しい。
+具体的な日付なので `decide` で計算して確かめる。 -/
+@[ritsuryo_proof "PER-4", ritsuryo_basis "民法" "第143条第2項"]
+theorem per4_bound_attained :
+    Civil.expiryFromStartSpec
+        (nextDate (Civil.expiryFromStartSpec ⟨2025, 1, 29⟩ (.months 1))) (.months 1) =
+      ⟨2025, 3, 31⟩ ∧
+    Civil.expiryFromStartSpec ⟨2025, 1, 29⟩ (.months 2) = ⟨2025, 3, 28⟩ ∧
+    toDays (Civil.expiryFromStartSpec
+        (nextDate (Civil.expiryFromStartSpec ⟨2025, 1, 29⟩ (.months 1))) (.months 1)) =
+      toDays (Civil.expiryFromStartSpec ⟨2025, 1, 29⟩ (.months 2)) + 3 := by
   decide
 
 /-- 月が 1〜12 なら、その月の1日は有効な日付になる。 -/

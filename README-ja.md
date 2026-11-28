@@ -449,7 +449,7 @@ CLI はキーが PascalCase の JSON オブジェクトを出力する。
 | PER-1 | `Period.per1_compute_eq_spec` | 実装の起算日、応当日、末日が民法 140 条、143 条の仕様と一致する |
 | PER-2 | `Period.per2_from_beginning` | 1 日、1 月 1 日、日曜日に始まる期間で、143 条 2 項の式が暦の結果と一致する |
 | PER-3 | `Period.per3_weeks_years` | n 週は 7n 日、n 年は 12n か月 |
-| PER-4 | `Period.per4_not_additive`, `Period.per4_bound` | 2025-01-31 から 1 か月 + 1 か月は 03-31 に、2 か月は 03-30 に終わる。つないだ期間はいつも 0〜3 日遅い |
+| PER-4 | `Period.per4_not_additive`, `Period.per4_bound_attained`, `Period.per4_bound` | 2025-01-31 から 1 か月 + 1 か月は 03-31 に、2 か月は 03-30 に終わる。2025-01-29 からはつないだ期間が 3 日遅く終わる (03-31 と 03-28)。つないだ期間はいつも 0〜3 日遅い |
 | PER-5 | `Period.per5_monotone` | 末日は起算点についても長さについても単調 |
 | PER-6 | `Period.per6_months_from_event` | 起算点から n か月の期間は、起算点が月末なら月末に、そうでなければ n か月後の同じ日（なければその月の末日）に終わる |
 | PER-7 | `Period.per7_national_tax_general` | 日、月、年の期間で、国税通則法 10 条 1 項は民法と同じ末日を出す |
@@ -470,7 +470,7 @@ CLI はキーが PascalCase の JSON オブジェクトを出力する。
 | RND-1 | `Tax.rnd1_floorTo` | k 円未満の切捨ては、もとの額以下で、差は k 未満で、k の倍数で、冪等で、単調 |
 | RND-2 | `Tax.rnd2_incidentalFinal` | 附帯税の端数処理（千円未満、五千円未満は切り捨てて 0）は単調で、もとの額以下で、0 か最低額以上 |
 | CON-1 | `Tax.Consumption.con1_combined_rate` | 7.8% と 6.24% に、その 22/78 を足すと 10% と 8% |
-| CON-2 | `Tax.Consumption.con2_per_rate_rounding` | n 件をそれぞれ端数処理した合計と、合計を端数処理した額の差は、どの端数処理でも、税抜と税込のどちらでも n − 1 円以下 |
+| CON-2 | `Tax.Consumption.con2_per_rate_rounding`, `Tax.Consumption.con2_floor_per_item_le`, `Tax.Consumption.con2_ceil_per_rate_le`, `Tax.Consumption.con2_halfUp_either_direction` | n 件をそれぞれ端数処理した合計と、合計を端数処理した額の差は、どの端数処理でも、税抜と税込のどちらでも n − 1 円以下。切捨てでは n 件の合計が合計の税額以下、切上げでは以上になり、四捨五入ではどちらにもなる |
 | DEL-1 | `Tax.Delinquency.del1_special_rates_le` | 延滞税の特例の割合は 7.3% と 14.6% を超えず、利子税の割合は 7.3% を超えない |
 | DEL-2 | `Tax.Delinquency.del2_additive_monotone` | 端数処理前の額（日ごとの税額 × 割合の合計）は期間を分けても変わらず、税額と日数について単調で、実装の区間の合計と一致する |
 | PEN-1 | `Tax.Penalty.pen1_no_return_tiers` | 66 条 3 項の無申告加算税の段階は 300 万円までは 2 項の文言と一致し、税額について単調 |

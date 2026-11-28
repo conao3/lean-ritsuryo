@@ -159,7 +159,7 @@ The three provisions say the period ends on "the next day" (その翌日) and do
 ## 消費税法 第29条、地方税法 第72条の83、消費税法施行令 第70条の10
 
 - The national rates are 7.8% and 6.24%; 地方消費税 is 22/78 of the national tax, so the combined rates are 10% and 8% (CON-1).
-- For an 適格請求書 the tax is computed once per rate on the sum of the prices, tax-exclusive × 10/100 (8/100) or tax-inclusive × 10/110 (8/108), and the fraction is rounded by the issuer's choice of floor, ceiling, or half-up. CON-2 proves that rounding each item instead differs by at most n − 1 yen for n items.
+- For an 適格請求書 the tax is computed once per rate on the sum of the prices, tax-exclusive × 10/100 (8/100) or tax-inclusive × 10/110 (8/108), and the fraction is rounded by the issuer's choice of floor, ceiling, or half-up. CON-2 proves that rounding each item instead differs by at most n − 1 yen for n items; with floor the per-item sum is at most the per-rate tax, with ceiling at least the per-rate tax, and with half-up it can be on either side.
 
 ## 延滞税・利子税（国税通則法 第60条第2項・第64条、租税特別措置法 第93条・第94条・第96条）
 
