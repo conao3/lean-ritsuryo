@@ -429,7 +429,7 @@ The CLI prints a JSON object whose keys are PascalCase.
 - `Steps`: the intermediate values, such as the start date, corresponding day, last day before rollover, skipped days, and tax per bracket.
 - `Basis`: the statute, provision, and e-Gov law ID behind the result.
 - `Assumptions`: the readings and inputs the result depends on.
-- `Data`: the holiday CSV's source, Last-Modified, SHA-256, and year range when holidays were used, and `{}` otherwise.
+- `Data`: `HolidayCsv` (the holiday CSV's source, Last-Modified, SHA-256, and year range) when holidays were used, `SpecialBaseRates` (source and per-year rates) for `delinquency-tax` and `interest-tax`, and `{}` otherwise.
 - `SchemaVersion`.
 
 `--output` picks the output format from `json` (default), `text`, and `table`. `text` is tab-separated like the AWS CLI, and top-level scalars such as `SchemaVersion` are printed last as `KEY<TAB>value` lines.
@@ -544,13 +544,19 @@ Ritsuryo/
     Income.lean, Inheritance.lean    所得税法 89 条, 相続税法 15・16 条 and 民法 900 条
     Consumption.lean                 消費税法 29 条, 施行令 70 条の 10
     Delinquency.lean, Penalty.lean   延滞税・利子税, 加算税
+    BasicDeduction2025.lean          2025 resident basic deduction experiment
     Proofs/                          TAX, RND, CON, DEL, PEN, INH proofs
+  LegalText/                         encoded statute fixtures and read-as rewrite proofs
   Cli/                               JSON, argument parsing, rendering, command tables
 Main.lean                            the ritsuryo CLI
 BasisReport.lean                     lake exe basis-report
+TaxCliffs.lean                       lake exe tax-cliffs
 Tests/, TestMain.lean                lake test
 scripts/                             CSV generator, lint, CLI tests
+  gen_read_as.py                     generate and check Ritsuryo/LegalText/Data.lean
+  test_tax_cliffs.py                 verify lake exe tax-cliffs output
 data/                                the Cabinet Office CSV
+  read-as-cases.json                 source fixtures for the literal read-as experiment
 docs/                                basis.md (generated), interpretation.md, measurements.md
 ```
 
