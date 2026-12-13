@@ -28,6 +28,10 @@ lean-ritsuryo は、日本の法令が定める期間と税額の計算を Lean 
 
 名前は日本最初の成文法体系である律令（律が刑罰、令が行政と民事の規則）に由来する。規則を条文として書き出した体系が、条文を写した仕様に証明を付ける設計と重なるためである。
 
+[2025 年分の基礎控除の実験](docs/interpretation.md#basic-deduction-experiment-2025-residents)では、所得控除と税額計算を組み合わせ、所得の境界を探索し、8 件の逆転をカーネル証明で検証している。`nix develop --command lake exe tax-cliffs` で実行できる。
+
+[字義どおりの読替え実験](docs/interpretation.md#literal-read-as-experiments)もある。カーネルで検査した 9 個の定理で、出入国管理及び難民認定法の 2 版のあいだの表記の不一致と、水産業協同組合法における適用順に依存する置換の連鎖を再現している。これらは符号化した条文についての主張であり、原文データと検査付きの符号化手順を伴う。
+
 扱う条文は次のとおりである。
 
 - 期間：民法 第140条〜第143条、年齢計算ニ関スル法律、国税通則法 第10条、民事訴訟法 第95条、第285条、第313条、第332条、所得税法 第120条
@@ -420,7 +424,7 @@ CLI はキーが PascalCase の JSON オブジェクトを出力する。
 - `Steps`：途中の値。起算日、応当日、繰り下げ前の末日、繰り下げた日、税率の区分ごとの税額など。
 - `Basis`：結果の根拠の法令名、条項、e-Gov の法令 ID。
 - `Assumptions`：結果が依拠する解釈と入力の前提。
-- `Data`：祝日を使ったときの祝日 CSV の取得元、Last-Modified、SHA-256、収録年の範囲。使わなかったときは `{}`。
+- `Data`：祝日を使ったときは `HolidayCsv`（祝日 CSV の取得元、Last-Modified、SHA-256、収録年の範囲）、`delinquency-tax` と `interest-tax` では `SpecialBaseRates`（取得元と年ごとの割合）、それ以外は `{}`。
 - `SchemaVersion`。
 
 出力の形式は `--output` で `json`（既定）、`text`、`table` から選ぶ。`text` は AWS CLI と同じタブ区切りの形式で、`SchemaVersion` などの最上位のスカラーは末尾に `KEY<TAB>value` の行で出力する。
@@ -535,13 +539,19 @@ Ritsuryo/
     Income.lean, Inheritance.lean    所得税法 89 条、相続税法 15 条、16 条と民法 900 条
     Consumption.lean                 消費税法 29 条、施行令 70 条の 10
     Delinquency.lean, Penalty.lean   延滞税と利子税、加算税
+    BasicDeduction2025.lean          2025 年分の居住者の基礎控除の実験
     Proofs/                          TAX、RND、CON、DEL、PEN、INH の証明
+  LegalText/                         符号化した条文データと読替え置換の証明
   Cli/                               JSON、引数の解析、出力の整形、コマンドの表
 Main.lean                            ritsuryo の CLI
 BasisReport.lean                     lake exe basis-report
+TaxCliffs.lean                       lake exe tax-cliffs
 Tests/, TestMain.lean                lake test
 scripts/                             CSV の変換、lint、CLI のテスト
+  gen_read_as.py                     Ritsuryo/LegalText/Data.lean の生成と照合
+  test_tax_cliffs.py                 lake exe tax-cliffs の出力検査
 data/                                内閣府の CSV
+  read-as-cases.json                 字義どおりの読替え実験の原文データ
 docs/                                basis.md（生成）、interpretation.md、measurements.md
 ```
 
