@@ -137,12 +137,16 @@ structure Globals where
   output : OutputFormat := .json
   debug : Bool := false
   version : Bool := false
+  /-- Print the subcommand description without running the calculation. -/
+  describe : Bool := false
 
 /-- 解析の結果、何をするか。バージョンの表示、`help`、サブコマンドの実行のどれか。 -/
 inductive Invocation where
   | version
   /-- `path` はコマンド名とサブコマンド名の並び。空なら最上位の `help` -/
   | help (path : List String)
+  /-- A machine-readable description of a subcommand. -/
+  | describe (cmd : Command) (sub : Subcommand)
   | run (cmd : Command) (sub : Subcommand) (args : Args)
 
 /-- `help` に出す型の説明。 -/
@@ -161,6 +165,31 @@ def typeName : ParamType → String
       | .enum vs => " | ".intercalate vs
       | _ => "value")
 
+/-- Describe a parameter type with stable kind names and structured enum or field metadata. -/
+def describeParamType : ParamType → Json
+  | .date => .obj #[("Kind", .str "date"), ("Format", .str "YYYY-MM-DD")]
+  | .nat => .obj #[("Kind", .str "natural")]
+  | .flag => .obj #[("Kind", .str "boolean")]
+  | .decimal => .obj #[("Kind", .str "decimal"), ("MaxFractionalDigits", .num 1)]
+  | .enum vs => .obj #[("Kind", .str "enum"), ("Values", .arr (vs.toArray.map .str))]
+  | .enumList vs => .obj #[("Kind", .str "enum-list"), ("Values", .arr (vs.toArray.map .str))]
+  | .structList fields =>
+    .obj #[("Kind", .str "structure-list"), ("Fields", .arr (fields.attach.toArray.map fun f =>
+      .obj #[("Name", .str f.val.1), ("Type", describeParamType f.val.2)]))]
+termination_by t => sizeOf t
+decreasing_by
+  rcases f with ⟨⟨k, t⟩, hm⟩
+  have h := List.sizeOf_lt_of_mem hm
+  simp at h ⊢ <;> omega
+
+/-- Describe a subcommand directly from the parameter table used by help and validation. -/
+def describeSubcommand (c : Command) (s : Subcommand) : Json :=
+  let params := s.params.toArray.map fun p =>
+    Json.obj #[("Name", .str p.name), ("Key", .str p.key), ("Required", .bool p.required),
+      ("Description", .str p.help), ("Type", describeParamType p.type)]
+  .obj #[("SchemaVersion", .str "1"), ("Command", .str c.name), ("Subcommand", .str s.name),
+    ("Description", .str s.help), ("Parameters", .arr params), ("OutputExample", s.outputSkeleton)]
+
 /-- `ritsuryo help` の文面。グローバルオプションとコマンドの一覧を出す。 -/
 def topHelp (commands : List Command) : String :=
   let lines := commands.map fun c => s!"    {c.name}\n        {c.help}"
@@ -168,7 +197,8 @@ def topHelp (commands : List Command) : String :=
     "SYNOPSIS\n    ritsuryo [options] <command> <subcommand> [parameters]\n\n" ++
     "GLOBAL OPTIONS\n    --output (string) json | text | table（既定は json）\n" ++
     "    --debug (boolean) 解析したパラメータを標準エラーに出す\n" ++
-    "    --version (boolean) バージョンを出す\n\n" ++
+    "    --version (boolean) バージョンを出す\n" ++
+    "    --describe (boolean) サブコマンドのパラメータと出力例を JSON で出す\n\n" ++
     "AVAILABLE COMMANDS\n" ++ "\n".intercalate lines ++ "\n    help\n"
 
 /-- `ritsuryo <command> help` の文面。サブコマンドの一覧を出す。 -/
@@ -264,17 +294,22 @@ def checkValue (p : Param) (v : Json) : Except CliError Json :=
   | .decimal, _ => bad "小数第1位までの数"
   | .structList fields, .arr xs => do
     let what := "構造体（" ++ ",".intercalate (fields.map (·.1 ++ "=…")) ++ "）の並び"
-    let items ← xs.mapM fun x => match x with
-      | .obj kvs => do
-        let checked ← kvs.mapM fun (k, fv) => match fields.find? (·.1 == k) with
-          | some (_, t) => match checkField t fv with
-            | some fv' => pure (k, fv')
-            | none => throw (usageError s!"--{p.name} の {k} の値が正しくない")
-          | none => throw (usageError s!"--{p.name} に {k} というフィールドはない")
-        for (k, _) in fields do
-          if !(checked.any (·.1 == k)) then throw (usageError s!"--{p.name} の {k} がない")
-        pure (Json.obj checked)
-      | _ => bad what
+    let mut items : Array Json := #[]
+    for x in xs do
+      let item := s!"--{p.name} の {items.size + 1} 番目"
+      let .obj kvs := x | throw (usageError s!"{item} は {what} の要素ではない")
+      let mut checked : Array (String × Json) := #[]
+      for (k, fv) in kvs do
+        let some (_, t) := fields.find? (·.1 == k)
+          | throw (usageError s!"{item} に {k} というフィールドはない")
+        if checked.any (·.1 == k) then
+          throw (usageError s!"{item} の {k} が重複している")
+        let some fv' := checkField t fv
+          | throw (usageError s!"{item} の {k} の値が正しくない")
+        checked := checked.push (k, fv')
+      for (k, _) in fields do
+        if !(checked.any (·.1 == k)) then throw (usageError s!"{item} の {k} がない")
+      items := items.push (.obj checked)
     pure (.arr items)
   | .structList fields, _ => bad ("構造体（" ++ ",".intercalate (fields.map (·.1 ++ "=…")) ++ "）の並び")
 
@@ -296,40 +331,32 @@ def readValue (raw : String) : IO String := do
       throw (IO.userError s!"{path} を読めない: {e}")
   else return raw
 
-/-- コマンドラインで `--name` の後に続いた値の並びを、パラメータの型に合わせて 1 つの JSON にする。
-並びと構造体の並びは、`file://` の値を JSON として読む。 -/
+/-- Parse a list from an inline JSON array, a JSON file, or the usual shell tokens. -/
 def fromCli (p : Param) (values : List String) : IO (Except CliError Json) := do
+  match p.type with
+  | .enumList _ | .structList _ =>
+    if let [raw] := values then
+      if raw.startsWith "file://" || (raw.trimAsciiStart.toString.startsWith "[") then
+        let content ← readValue raw
+        return match Json.parse content with
+          | .ok j => checkValue p j
+          | .error e => .error (usageError s!"--{p.name} の JSON を解析できない: {e}")
+  | _ => pure ()
   match p.type with
   | .flag =>
     if values.isEmpty then return .ok (.bool true)
     else return .error (usageError s!"--{p.name} は値を取らない")
   | .enumList _ =>
-    match values with
-    | [] => return .error (usageError s!"--{p.name} に値がない")
-    | [single] =>
-      if single.startsWith "file://" then
-        let content ← readValue single
-        match Json.parse content with
-        | .ok j => return checkValue p j
-        | .error e => return .error (usageError s!"--{p.name} の JSON を解析できない: {e}")
-      else return checkValue p (.arr #[.str single])
-    | vs => return checkValue p (.arr (vs.toArray.map .str))
+    if values.isEmpty then return .error (usageError s!"--{p.name} に値がない")
+    return checkValue p (.arr (values.toArray.map .str))
   | .structList _ =>
-    match values with
-    | [] => return .error (usageError s!"--{p.name} に値がない")
-    | [single] =>
-      if single.startsWith "file://" then
-        let content ← readValue single
-        match Json.parse content with
-        | .ok j => return checkValue p j
-        | .error e => return .error (usageError s!"--{p.name} の JSON を解析できない: {e}")
-      else match parseShorthand single with
-        | some j => return checkValue p (.arr #[j])
-        | none => return .error (usageError s!"--{p.name} の shorthand 構文 {single} を解析できない")
-    | vs =>
-      match vs.mapM parseShorthand with
-      | some js => return checkValue p (.arr js.toArray)
-      | none => return .error (usageError s!"--{p.name} の shorthand 構文を解析できない")
+    if values.isEmpty then return .error (usageError s!"--{p.name} に値がない")
+    let mut items : Array Json := #[]
+    for raw in values do
+      let some j := parseShorthand raw | return .error (usageError
+        s!"--{p.name} の {items.size + 1} 番目の shorthand 構文を解析できない")
+      items := items.push j
+    return checkValue p (.arr items)
   | _ =>
     match values with
     | [v] => return checkValue p (.str (← readValue v))
@@ -364,6 +391,7 @@ partial def scan (args : List String) (acc : RawArgs) : Except CliError RawArgs 
   | ["--output"] => .error (usageError "--output に値がない")
   | "--debug" :: rest => scan rest { acc with globals := { acc.globals with debug := true } }
   | "--version" :: rest => scan rest { acc with globals := { acc.globals with version := true } }
+  | "--describe" :: rest => scan rest { acc with globals := { acc.globals with describe := true } }
   | a :: rest =>
     if isOption a then
       let values := rest.takeWhile (!isOption ·)
@@ -411,6 +439,18 @@ def parse (commands : List Command) (argv : List String) :
   | .error e => return .error e
   | .ok raw =>
     let g := raw.globals
+    if g.describe then
+      let [c, s] := raw.positionals.toList | return .error (usageError
+        "--describe はコマンドとサブコマンドを指定して使う")
+      let some cmd := commands.find? (·.name == c) | return .error (usageError
+        s!"コマンド {c} はない。ritsuryo help で一覧を出す")
+      let some sub := cmd.subcommands.find? (·.name == s) | return .error (usageError
+        s!"サブコマンド {s} はない。ritsuryo {c} help で一覧を出す")
+      if !raw.params.isEmpty || g.version || g.debug then
+        return .error (usageError "--describe は計算パラメータ、--version、--debug と併用できない")
+      if let .json := g.output then
+        return .ok (g, .describe cmd sub)
+      return .error (usageError "--describe の出力形式は JSON のみ")
     match raw.positionals.toList with
     | [] =>
       if g.version then return .ok (g, .version)

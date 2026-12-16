@@ -271,14 +271,18 @@ def consumptionTaxCommand : Command :=
 def ratesSource : String :=
   "https://www.nta.go.jp/taxes/shiraberu/taxanswer/osirase/9205.htm"
 
-/-- `--special-base-rates` で渡された年の割合を表の前に置いた、年ごとの特例基準割合の表。 -/
+/-- Build the effective special base rate table, with one rate per year. -/
 def ratesTable (a : Args) : Except CliError (List (Int × Nat)) := do
-  let given ← (itemsArg a "SpecialBaseRates").toList.mapM fun j => do
+  let mut given : Array (Int × Nat) := #[]
+  for j in itemsArg a "SpecialBaseRates" do
     let some (.num y) := j.get? "Year" | throw (usageError "--special-base-rates の Year がない")
     let some (.str r) := j.get? "Rate" | throw (usageError "--special-base-rates の Rate がない")
     let some t := parseTenths r | throw (usageError s!"--special-base-rates の Rate {r} が正しくない")
-    pure (y, t)
-  return given ++ Delinquency.specialBaseRates
+    if given.any (·.1 == y) then
+      throw (usageError s!"--special-base-rates の Year {y} が重複している")
+    given := given.push (y, t)
+  let defaults := Delinquency.specialBaseRates.filter fun (y, _) => !(given.any (·.1 == y))
+  return given.toList ++ defaults
 
 /-- 期間に含まれる年の割合がすべて表にあることを確かめ、年から割合を引く関数を返す。 -/
 def ratesFor (table : List (Int × Nat)) (start : Int) (n : Nat) : Except CliError (Int → Nat) := do
@@ -336,6 +340,7 @@ def computeInterestTax (a : Args) : Except CliError Json := do
   let some tax := a.nat? "Tax" | throw (usageError "--tax は必須")
   let fromDate ← dateArg a "FromDate"
   let toDate ← dateArg a "ToDate"
+  if toDate < fromDate then throw (usageError "--to-date は --from-date 以後の日を渡す")
   let table ← ratesTable a
   let start := fromDate.toDays + 1
   let n := (toDate.toDays - fromDate.toDays).toNat

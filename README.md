@@ -74,7 +74,7 @@ With Nix, `nix run github:conao3/lean-ritsuryo -- help` runs it.
 
 ## Examples
 
-Every command prints a JSON object with `Result`, `Steps`, `Basis`, `Assumptions`, `Data`, and `SchemaVersion` (see [Output](#output)).
+Every calculation subcommand prints a JSON object with `Result`, `Steps`, `Basis`, `Assumptions`, `Data`, and `SchemaVersion` (see [Output](#output)).
 
 The examples below pipe the output to `jq` to pick out only part of it. The outputs are copied as the commands printed them.
 
@@ -398,7 +398,7 @@ $ ritsuryo [global options] <command> <subcommand> [--parameter value ...]
 
 - Parameters are `--kebab-case`. Booleans are `--flag` / `--no-flag`, and lists are space-separated.
 - A value starting with `file://` is read from that file.
-- Structure lists take the shorthand syntax (`--items Price=1000,Rate=standard Price=540,Rate=reduced`) or JSON.
+- List parameters accept separate shell arguments, a single quoted JSON array, or a JSON array read from `file://`. For structure lists, use shorthand such as `--items Price=1000,Rate=standard Price=540,Rate=reduced` or an array of JSON objects. Each object must contain each declared field exactly once. JSON numbers must be integers; pass fractions such as `"1.8"` as strings for decimal parameters.
 - `help` works at every level: `ritsuryo help`, `ritsuryo period help`, `ritsuryo period compute-expiry help`.
 
 | command | subcommand | Computes |
@@ -421,6 +421,19 @@ $ ritsuryo [global options] <command> <subcommand> [--parameter value ...]
 | `interest-tax` | `compute-tax` | 利子税 over a period |
 | `penalty-tax` | `compute-tax` | 過少申告加算税, 無申告加算税, 不納付加算税, and 重加算税 by the timing of the return or payment |
 
+### Describe a subcommand
+
+Use `--describe` to inspect a subcommand without providing its calculation inputs or running it:
+
+```console
+$ ritsuryo consumption-tax compute-invoice-tax --describe | jq .Parameters
+```
+
+The output is always JSON. It contains the command names, parameter names and PascalCase keys,
+required flags, types (including allowed values and structure fields), and an illustrative
+`OutputExample` from the help text. That example is not the result of a calculation.
+Use the regular help for constraints that depend on more than one parameter.
+
 ### Output
 
 The CLI prints a JSON object whose keys are PascalCase.
@@ -431,6 +444,8 @@ The CLI prints a JSON object whose keys are PascalCase.
 - `Assumptions`: the readings and inputs the result depends on.
 - `Data`: `HolidayCsv` (the holiday CSV's source, Last-Modified, SHA-256, and year range) when holidays were used, `SpecialBaseRates` (source and per-year rates) for `delinquency-tax` and `interest-tax`, and `{}` otherwise.
 - `SchemaVersion`.
+
+For `--special-base-rates`, provide at most one override per year. `Data.SpecialBaseRates.Years` lists each effective rate once, with overrides replacing built-in rates for the same year. For `interest-tax`, an end date before the start date is a parameter error; equal dates produce a zero-day period.
 
 `--output` picks the output format from `json` (default), `text`, and `table`. `text` is tab-separated like the AWS CLI, and top-level scalars such as `SchemaVersion` are printed last as `KEY<TAB>value` lines.
 
@@ -484,6 +499,7 @@ Lean checks every theorem during `lake build`. No theorem's proof uses `sorry`, 
 | CON-2 | `Tax.Consumption.con2_per_rate_rounding`, `Tax.Consumption.con2_floor_per_item_le`, `Tax.Consumption.con2_ceil_per_rate_le`, `Tax.Consumption.con2_halfUp_either_direction` | rounding each of n items and rounding the total differ by at most n − 1 yen, for every rounding mode and price basis; with floor the per-item sum is never larger than the per-rate tax, with ceiling never smaller, and with half-up it can be either |
 | DEL-1 | `Tax.Delinquency.del1_special_rates_le` | the special 延滞税 rates never exceed 7.3% and 14.6%, and the 利子税 rate never exceeds 7.3% |
 | DEL-2 | `Tax.Delinquency.del2_additive_monotone` | the unfloored amount (the sum over days of tax × rate) is additive over splitting the period, monotone in the tax and the length, and equals the sum over the implementation's segments |
+| DEL-3 | `Tax.Delinquency.del3_no_accrual_by_legal_due_date` | payment on or before the statutory due date produces zero accrual days, no rate segments, and zero delinquency tax |
 | PEN-1 | `Tax.Penalty.pen1_no_return_tiers` | the 無申告加算税 tiers of 66 条 3 項 equal the 2 項 wording up to 300万円 and are monotone in the tax |
 | INH-1 | `Tax.Inheritance.inh1_statutory_shares` | the 民法 900 条 shares are positive and sum to 1, and a half-blood sibling gets half of a full-blood sibling |
 

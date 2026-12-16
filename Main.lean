@@ -51,6 +51,9 @@ def run (argv : List String) : IO UInt32 := do
           | some sub => IO.print (subcommandHelp cmd sub)
           | none => return 252
         return 0
+    | .describe cmd sub =>
+      IO.println (Json.pretty (describeSubcommand cmd sub))
+      return 0
     | .run _ sub args =>
       if g.debug then
         IO.eprintln (Json.pretty (.obj args.values))

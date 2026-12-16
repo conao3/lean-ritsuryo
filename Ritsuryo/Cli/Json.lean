@@ -177,9 +177,11 @@ partial def parseString : ParseM String := do
           let lo ← hex4
           if !(0xDC00 ≤ lo && lo < 0xE000) then throw "invalid surrogate pair"
           loop (acc.push (Char.ofNat (0x10000 + (hi - 0xD800) * 0x400 + (lo - 0xDC00))))
+        else if 0xDC00 ≤ hi && hi < 0xE000 then throw "unpaired low surrogate"
         else loop (acc.push (Char.ofNat hi))
       | _ => throw "invalid escape"
     | some c =>
+      if c.toNat < 0x20 then throw "unescaped control character in string"
       advance
       loop (acc.push c)
   loop ""
@@ -191,6 +193,7 @@ partial def parseNumber : ParseM Int := do
       advance
       pure true
     else pure false
+  let leadingZero := (← peek?) == some '0'
   let rec digits (acc : Nat) (count : Nat) : ParseM (Nat × Nat) := do
     match ← peek? with
     | some c =>
@@ -201,6 +204,7 @@ partial def parseNumber : ParseM Int := do
     | none => return (acc, count)
   let (v, count) ← digits 0 0
   if count == 0 then throw "invalid number"
+  if leadingZero && count > 1 then throw "leading zeros are not allowed in JSON numbers"
   match ← peek? with
   | some '.' => throw "only integers are accepted"
   | some 'e' => throw "only integers are accepted"

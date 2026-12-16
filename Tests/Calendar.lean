@@ -37,12 +37,17 @@ def examples : TestM Unit := do
   check "2023 is not a leap year" (!isLeapYear 2023)
   check "1900 is not a leap year" (!isLeapYear 1900)
   check "2000 is a leap year" (isLeapYear 2000)
+  check "0000 is a leap year in the proleptic calendar" (isLeapYear 0)
+  check "-0100 is not a leap year in the proleptic calendar" (!isLeapYear (-100))
+  check "-0400 is a leap year in the proleptic calendar" (isLeapYear (-400))
   check "2024-02-29 is valid" (decide (d 2024 2 29).Valid)
   check "2023-02-29 is not valid" (!decide (d 2023 2 29).Valid)
   check "2026-04-31 is not valid" (!decide (d 2026 4 31).Valid)
   checkEq "1970-01-01 is day 0" (toDays (d 1970 1 1)) 0
   checkEq "2026-11-02 day number" (toDays (d 2026 11 2)) 20759
   checkEq "1600-01-01 day number" (toDays (d 1600 1 1)) (-135140)
+  checkEq "day number round-trip across era zero" (ofDays (toDays (d (-1) 12 31))) (d (-1) 12 31)
+  checkEq "the day after -0001-12-31 is 0000-01-01" (nextDate (d (-1) 12 31)) (d 0 1 1)
   checkEq "next of 2023-12-31" (nextDate (d 2023 12 31)) (d 2024 1 1)
   checkEq "next of 2024-02-28" (nextDate (d 2024 2 28)) (d 2024 2 29)
   checkEq "next of 2023-02-28" (nextDate (d 2023 2 28)) (d 2023 3 1)

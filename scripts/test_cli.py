@@ -83,6 +83,36 @@ def build_cases(last_year):
             0,
             {"Result.Weekday": "saturday", "Result.NationalHoliday": None},
         ),
+        (
+            "century leap day",
+            "period compute-expiry --event-date 2000-01-30 --months 1",
+            0,
+            {"Result.ExpiryDate": "2000-02-29", "Steps.CorrespondingDate": None},
+        ),
+        (
+            "month-end clamp in a non-leap century",
+            "period compute-expiry --event-date 2100-01-30 --months 1",
+            0,
+            {"Result.ExpiryDate": "2100-02-28", "Steps.CorrespondingDate": None},
+        ),
+        (
+            "pre-2007 holiday rules do not extend the substitute past May 5",
+            "holiday check-holiday --date 2003-05-06",
+            0,
+            {"Result.NationalHoliday": None},
+        ),
+        (
+            "revised holiday rules extend the substitute past May 5",
+            "holiday check-holiday --date 2008-05-06",
+            0,
+            {"Result.NationalHoliday.Class": "substitute-holiday"},
+        ),
+        (
+            "sandwich holiday classification",
+            "holiday check-holiday --date 2026-09-22",
+            0,
+            {"Result.NationalHoliday.Class": "citizens-holiday"},
+        ),
         ("missing command", "", 252, {}),
         ("unknown command", "tax compute-tax", 252, {}),
         (
@@ -177,6 +207,26 @@ def build_cases(last_year):
             {"Result.InterestTax": 8100},
         ),
         (
+            "delinquency tax paid early",
+            "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
+            "--payment-date 2026-03-15",
+            0,
+            {"Result.DelinquencyTax": 0, "Steps.Days": 0, "Steps.Segments": []},
+        ),
+        (
+            "delinquency tax paid on the legal deadline",
+            "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
+            "--payment-date 2026-03-16",
+            0,
+            {"Result.DelinquencyTax": 0, "Steps.Days": 0, "Steps.Segments": []},
+        ),
+        (
+            "empty interest period needs no rate",
+            "interest-tax compute-tax --tax 10000 --from-date 2030-01-01 --to-date 2030-01-01",
+            0,
+            {"Result.InterestTax": 0, "Steps.Days": 0, "Steps.Segments": []},
+        ),
+        (
             "penalty tax",
             "penalty-tax compute-tax --kind underpayment --tax 1200000 --timely-tax 1000000",
             0,
@@ -203,6 +253,18 @@ def build_cases(last_year):
         (
             "nonexistent date",
             "age compute-age --birth-date 2001-02-29 --as-of 2002-01-01",
+            254,
+            {},
+        ),
+        (
+            "non-leap century date",
+            "holiday check-holiday --date 1900-02-29",
+            254,
+            {},
+        ),
+        (
+            "zero day",
+            "period compute-expiry --event-date 2026-01-00 --days 1",
             254,
             {},
         ),
@@ -250,6 +312,185 @@ def lookup(obj, path):
     return obj
 
 
+def check_input_and_describe(tmp):
+    """Exercise inline and file inputs, detailed errors, and the command description."""
+    invoice_args = ["consumption-tax", "compute-invoice-tax", "--items"]
+    interest_args = ["interest-tax", "compute-tax", "--tax", "3000000"]
+    items = r' [{"Price":1000,"Rate":"\u0073tandard"},{"Price":540,"Rate":"reduced"}]'
+    (tmp / "items.json").write_text(items, encoding="utf-8")
+    (tmp / "bad-items.json").write_text(
+        '[{"Price":1000,"Price":540,"Rate":"standard"}]', encoding="utf-8"
+    )
+    expected_invoice = {"Result.TotalTax": 143}
+    results = [
+        ("inline invoice JSON", [*invoice_args, items], expected_invoice),
+        ("file invoice JSON", [*invoice_args, "file://items.json"], expected_invoice),
+        (
+            "inline enum list",
+            [
+                "holiday",
+                "check-holiday",
+                "--date",
+                "2026-11-21",
+                "--holiday-classes",
+                '["saturday"]',
+            ],
+            {
+                "Result.Rules": [
+                    {"RolloverRule": rule, "IsHoliday": True}
+                    for rule in ["civil-142", "civil-procedure-95", "national-tax-10"]
+                ]
+            },
+        ),
+        (
+            "effective override",
+            [
+                *interest_args,
+                "--from-date",
+                "2026-03-16",
+                "--to-date",
+                "2026-05-31",
+                "--special-base-rates",
+                '[{"Year":2026,"Rate":"2.0"}]',
+            ],
+            {"Result.InterestTax": 9300},
+        ),
+        (
+            "describe without required calculation inputs",
+            ["consumption-tax", "compute-invoice-tax", "--describe"],
+            {
+                "Command": "consumption-tax",
+                "Subcommand": "compute-invoice-tax",
+                "OutputExample.SchemaVersion": "1",
+            },
+        ),
+    ]
+    rejected = [
+        (
+            "duplicate shorthand field",
+            [*invoice_args, "Price=105,Price=110,Rate=standard"],
+            ("--items", "1 番目", "Price"),
+        ),
+        (
+            "duplicate file JSON field",
+            [*invoice_args, "file://bad-items.json"],
+            ("--items", "1 番目", "Price"),
+        ),
+        (
+            "unknown field in second item",
+            [
+                *invoice_args,
+                '[{"Price":1,"Rate":"standard"},{"Cost":1,"Rate":"standard"}]',
+            ],
+            ("--items", "2 番目", "Cost"),
+        ),
+        (
+            "missing field in second item",
+            [*invoice_args, '[{"Price":1,"Rate":"standard"},{"Price":1}]'],
+            ("--items", "2 番目", "Rate"),
+        ),
+        (
+            "leading zero",
+            [*invoice_args, '[{"Price":01,"Rate":"standard"}]'],
+            ("--items", "leading zeros"),
+        ),
+        (
+            "JSON fractional amount",
+            [*invoice_args, '[{"Price":1.5,"Rate":"standard"}]'],
+            ("--items", "only integers"),
+        ),
+        (
+            "unescaped JSON newline",
+            [*invoice_args, '[{"Price":1,"Rate":"stan\ndard"}]'],
+            ("--items", "unescaped control character"),
+        ),
+        (
+            "unpaired low surrogate",
+            [*invoice_args, r'[{"Price":1,"Rate":"\uDC00"}]'],
+            ("--items", "unpaired low surrogate"),
+        ),
+        (
+            "duplicate override year",
+            [
+                *interest_args,
+                "--from-date",
+                "2026-03-16",
+                "--to-date",
+                "2026-05-31",
+                "--special-base-rates",
+                "Year=2026,Rate=1.8",
+                "Year=2026,Rate=2.0",
+            ],
+            ("--special-base-rates", "Year 2026"),
+        ),
+        (
+            "reversed interest period",
+            [*interest_args, "--from-date", "2026-05-31", "--to-date", "2026-03-16"],
+            ("--to-date", "--from-date"),
+        ),
+        (
+            "describe rejects calculation inputs without opening files",
+            [
+                "consumption-tax",
+                "compute-invoice-tax",
+                "--describe",
+                "--items",
+                "file://absent.json",
+            ],
+            ("--describe", "計算パラメータ"),
+        ),
+        (
+            "describe requires a command and subcommand",
+            ["consumption-tax", "--describe"],
+            ("--describe", "サブコマンド"),
+        ),
+        (
+            "describe always emits JSON",
+            [
+                "consumption-tax",
+                "compute-invoice-tax",
+                "--describe",
+                "--output",
+                "table",
+            ],
+            ("--describe", "JSON"),
+        ),
+    ]
+    failures = []
+    for name, args, expect in results:
+        p = run(args, cwd=tmp)
+        if p.returncode != 0 or p.stderr:
+            failures.append(f"{name}: exit {p.returncode}: {p.stderr.strip()}")
+            continue
+        try:
+            out = json.loads(p.stdout)
+            assert out["SchemaVersion"] == "1"
+            assert all(lookup(out, path) == value for path, value in expect.items())
+            if name == "effective override":
+                rows = lookup(out, "Data.SpecialBaseRates.Years")
+                assert [r["Rate"] for r in rows if r["Year"] == 2026] == ["2.0%"]
+            if name == "describe without required calculation inputs":
+                param = next(p for p in out["Parameters"] if p["Name"] == "items")
+                assert param["Key"] == "Items" and param["Required"] is True
+                assert param["Type"] == {
+                    "Kind": "structure-list",
+                    "Fields": [
+                        {"Name": "Price", "Type": {"Kind": "natural"}},
+                        {
+                            "Name": "Rate",
+                            "Type": {"Kind": "enum", "Values": ["standard", "reduced"]},
+                        },
+                    ],
+                }
+        except (AssertionError, ValueError, KeyError, StopIteration):
+            failures.append(f"{name}: unexpected output {p.stdout.strip()}")
+    for name, args, messages in rejected:
+        p = run(args, cwd=tmp)
+        if p.returncode != 252 or p.stdout or not all(m in p.stderr for m in messages):
+            failures.append(f"{name}: exit {p.returncode}: {p.stderr.strip()}")
+    return len(results) + len(rejected), failures
+
+
 def main():
     """すべてのケースを実行して結果を出し、失敗があれば 1 を返す。"""
     if BIN is None:
@@ -294,6 +535,8 @@ def main():
                 failures.append(f"{name}: exit {p.returncode}: {p.stderr.strip()}")
             elif json.loads(p.stdout)["Result"]["AttainmentDate"] != value:
                 failures.append(f"{name}: unexpected {p.stdout}")
+        input_checks, input_failures = check_input_and_describe(tmp)
+        failures.extend(input_failures)
         next_year = holiday_last_year() + 1
         csv_file = tmp / "syukujitsu.csv"
         csv_file.write_bytes(
@@ -336,7 +579,7 @@ def main():
         p = run(path)
         if p.returncode != 0 or not p.stdout:
             failures.append(f"{' '.join(path)}: exit {p.returncode}")
-    total = len(CASES) + len(checks) + 10
+    total = len(CASES) + len(checks) + input_checks + 10
     for f in failures:
         print(f"  FAIL {f}", file=sys.stderr)
     print(f"cli: {total - len(failures)} passed, {len(failures)} failed")

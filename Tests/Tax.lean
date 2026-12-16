@@ -102,6 +102,12 @@ def delinquency : TestM Unit := do
   let r := Delinquency.delinquencyTax rates 1000000 (d 2026 3 16) (d 2026 3 16) (d 2026 7 31)
   checkEq "区間の額: 61 日 × 2.8% と 76 日 × 9.1%（一円未満切捨て）" r.amounts [4679, 18947]
   checkEq "合計 23,626 円の百円未満を切り捨てて 23,600 円" r.total 23600
+  let due := d 2026 3 16
+  for payment in [d 2026 3 15, due] do
+    let paid := Delinquency.delinquencyTax (fun _ => 100) 1000000 due due payment
+    checkEq s!"no days of delinquency for payment on {payment}" paid.days 0
+    check s!"no rate segments for payment on {payment}" paid.segments.isEmpty
+    checkEq s!"no delinquency tax for payment on {payment}" paid.total 0
   let small := Delinquency.delinquencyTax rates 19999 (d 2026 3 16) (d 2026 3 16) (d 2026 4 30)
   checkEq "税額 19,999 円は一万円未満を切り捨てて 10,000 円を基礎にする" small.base 10000
   checkEq "合計が千円未満なら延滞税は 0" small.total 0

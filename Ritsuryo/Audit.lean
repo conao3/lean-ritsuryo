@@ -28,7 +28,7 @@ def requiredProofIds : List String :=
    "PER-1", "PER-2", "PER-3", "PER-4", "PER-5", "PER-6", "PER-7",
    "AGE-1", "AGE-2", "ROL-1", "ROL-2", "ROL-3", "HOL-1", "HOL-2", "HOL-C1", "HOL-C2",
    "TAX-1", "TAX-2", "TAX-3", "TAX-4", "TAX-5", "RND-1", "RND-2", "CON-1", "CON-2",
-   "DEL-1", "DEL-2", "PEN-1", "INH-1"]
+   "DEL-1", "DEL-2", "DEL-3", "PEN-1", "INH-1"]
 
 /-- 定理が依存してよい公理。Lean の標準的な古典論理の 3 つに限る。 -/
 def allowedAxioms : List Name :=

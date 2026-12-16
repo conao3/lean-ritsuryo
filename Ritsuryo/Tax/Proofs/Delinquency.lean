@@ -4,7 +4,7 @@ public import Ritsuryo.Tax.Delinquency
 meta import Ritsuryo.Basis
 
 /-!
-# 延滞税・利子税の証明（DEL-1、DEL-2）
+# 延滞税・利子税の証明（DEL-1〜DEL-3）
 -/
 
 public section
@@ -87,5 +87,15 @@ theorem del2_additive_monotone (base base' : Nat) (rateAt : Int → Nat) (bandAt
   · simp only [segments, segmentsRaw, List.map_reverse, List.sum_reverse_nat]
     have := segmentsRaw_foldl base bandAt rateAt start n []
     simpa [segmentsRaw] using this
+
+/-- No delinquency tax accrues on or before the statutory payment deadline (DEL-3).
+The date difference truncates to zero days, so there are no segments or tax to round. -/
+@[ritsuryo_proof "DEL-3", ritsuryo_basis "国税通則法" "第60条第2項"]
+theorem del3_no_accrual_by_legal_due_date (rates : Int → Nat) (tax : Nat)
+    (legalDueDate dueDate paymentDate : Date) (h : paymentDate.toDays ≤ legalDueDate.toDays) :
+    let result := delinquencyTax rates tax legalDueDate dueDate paymentDate
+    result.days = 0 ∧ result.segments = [] ∧ result.total = 0 := by
+  have hdays : (paymentDate.toDays - legalDueDate.toDays).toNat = 0 := by omega
+  simp [delinquencyTax, hdays, computeWith, segments, interestFinal, incidentalFinal]
 
 end Ritsuryo.Tax.Delinquency
