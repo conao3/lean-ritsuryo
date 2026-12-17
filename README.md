@@ -377,14 +377,19 @@ $ ritsuryo consumption-tax compute-invoice-tax --items file://items.json --round
 ## Development
 
 ```console
-$ nix develop                # Lean 4.35.0 (lake), make, python3, hyperfine
-$ make check                 # format, lint, holiday data check, lake build (proofs), tests, basis report and axiom audit
+$ nix develop                # Lean 4.35.0 (lake), leankeel, make, python3, hyperfine
+$ make check                 # format, lint, holiday data check, proofs, proof hygiene, tests, basis report and axiom audit
 $ make basis                 # regenerate docs/basis.md from the @[ritsuryo_basis] attributes
 $ make holidays              # regenerate Ritsuryo/Holiday/Data/Generated.lean from data/syukujitsu.csv
 $ make fetch-holidays        # download the Cabinet Office CSV, then regenerate
 $ nix build                  # build the CLI into ./result/bin/ritsuryo
 $ nix run . -- help
 ```
+
+In CI and the dev shell, `make check` runs `lake build --wfail` and
+[leankeel](https://github.com/conao3/rust-leankeel) on the library, executables and tests.
+The rules in `leankeel.toml` forbid proof holes, custom or nonstandard axioms, unsafe
+declarations, external declarations and `implemented_by` overrides.
 
 Running `lake build` after deleting the build output checks every proof in about 26 s.
 

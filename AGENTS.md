@@ -38,6 +38,10 @@ $ nix develop --command make check
 $ nix build
 ```
 
+`make check` runs `lake build --wfail` followed by `leankeel` under the six deny rules
+in `leankeel.toml`. Keep the Makefile paths inclusive of all library, executable and test
+modules, including root files. CI runs the same check.
+
 After adding or renaming a `.lean` file, run `git add -N <file>` before `nix build` (the flake only sees tracked files). After changing an attribute, regenerate the report with `make basis`.
 
 ## Release
