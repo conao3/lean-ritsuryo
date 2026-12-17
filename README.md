@@ -65,9 +65,9 @@ The comments in the source are in Japanese. The header of each file lists the pr
 Download the archive for your platform from the [releases](https://github.com/conao3/lean-ritsuryo/releases). There are 3: x86_64-linux, aarch64-linux, and aarch64-darwin. The `ritsuryo` binary inside runs as long as the C library is there.
 
 ```console
-$ curl -sSfL https://github.com/conao3/lean-ritsuryo/releases/download/v0.5.0/ritsuryo-x86_64-linux.tar.gz | tar -xz
+$ curl -sSfL https://github.com/conao3/lean-ritsuryo/releases/download/v0.5.1/ritsuryo-x86_64-linux.tar.gz | tar -xz
 $ ./ritsuryo --version
-ritsuryo 0.5.0
+ritsuryo 0.5.1
 ```
 
 With Nix, `nix run github:conao3/lean-ritsuryo -- help` runs it.

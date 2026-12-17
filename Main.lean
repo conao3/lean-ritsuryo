@@ -16,7 +16,7 @@ import Ritsuryo.Cli.Render
 open Ritsuryo.Cli
 
 /-- `ritsuryo --version` で出すバージョン。 -/
-def version : String := "0.5.0"
+def version : String := "0.5.1"
 
 /-- 出力の JSON を `--output` の形式の文字列にする。`title` は `table` の題。 -/
 def render (fmt : OutputFormat) (title : String) (j : Json) : String :=

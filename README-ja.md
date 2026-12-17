@@ -60,9 +60,9 @@ lean-ritsuryo は、日本の法令が定める期間と税額の計算を Lean 
 [リリース](https://github.com/conao3/lean-ritsuryo/releases)から、使う環境に合うアーカイブをダウンロードする。アーカイブは x86_64-linux、aarch64-linux、aarch64-darwin の 3 種類がある。中の `ritsuryo` は C ライブラリがあれば動く。
 
 ```console
-$ curl -sSfL https://github.com/conao3/lean-ritsuryo/releases/download/v0.5.0/ritsuryo-x86_64-linux.tar.gz | tar -xz
+$ curl -sSfL https://github.com/conao3/lean-ritsuryo/releases/download/v0.5.1/ritsuryo-x86_64-linux.tar.gz | tar -xz
 $ ./ritsuryo --version
-ritsuryo 0.5.0
+ritsuryo 0.5.1
 ```
 
 Nix を使う場合は `nix run github:conao3/lean-ritsuryo -- help` で実行できる。
