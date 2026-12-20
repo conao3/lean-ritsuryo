@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="lean-ritsuryo — Japanese statutory computation, with proofs" width="880">
+  <img src="docs/assets/banner.png" alt="ritsuryo — Japanese statutory computation, with proofs" width="880">
 </p>
 
 <p align="center"><strong>日本の法令の計算を、証明付きで</strong></p>
@@ -22,9 +22,9 @@
   <a href="README.md">English</a>
 </p>
 
-# lean-ritsuryo
+# ritsuryo
 
-lean-ritsuryo は、日本の法令が定める期間と税額の計算を Lean 4 で実装したライブラリと CLI である。ライブラリの関数には条文どおりに計算することの証明を付けている。CLI もこの関数を呼んで計算する。Lake のパッケージ名と CLI の名前はどちらも `ritsuryo` である。
+ritsuryo は、日本の法令が定める期間と税額の計算を Lean 4 で実装したライブラリと CLI である。ライブラリの関数には条文どおりに計算することの証明を付けている。CLI もこの関数を呼んで計算する。Lake のパッケージ名と CLI の名前はどちらも `ritsuryo` である。
 
 名前は日本最初の成文法体系である律令（律が刑罰、令が行政と民事の規則）に由来する。規則を条文として書き出した体系が、条文を写した仕様に証明を付ける設計と重なるためである。
 
