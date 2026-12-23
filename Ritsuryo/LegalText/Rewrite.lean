@@ -80,7 +80,8 @@ theorem immigration_normalized_matches :
   decide +kernel
 
 /-- 第70条第3項を先に適用した第34条の2第3項。 -/
-@[ritsuryo_basis "水産業協同組合法" "第34条の2第3項・第70条第3項"]
+@[ritsuryo_basis "水産業協同組合法" "第34条の2第3項",
+  ritsuryo_basis "水産業協同組合法" "第70条第3項"]
 def fishIntermediate : List Nat :=
   replaceOrKeep fishBaseTokens fishInnerNeedleTokens fishInnerReplacementTokens
 
@@ -96,7 +97,7 @@ theorem fish_outer_quotes_verified :
 
 /-- 元の条文には存在しない文字列が、指定された先行読替え後には存在する。 -/
 @[ritsuryo_basis "水産業協同組合法" "第34条の2第3項",
-  ritsuryo_basis "水産業協同組合法" "第34条の2第3項・第70条第3項",
+  ritsuryo_basis "水産業協同組合法" "第70条第3項",
   ritsuryo_basis "水産業協同組合法" "第92条第5項",
   ritsuryo_basis "水産業協同組合法" "第105条第5項"]
 theorem fish_intermediate_required :
@@ -106,7 +107,8 @@ theorem fish_intermediate_required :
   decide +kernel
 
 /-- 指定どおりの二段階の読替えで、列挙される第12項の引用がなくなる。 -/
-@[ritsuryo_basis "水産業協同組合法" "第34条の2第3項・第70条第3項",
+@[ritsuryo_basis "水産業協同組合法" "第34条の2第3項",
+  ritsuryo_basis "水産業協同組合法" "第70条第3項",
   ritsuryo_basis "水産業協同組合法" "第92条第5項",
   ritsuryo_basis "水産業協同組合法" "第105条第5項"]
 theorem fish_final_text :

@@ -24,7 +24,7 @@ CSV_PATH = ROOT / "data" / "syukujitsu.csv"
 META_PATH = ROOT / "data" / "syukujitsu.json"
 OUT_PATH = ROOT / "Ritsuryo" / "Holiday" / "Data" / "Generated.lean"
 
-EXPECTED_HEADER = ["国民の祝日・休日月日", "国民の祝日・休日名称"]
+EXPECTED_HEADER = ["国民の祝日\u30fb休日月日", "国民の祝日\u30fb休日名称"]
 REST = "休日"
 TREATED_AS_NATIONAL = "休日（祝日扱い）"
 SPECIAL_LAW = {"結婚の儀", "大喪の礼", "即位礼正殿の儀"}

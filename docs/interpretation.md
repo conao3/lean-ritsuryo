@@ -164,7 +164,7 @@ The three provisions say the period ends on "the next day" (その翌日) and do
 ## 延滞税, 利子税（国税通則法 第60条第2項, 第64条、租税特別措置法 第93条, 第94条, 第96条）
 
 - The period runs from the day after the 法定納期限 to the day of full payment. "納期限の翌日から二月を経過する日" is computed as a two-month period whose first day is the day after the 納期限 (`Period.compute` with the 初日 not counted), and the lower rate applies up to and including that day.
-- Rates by year: the 延滞税特例基準割合 (from 2021) and 特例基準割合 (2014〜2020) are recovered from the NTA's published rates (タックスアンサー No.9205) as the within-two-months rate minus 1%. Years outside 2014〜2026 must be given with `--special-base-rates`. DEL-1 proves the special rates never exceed 7.3% and 14.6%.
+- Rates by year: the 延滞税特例基準割合 (from 2021) and 特例基準割合 (2014〜2020) are recovered from the NTA's published rates (タックスアンサー No.9205) as the within-two-months rate minus 1%. Years before 2014 are outside the library (rejected even with `--special-base-rates`), and years from 2027 onward must be given with `--special-base-rates`. DEL-1 proves the special rates never exceed 7.3% and 14.6%.
 - 利子税: 利子税特例基準割合 is 平均貸付割合 + 0.5% (租税特別措置法 第93条第2項), i.e. the 延滞税特例基準割合 − 0.5%, from 2021; for 2020 and earlier it is the 特例基準割合 itself. The 相続税 延納 adjustment (第93条第3項) is outside the library.
 - 措置法 第96条第2項 floors every amount in the course of the computation to 1 yen. The library splits the period wherever the rate changes (a new year with a different rate, or the end of the two months) and floors each part. 年利建て移行法 第25条 makes every year 365 days for the rate, leap years included. DEL-2 proves the unfloored amount equals the sum over days of tax × rate, which is additive over splitting the period.
 - 一部納付 (第62条), the 計算期間の特例 (第61条), and 免除 (第63条) are outside the library.
