@@ -3,7 +3,8 @@
 使い方: python3 scripts/test_cli.py <ritsuryo の実行ファイルのパス>
 
 CASES の各行は、名前、引数、期待する終了コード、出力の JSON のパス（Result.ExpiryDate など）と期待する値。
-そのほか file:// の読み込み、--output text・table、help、--version を個別に確かめる。
+そのほか file:// と file:///dev/stdin の読み込み、--debug、--no-*、--describe、--output text と table、
+help、--version を個別に確かめる。
 """
 
 import csv
@@ -17,6 +18,21 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CSV_PATH = ROOT / "data" / "syukujitsu.csv"
 BIN = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else None
+ERROR_PREFIX = "ritsuryo: error:"
+
+
+class Harness:
+    """実行したテスト件数と失敗一覧を自動計数する。"""
+
+    def __init__(self) -> None:
+        self.passed = 0
+        self.failures: list[str] = []
+
+    def record(self, name: str, ok: bool, detail: str = "") -> None:
+        if ok:
+            self.passed += 1
+        else:
+            self.failures.append(f"{name}: {detail}" if detail else name)
 
 
 def holiday_last_year(csv_path=CSV_PATH):
@@ -38,6 +54,32 @@ def build_cases(last_year):
             ),
             0,
             {"Result.ExpiryDate": "2026-12-02", "Steps.StartDate": "2026-11-03"},
+        ),
+        (
+            "civil 142 negated --no-assume-no-trade-custom disables rollover",
+            (
+                "period compute-expiry --event-date 2026-10-31 --days 1 --rule civil "
+                "--rollover-rule civil-142 --assume-no-trade-custom --no-assume-no-trade-custom"
+            ),
+            0,
+            {"Result.ExpiryDate": "2026-11-01"},
+        ),
+        (
+            "civil 142 deduplicates repeated --holiday-classes values",
+            (
+                "period compute-expiry --event-date 2026-10-31 --days 1 --rule civil "
+                "--rollover-rule civil-142 --holiday-classes sunday saturday sunday "
+                "--assume-no-trade-custom"
+            ),
+            0,
+            {
+                "Result.ExpiryDate": "2026-11-02",
+                "Assumptions": [
+                    "期間は午前零時から始まらないものとして初日を算入しない（民法第140条本文）",
+                    "末日が sunday, saturday に当たる日に取引をしない慣習があるものとする（民法第142条）",
+                    "繰り下げた日がまた休日に当たるときは、休日でない日まで繰り下げる",
+                ],
+            },
         ),
         (
             "two weeks over the year end under 民訴 95 条",
@@ -62,6 +104,15 @@ def build_cases(last_year):
             "period compute-rollover --date 2026-05-02 --rollover-rule civil-procedure-95",
             0,
             {"Result.Date": "2026-05-07"},
+        ),
+        (
+            "national tax rollover with --no-new-year-general-holiday keeps Jan 2 weekday",
+            (
+                "period compute-rollover --date 2026-01-02 --rollover-rule national-tax-10 "
+                "--no-new-year-general-holiday"
+            ),
+            0,
+            {"Result.Date": "2026-01-02"},
         ),
         (
             "attainment date for 2/29",
@@ -125,6 +176,12 @@ def build_cases(last_year):
             252,
             {},
         ),
+        (
+            "negated flag rejects value",
+            "inheritance-tax compute-statutory-shares --no-spouse 1 --biological-children 1",
+            252,
+            {},
+        ),
         ("missing required", "age compute-age --birth-date 2000-01-01", 252, {}),
         (
             "malformed date",
@@ -171,6 +228,12 @@ def build_cases(last_year):
             "inheritance-tax compute-statutory-shares --spouse --ascendants 2",
             0,
             {"Result.Denominator": 6},
+        ),
+        (
+            "statutory shares with --no-spouse overrides --spouse",
+            "inheritance-tax compute-statutory-shares --spouse --no-spouse --biological-children 2",
+            0,
+            {"Result.Denominator": 2, "Steps.Rank": "children"},
         ),
         (
             "invoice tax",
@@ -293,7 +356,31 @@ def build_cases(last_year):
             "appeal deadline",
             "deadline compute-appeal-deadline --served-date 2026-12-15",
             0,
-            {"Result.Deadline": "2027-01-04", "Result.Invariable": True},
+            {
+                "Result.Deadline": "2027-01-04",
+                "Result.Period": "控訴期間",
+                "Result.Invariable": True,
+            },
+        ),
+        (
+            "final appeal deadline",
+            "deadline compute-final-appeal-deadline --served-date 2026-12-15",
+            0,
+            {
+                "Result.Deadline": "2027-01-04",
+                "Result.Period": "上告期間",
+                "Result.Invariable": True,
+            },
+        ),
+        (
+            "immediate appeal deadline",
+            "deadline compute-immediate-appeal-deadline --notified-date 2026-04-25",
+            0,
+            {
+                "Result.Deadline": "2026-05-07",
+                "Result.Period": "即時抗告期間",
+                "Result.Invariable": True,
+            },
         ),
         (
             "income tax return deadline",
@@ -349,10 +436,15 @@ def build_cases(last_year):
 CASES = build_cases(holiday_last_year())
 
 
-def run(args, cwd=None):
-    """CLI を引数 args で実行し、標準出力・標準エラー・終了コードを返す。"""
+def run(args, cwd=None, stdin_text=None):
+    """CLI を引数 args で実行し、標準出力、標準エラー、終了コードを返す。"""
     return subprocess.run(
-        [str(BIN), *args], capture_output=True, text=True, cwd=cwd, check=False
+        [str(BIN), *args],
+        input=stdin_text,
+        capture_output=True,
+        text=True,
+        cwd=cwd,
+        check=False,
     )
 
 
@@ -363,8 +455,22 @@ def lookup(obj, path):
     return obj
 
 
-def check_input_and_describe(tmp):
-    """Exercise inline and file inputs, detailed errors, and the command description."""
+def check_error_output(p, expected_code):
+    """異常系の終了コード、stdout が空であること、stderr の接頭辞を検証する。"""
+    if p.returncode != expected_code:
+        return (
+            False,
+            f"exit {p.returncode}, expected {expected_code}: {p.stderr.strip()}",
+        )
+    if p.stdout != "":
+        return False, f"non-empty stdout on error: {p.stdout!r}"
+    if not p.stderr.startswith(ERROR_PREFIX):
+        return False, f"stderr missing {ERROR_PREFIX!r}: {p.stderr!r}"
+    return True, ""
+
+
+def check_input_and_describe(h: Harness, tmp: pathlib.Path) -> None:
+    """インライン JSON、file://、file:///dev/stdin、詳細エラー、--describe を検証する。"""
     invoice_args = ["consumption-tax", "compute-invoice-tax", "--items"]
     interest_args = ["interest-tax", "compute-tax", "--tax", "3000000"]
     items = r' [{"Price":1000,"Rate":"\u0073tandard"},{"Price":540,"Rate":"reduced"}]'
@@ -407,15 +513,57 @@ def check_input_and_describe(tmp):
             {"Result.InterestTax": 9300},
         ),
         (
-            "describe without required calculation inputs",
+            "describe consumption-tax Data is empty",
             ["consumption-tax", "compute-invoice-tax", "--describe"],
             {
                 "Command": "consumption-tax",
                 "Subcommand": "compute-invoice-tax",
                 "OutputExample.SchemaVersion": "1",
+                "OutputExample.Data": {},
             },
         ),
+        (
+            "describe income-tax Data is empty",
+            ["income-tax", "compute-tax", "--describe"],
+            {"OutputExample.Data": {}},
+        ),
+        (
+            "describe age Data is empty",
+            ["age", "compute-age", "--describe"],
+            {"OutputExample.Data": {}},
+        ),
+        (
+            "describe penalty-tax Data is empty",
+            ["penalty-tax", "compute-tax", "--describe"],
+            {"OutputExample.Data": {}},
+        ),
+        (
+            "describe holiday includes HolidayCsv",
+            ["holiday", "list-holidays", "--describe"],
+            {"OutputExample.Data.HolidayCsv.FirstYear": 0},
+        ),
+        (
+            "describe period includes HolidayCsv",
+            ["period", "compute-expiry", "--describe"],
+            {"OutputExample.Data.HolidayCsv.LastYear": 0},
+        ),
+        (
+            "describe deadline includes HolidayCsv",
+            ["deadline", "compute-appeal-deadline", "--describe"],
+            {"OutputExample.Data.HolidayCsv.Source": ""},
+        ),
+        (
+            "describe delinquency-tax includes SpecialBaseRates",
+            ["delinquency-tax", "compute-tax", "--describe"],
+            {"OutputExample.Data.SpecialBaseRates.Source": ""},
+        ),
+        (
+            "describe interest-tax includes SpecialBaseRates",
+            ["interest-tax", "compute-tax", "--describe"],
+            {"OutputExample.Data.SpecialBaseRates.Source": ""},
+        ),
     ]
+    deep_json = "[" * 100 + "]" * 100
     rejected = [
         (
             "duplicate shorthand field",
@@ -461,6 +609,80 @@ def check_input_and_describe(tmp):
             ("--items", "unpaired low surrogate"),
         ),
         (
+            "deeply nested JSON rejected before stack overflow",
+            [*invoice_args, deep_json],
+            ("--items", "maximum JSON nesting depth exceeded"),
+        ),
+        (
+            "empty enumList JSON array rejected",
+            [
+                "holiday",
+                "check-holiday",
+                "--date",
+                "2026-11-21",
+                "--holiday-classes",
+                "[]",
+            ],
+            ("--holiday-classes", "値がない"),
+        ),
+        (
+            "empty structList JSON array rejected",
+            [*invoice_args, "[]"],
+            ("--items", "値がない"),
+        ),
+        (
+            "empty file:// path rejected with usage error",
+            ["age", "get-attainment-date", "--birth-date", "file://", "--age", "18"],
+            ("file://", "パスがない"),
+        ),
+        (
+            "underscore in nat rejected",
+            [
+                "income-tax",
+                "compute-tax",
+                "--tax-year",
+                "2026",
+                "--taxable-income",
+                "1_000_000",
+            ],
+            ("--taxable-income", "0 以上の整数"),
+        ),
+        (
+            "leading plus in nat rejected",
+            ["age", "get-attainment-date", "--birth-date", "2008-02-29", "--age", "+5"],
+            ("--age", "0 以上の整数"),
+        ),
+        (
+            "fullwidth digits in nat rejected",
+            [
+                "age",
+                "get-attainment-date",
+                "--birth-date",
+                "2008-02-29",
+                "--age",
+                "１８",
+            ],
+            ("--age", "0 以上の整数"),
+        ),
+        (
+            "underscore in shorthand nat field rejected",
+            [*invoice_args, "Price=1_000,Rate=standard"],
+            ("--items", "Price"),
+        ),
+        (
+            "unknown option before command diagnosed explicitly",
+            [
+                "--foo",
+                "period",
+                "compute-expiry",
+                "--event-date",
+                "2026-01-01",
+                "--days",
+                "1",
+            ],
+            ("不明なオプション --foo",),
+        ),
+        (
             "duplicate override year",
             [
                 *interest_args,
@@ -478,6 +700,19 @@ def check_input_and_describe(tmp):
             "reversed interest period",
             [*interest_args, "--from-date", "2026-05-31", "--to-date", "2026-03-16"],
             ("--to-date", "--from-date"),
+        ),
+        (
+            "penalty repeated error has no CLI flag leak",
+            [
+                "penalty-tax",
+                "compute-tax",
+                "--kind",
+                "underpayment",
+                "--tax",
+                "100000",
+                "--repeated",
+            ],
+            ("重加算税のときだけ使える",),
         ),
         (
             "describe rejects calculation inputs without opening files",
@@ -507,11 +742,10 @@ def check_input_and_describe(tmp):
             ("--describe", "JSON"),
         ),
     ]
-    failures = []
     for name, args, expect in results:
         p = run(args, cwd=tmp)
         if p.returncode != 0 or p.stderr:
-            failures.append(f"{name}: exit {p.returncode}: {p.stderr.strip()}")
+            h.record(name, False, f"exit {p.returncode}: {p.stderr.strip()}")
             continue
         try:
             out = json.loads(p.stdout)
@@ -520,8 +754,8 @@ def check_input_and_describe(tmp):
             if name == "effective override":
                 rows = lookup(out, "Data.SpecialBaseRates.Years")
                 assert [r["Rate"] for r in rows if r["Year"] == 2026] == ["2.0%"]
-            if name == "describe without required calculation inputs":
-                param = next(p for p in out["Parameters"] if p["Name"] == "items")
+            if name == "describe consumption-tax Data is empty":
+                param = next(x for x in out["Parameters"] if x["Name"] == "items")
                 assert param["Key"] == "Items" and param["Required"] is True
                 assert param["Type"] == {
                     "Kind": "structure-list",
@@ -533,82 +767,105 @@ def check_input_and_describe(tmp):
                         },
                     ],
                 }
-        except (AssertionError, ValueError, KeyError, StopIteration):
-            failures.append(f"{name}: unexpected output {p.stdout.strip()}")
+            h.record(name, True)
+        except (
+            AssertionError,
+            ValueError,
+            KeyError,
+            IndexError,
+            TypeError,
+            StopIteration,
+        ):
+            h.record(name, False, f"unexpected output {p.stdout.strip()!r}")
+
     for name, args, messages in rejected:
         p = run(args, cwd=tmp)
-        if p.returncode != 252 or p.stdout or not all(m in p.stderr for m in messages):
-            failures.append(f"{name}: exit {p.returncode}: {p.stderr.strip()}")
-    return len(results) + len(rejected), failures
-
-
-def main():
-    """すべてのケースを実行して結果を出し、失敗があれば 1 を返す。"""
-    if BIN is None:
-        sys.exit("usage: test_cli.py <path to ritsuryo>")
-    failures = []
-    for name, cmd, code, expect in CASES:
-        p = run(cmd.split())
-        if p.returncode != code:
-            failures.append(
-                f"{name}: exit {p.returncode}, expected {code}: {p.stderr.strip()}"
+        ok, detail = check_error_output(p, 252)
+        if not ok:
+            h.record(name, False, detail)
+            continue
+        if not all(m in p.stderr for m in messages):
+            h.record(
+                name, False, f"missing expected text in stderr: {p.stderr.strip()}"
             )
             continue
-        if expect:
-            out = json.loads(p.stdout)
-            for path, value in expect.items():
-                if lookup(out, path) != value:
-                    failures.append(
-                        f"{name}: {path} = {lookup(out, path)!r}, expected {value!r}"
-                    )
-            if out.get("SchemaVersion") != "1":
-                failures.append(f"{name}: SchemaVersion missing")
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp = pathlib.Path(tmp)
-        (tmp / "bd.txt").write_text("2000-01-01\n", encoding="utf-8")
-        checks = [
-            (
-                "file:// value",
-                [
-                    "age",
-                    "get-attainment-date",
-                    "--birth-date",
-                    "file://bd.txt",
-                    "--age",
-                    "20",
-                ],
-                "2019-12-31",
-            ),
-        ]
-        for name, args, value in checks:
-            p = run(args, cwd=tmp)
-            if p.returncode != 0:
-                failures.append(f"{name}: exit {p.returncode}: {p.stderr.strip()}")
-            elif json.loads(p.stdout)["Result"]["AttainmentDate"] != value:
-                failures.append(f"{name}: unexpected {p.stdout}")
-        input_checks, input_failures = check_input_and_describe(tmp)
-        failures.extend(input_failures)
-        next_year = holiday_last_year() + 1
-        csv_file = tmp / "syukujitsu.csv"
-        csv_file.write_bytes(
-            (
-                f"国民の祝日・休日月日,国民の祝日・休日名称\n{next_year}/1/1,元日\n"
-            ).encode("shift_jis")
+        if (
+            name == "penalty repeated error has no CLI flag leak"
+            and "--fraud" in p.stderr
+        ):
+            h.record(
+                name, False, f"CLI flag leaked in library error: {p.stderr.strip()}"
+            )
+            continue
+        h.record(name, True)
+
+    # Pipe via file:///dev/stdin
+    stdin_ok = run(
+        [*invoice_args, "file:///dev/stdin", "--rounding", "half-up"],
+        cwd=tmp,
+        stdin_text=items,
+    )
+    try:
+        parsed_stdin = json.loads(stdin_ok.stdout) if stdin_ok.returncode == 0 else {}
+        h.record(
+            "file:///dev/stdin piped JSON",
+            stdin_ok.returncode == 0
+            and stdin_ok.stderr == ""
+            and lookup(parsed_stdin, "Result.TotalTax") == 143,
+            f"exit {stdin_ok.returncode}, stderr={stdin_ok.stderr!r}",
         )
-        derived = holiday_last_year(csv_file)
-        if derived != next_year:
-            failures.append(f"holiday_last_year: got {derived}, expected {next_year}")
-        next_cases = {name: cmd for name, cmd, _, _ in build_cases(derived)}
-        if next_cases["year outside the data"] != (
-            f"holiday list-holidays --year {next_year + 1}"
-        ):
-            failures.append("year outside the data does not follow last_year")
-        if next_cases["rollover outside the data"] != (
-            f"period compute-rollover --date {next_year}-12-29 "
-            "--rollover-rule civil-procedure-95"
-        ):
-            failures.append("rollover outside the data does not follow last_year")
-    text = run(
+    except (ValueError, KeyError, TypeError) as exc:
+        h.record("file:///dev/stdin piped JSON", False, str(exc))
+
+    stdin_twice = run(
+        [
+            "age",
+            "compute-age",
+            "--birth-date",
+            "file:///dev/stdin",
+            "--as-of",
+            "file:///dev/stdin",
+        ],
+        cwd=tmp,
+        stdin_text="2000-01-01\n",
+    )
+    ok_twice, detail_twice = check_error_output(stdin_twice, 252)
+    h.record(
+        "file:///dev/stdin rejected when used twice",
+        ok_twice and "file:///dev/stdin" in stdin_twice.stderr,
+        detail_twice or stdin_twice.stderr.strip(),
+    )
+
+
+def check_formats_debug_and_help(h: Harness) -> None:
+    """--debug、--output text と table、help、--version を検証する。"""
+    dbg = run(
+        [
+            "age",
+            "get-attainment-date",
+            "--birth-date",
+            "2008-02-29",
+            "--age",
+            "18",
+            "--debug",
+        ]
+    )
+    try:
+        dbg_out = json.loads(dbg.stdout)
+        h.record(
+            "--debug writes parsed args to stderr and JSON to stdout",
+            dbg.returncode == 0
+            and lookup(dbg_out, "Result.AttainmentDate") == "2026-02-28"
+            and "BirthDate" in dbg.stderr
+            and "2008-02-29" in dbg.stderr,
+            f"exit {dbg.returncode}, stderr={dbg.stderr!r}",
+        )
+    except (ValueError, KeyError, TypeError) as exc:
+        h.record(
+            "--debug writes parsed args to stderr and JSON to stdout", False, str(exc)
+        )
+
+    text1 = run(
         [
             "age",
             "get-attainment-date",
@@ -620,9 +877,17 @@ def main():
             "text",
         ]
     )
-    if text.stdout.splitlines()[0] != "RESULT\t2026-02-28":
-        failures.append(f"text output starts with {text.stdout.splitlines()[0]!r}")
-    text = run(
+    lines1 = text1.stdout.splitlines()
+    h.record(
+        "age get-attainment-date --output text",
+        text1.returncode == 0
+        and text1.stderr == ""
+        and bool(lines1)
+        and lines1[0] == "RESULT\t2026-02-28",
+        f"got {text1.stdout!r}",
+    )
+
+    text2 = run(
         [
             "age",
             "compute-age",
@@ -634,11 +899,77 @@ def main():
             "text",
         ]
     )
-    if "RESULT\t18" not in text.stdout:
-        failures.append(f"text output: {text.stdout!r}")
-    table = run(["holiday", "list-holidays", "--year", "2026", "--output", "table"])
-    if "ListHolidays" not in table.stdout or "substitute-holiday" not in table.stdout:
-        failures.append("table output")
+    h.record(
+        "age compute-age --output text",
+        text2.returncode == 0 and text2.stderr == "" and "RESULT\t18" in text2.stdout,
+        f"got {text2.stdout!r}",
+    )
+
+    table_hol = run(["holiday", "list-holidays", "--year", "2026", "--output", "table"])
+    h.record(
+        "holiday list-holidays --output table",
+        table_hol.returncode == 0
+        and table_hol.stderr == ""
+        and "ListHolidays" in table_hol.stdout
+        and "substitute-holiday" in table_hol.stdout,
+        f"exit {table_hol.returncode}",
+    )
+
+    complex_outputs = [
+        (
+            "delinquency-tax",
+            [
+                "delinquency-tax",
+                "compute-tax",
+                "--tax",
+                "1000000",
+                "--legal-due-date",
+                "2026-03-16",
+                "--payment-date",
+                "2026-07-31",
+            ],
+            "23600",
+            "within-two-months",
+        ),
+        (
+            "inheritance-tax",
+            [
+                "inheritance-tax",
+                "compute-total-tax",
+                "--taxable-value-total",
+                "200000000",
+                "--spouse",
+                "--biological-children",
+                "2",
+            ],
+            "27000000",
+            "spouse",
+        ),
+        (
+            "consumption-tax",
+            [
+                "consumption-tax",
+                "compute-invoice-tax",
+                "--items",
+                "Price=1000,Rate=standard",
+                "Price=540,Rate=reduced",
+            ],
+            "143",
+            "standard",
+        ),
+    ]
+    for label, base_args, num_token, str_token in complex_outputs:
+        for fmt in ("table", "text"):
+            p = run([*base_args, "--output", fmt])
+            h.record(
+                f"{label} --output {fmt}",
+                p.returncode == 0
+                and p.stderr == ""
+                and num_token in p.stdout
+                and str_token in p.stdout,
+                f"exit {p.returncode}, stdout={p.stdout[:120]!r}",
+            )
+
     for path in [
         ["help"],
         ["period", "help"],
@@ -646,13 +977,113 @@ def main():
         ["--version"],
     ]:
         p = run(path)
-        if p.returncode != 0 or not p.stdout:
-            failures.append(f"{' '.join(path)}: exit {p.returncode}")
-    total = len(CASES) + len(checks) + input_checks + 10
-    for f in failures:
+        h.record(
+            f"{' '.join(path)} exits 0",
+            p.returncode == 0 and p.stderr == "" and bool(p.stdout.strip()),
+            f"exit {p.returncode}",
+        )
+
+
+def main():
+    """すべてのケースを実行して結果を出し、失敗があれば 1 を返す。"""
+    if BIN is None:
+        sys.exit("usage: test_cli.py <path to ritsuryo>")
+    h = Harness()
+    for name, cmd, code, expect in CASES:
+        p = run(cmd.split())
+        if code != 0:
+            ok, detail = check_error_output(p, code)
+            h.record(name, ok, detail)
+            continue
+        if p.returncode != 0 or p.stderr != "":
+            h.record(
+                name,
+                False,
+                f"exit {p.returncode}, expected 0: {p.stderr.strip()}",
+            )
+            continue
+        try:
+            out = json.loads(p.stdout)
+        except ValueError as exc:
+            h.record(name, False, f"invalid JSON output: {exc}: {p.stdout!r}")
+            continue
+        case_ok = True
+        detail = ""
+        if out.get("SchemaVersion") != "1":
+            case_ok = False
+            detail = "SchemaVersion missing"
+        for path, value in expect.items():
+            try:
+                actual = lookup(out, path)
+            except (KeyError, IndexError, TypeError) as exc:
+                case_ok = False
+                detail = f"missing path {path}: {exc}"
+                break
+            if actual != value:
+                case_ok = False
+                detail = f"{path} = {actual!r}, expected {value!r}"
+                break
+        h.record(name, case_ok, detail)
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp = pathlib.Path(tmp_dir)
+        (tmp / "bd.txt").write_text("2000-01-01\n", encoding="utf-8")
+        p_file = run(
+            [
+                "age",
+                "get-attainment-date",
+                "--birth-date",
+                "file://bd.txt",
+                "--age",
+                "20",
+            ],
+            cwd=tmp,
+        )
+        try:
+            file_out = json.loads(p_file.stdout) if p_file.returncode == 0 else {}
+            h.record(
+                "file:// value",
+                p_file.returncode == 0
+                and p_file.stderr == ""
+                and lookup(file_out, "Result.AttainmentDate") == "2019-12-31",
+                f"exit {p_file.returncode}: {p_file.stderr.strip()}",
+            )
+        except (ValueError, KeyError, TypeError) as exc:
+            h.record("file:// value", False, str(exc))
+
+        check_input_and_describe(h, tmp)
+
+        next_year = holiday_last_year() + 1
+        csv_file = tmp / "syukujitsu.csv"
+        csv_file.write_bytes(
+            (
+                f"国民の祝日・休日月日,国民の祝日・休日名称\n{next_year}/1/1,元日\n"
+            ).encode("shift_jis")
+        )
+        derived = holiday_last_year(csv_file)
+        h.record(
+            "holiday_last_year reads custom CSV",
+            derived == next_year,
+            f"got {derived}, expected {next_year}",
+        )
+        next_cases = {name: cmd for name, cmd, _, _ in build_cases(derived)}
+        h.record(
+            "year outside the data follows last_year",
+            next_cases["year outside the data"]
+            == f"holiday list-holidays --year {next_year + 1}",
+        )
+        h.record(
+            "rollover outside the data follows last_year",
+            next_cases["rollover outside the data"]
+            == f"period compute-rollover --date {next_year}-12-29 --rollover-rule civil-procedure-95",
+        )
+
+    check_formats_debug_and_help(h)
+
+    for f in h.failures:
         print(f"  FAIL {f}", file=sys.stderr)
-    print(f"cli: {total - len(failures)} passed, {len(failures)} failed")
-    return 1 if failures else 0
+    print(f"cli: {h.passed} passed, {len(h.failures)} failed")
+    return 1 if h.failures else 0
 
 
 if __name__ == "__main__":
