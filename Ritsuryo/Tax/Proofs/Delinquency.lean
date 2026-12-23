@@ -26,6 +26,7 @@ theorem del1_special_rates_le (s : Nat) (y : Int) :
 def segmentsRaw (base : Nat) (segs : List Segment) : Nat :=
   (segs.map fun s => base * s.rate * s.days).sum
 
+/-- 区間の並びに 1 日分を足すと、端数処理前の合計額にその日の `基礎税額 × 割合` が加わる。 -/
 theorem segmentsRaw_addDay (base : Nat) (segs : List Segment) (z : Int) (b : Bool) (r : Nat) :
     segmentsRaw base (addDay segs z b r) = segmentsRaw base segs + base * r := by
   unfold addDay
@@ -41,6 +42,7 @@ theorem segmentsRaw_addDay (base : Nat) (segs : List Segment) (z : Int) (b : Boo
       omega
   · simp [segmentsRaw]
 
+/-- `n` 日分を順に `addDay` で畳み込んだ端数処理前の合計額は、元の合計額に `rawSpec` を足したものと等しい。 -/
 theorem segmentsRaw_foldl (base : Nat) (bandAt : Int → Bool) (rateAt : Int → Nat) (start : Int)
     (n : Nat) (acc : List Segment) :
     segmentsRaw base ((List.range n).foldl
@@ -88,8 +90,8 @@ theorem del2_additive_monotone (base base' : Nat) (rateAt : Int → Nat) (bandAt
     have := segmentsRaw_foldl base bandAt rateAt start n []
     simpa [segmentsRaw] using this
 
-/-- No delinquency tax accrues on or before the statutory payment deadline (DEL-3).
-The date difference truncates to zero days, so there are no segments or tax to round. -/
+/-- 法定納期限以前の納付では延滞税が生じない（DEL-3）。
+日数の差が 0 日に切り詰められるため、割合の区間は空になり延滞税額も 0 円になる。 -/
 @[ritsuryo_proof "DEL-3", ritsuryo_basis "国税通則法" "第60条第2項"]
 theorem del3_no_accrual_by_legal_due_date (rates : Int → Nat) (tax : Nat)
     (legalDueDate dueDate paymentDate : Date) (h : paymentDate.toDays ≤ legalDueDate.toDays) :

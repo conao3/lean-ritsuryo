@@ -21,6 +21,7 @@ theorem quickCents_dvd (x : Nat) (h : x % 200 = 0) : quickCents x % 100 = 0 := b
   repeat' split
   all_goals omega
 
+/-- 速算表の税額（百分の一円単位）は、最高税率である百分の四十五を掛けた額を超えない。 -/
 theorem quickCents_le (x : Nat) : quickCents x ≤ 45 * x := by
   unfold quickCents
   repeat' split

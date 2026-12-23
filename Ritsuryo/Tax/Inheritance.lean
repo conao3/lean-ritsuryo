@@ -168,14 +168,15 @@ def members : Rank → List (HeirKind × Nat)
 def totalWeight (r : Rank) : Nat :=
   ((members r).map (·.2)).sum
 
-/-- 法定相続分。共通の分母と、相続人ごとの `(区分, 分子)` を返す。
-分母は `組の分母 × 重みの合計`。配偶者の分子は `配偶者の分子 × 重みの合計`、
-血族相続人の分子は `血族全体の分子 × 各自の重み`。 -/
+/-- 法定相続分。共通の分母と、相続人ごとの `(区分, 分子)` の並びを持つ。 -/
 structure Shares where
   denominator : Nat
   shares : List (HeirKind × Nat)
   deriving Repr
 
+/-- 配偶者の有無と血族相続人の順位から法定相続分を求める（民法第900条）。
+分母は `組の分母 × 重みの合計`、配偶者の分子は `配偶者の分子 × 重みの合計`、
+血族相続人の分子は `血族全体の分子 × 各自の重み` になる。 -/
 @[ritsuryo_basis "民法" "第900条"]
 def statutoryShares (spouse : Bool) (r : Rank) : Shares :=
   let (s, g, d) := groupShares spouse r

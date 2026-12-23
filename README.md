@@ -452,7 +452,7 @@ The CLI prints a JSON object whose keys are PascalCase.
 
 For `--special-base-rates`, provide at most one override per year. `Data.SpecialBaseRates.Years` lists each effective rate once, with overrides replacing built-in rates for the same year. For `interest-tax`, an end date before the start date is a parameter error; equal dates produce a zero-day period.
 
-`--output` picks the output format from `json` (default), `text`, and `table`. `text` is tab-separated like the AWS CLI, and top-level scalars such as `SchemaVersion` are printed last as `KEY<TAB>value` lines.
+`--output` picks the output format from `json` (default), `text`, and `table`. `text` is tab-separated like the AWS CLI, and top-level scalars such as `SchemaVersion` are printed last as `KEY<TAB>value` lines. Error messages are written to standard error in Japanese, prefixed with `ritsuryo: error: `.
 
 ### Exit codes
 
@@ -477,7 +477,7 @@ Lean checks every theorem during `lake build`. No theorem's proof uses `sorry`, 
 | CAL-4 | `Date.cal4_nextDate` | the naive next day (month end, year end, leap years by cases) is day number + 1 |
 | CAL-5 | `Date.cal5_weekday` | the weekday is the day number mod 7, and the next day has the next weekday |
 | CAL-6 | `Date.cal6_daysInMonth` | month lengths match the day numbers, and February has 29 days exactly when 閏年ニ関スル件 (in 皇紀) makes the year a leap year |
-| PER-1 | `Period.per1_compute_eq_spec` | the implementation's start date, corresponding day, and last day equal the 民法 140・143 条 spec |
+| PER-1 | `Period.per1_compute_eq_spec` | the implementation's start date, corresponding day, and last day equal the 民法 140 and 143 条 spec |
 | PER-2 | `Period.per2_from_beginning` | the 143 条 2 項 formula gives the calendar result for periods starting on the 1st, on 1 January, and on Sunday |
 | PER-3 | `Period.per3_weeks_years` | n weeks equals 7n days; n years equals 12n months |
 | PER-4 | `Period.per4_not_additive`, `Period.per4_bound_attained`, `Period.per4_bound` | 1 month + 1 month from 2025-01-31 ends on 03-31 but 2 months ends on 03-30; from 2025-01-29 the chained periods end 3 days later (03-31 against 03-28); chaining is always 0〜3 days later |
@@ -488,11 +488,11 @@ Lean checks every theorem during `lake build`. No theorem's proof uses `sorry`, 
 | AGE-2 | `Period.Age.age2_monotone_and_steps` | the age is exact between attainment days, monotone in the date, and steps by exactly 1 at each attainment day |
 | ROL-1 | `Period.rol1_least_non_holiday` | the rollover result is on or after the date, not a holiday, and every day in between is a holiday |
 | ROL-2 | `Period.rol2_idempotent_monotone` | rollover is idempotent, monotone in the date, and monotone in the holiday set |
-| ROL-3 | `Period.rol3_procedure_vs_tax` | 国税通則法 10 条 2 項 with 1/2・1/3 as general holidays equals 民事訴訟法 95 条 3 項, and they agree on every other day either way |
-| HOL-1 | `Holiday.hol1_derivation` | the 振替休日 and 国民の休日 functions equal the wording of 祝日法 3 条 2 項・3 項 |
+| ROL-3 | `Period.rol3_procedure_vs_tax` | 国税通則法 10 条 2 項 with 1/2 and 1/3 as general holidays equals 民事訴訟法 95 条 3 項, and they agree on every other day either way |
+| HOL-1 | `Holiday.hol1_derivation` | the 振替休日 and 国民の休日 functions equal the wording of 祝日法 3 条 2 項 and 3 項 |
 | HOL-2 | `Holiday.hol2_nthMonday` | `nthMonday` returns a Monday whose day is in the n-th 7-day block of the month |
-| HOL-C1 (check) | `Holiday.holc1_csv_rest_days` | for every year in the CSV, deriving 3 条 2 項・3 項 (in the version in force on each day) from the non-"休日" rows yields exactly the "休日" rows; decided by the kernel |
-| HOL-C2 (check) | `Holiday.holc2_csv_article2` | for every year in the CSV, the 2 条 rules with their periods in force (and the 2020・2021 Olympic dates) generate exactly the CSV's 国民の祝日 rows, with one 春分の日 and one 秋分の日 taken from the CSV; decided by the kernel |
+| HOL-C1 (check) | `Holiday.holc1_csv_rest_days` | for every year in the CSV, deriving 3 条 2 項 and 3 項 (in the version in force on each day) from the non-"休日" rows yields exactly the "休日" rows; decided by the kernel |
+| HOL-C2 (check) | `Holiday.holc2_csv_article2` | for every year in the CSV, the 2 条 rules with their periods in force (and the 2020 and 2021 Olympic dates) generate exactly the CSV's 国民の祝日 rows, with one 春分の日 and one 秋分の日 taken from the CSV; decided by the kernel |
 | TAX-1 | `Tax.Income.tax1_quick_eq_spec` | the NTA quick formula for 所得税 equals the 89 条 sum over brackets for every amount, and the implementation's tax equals the bracket sum on the 1,000-yen-floored amount |
 | TAX-2 | `Tax.Inheritance.tax2_quick_eq_spec` | the same for the 相続税法 16 条 table |
 | TAX-3 | `Tax.Income.tax3_monotone` | the tax, the base minus the tax, and the base minus the 100-yen-floored tax are monotone in the income |
@@ -514,7 +514,7 @@ Lean checks every theorem during `lake build`. No theorem's proof uses `sorry`, 
 
 `scripts/gen_holidays.py` turns this CSV into per-year tables and writes them to `Ritsuryo/Holiday/Data/Generated.lean`. The build therefore needs no network access.
 
-The `Holiday data` workflow downloads the CSV again every month and runs `make check` on it. If the CSV changed, the workflow opens a pull request.
+The `Holiday data` workflow downloads the CSV again every month and runs `make check` and `nix build` on it. If the CSV changed, the workflow opens a pull request.
 
 ## Speed and binary size
 
@@ -556,15 +556,15 @@ Ritsuryo/
     Presets.lean                     控訴, 上告, 即時抗告, the 所得税 return deadline
     Proofs/                          PER, AGE, ROL proofs
   Holiday/
-    Spec.lean, Proofs.lean           祝日法 2 条・3 条, HOL proofs
+    Spec.lean, Proofs.lean           祝日法 2 条 and 3 条, HOL proofs
     Data.lean, Data/Generated.lean   CSV tables
     Lookup.lean, Check.lean          lookup, era-aware derivation, HOL-C1
     Article2.lean, Article2Check.lean  2 条 rules by period in force, HOL-C2
   Tax/
-    Rounding.lean, Progressive.lean  国税通則法 118・119 条, bracket tables
-    Income.lean, Inheritance.lean    所得税法 89 条, 相続税法 15・16 条 and 民法 900 条
+    Rounding.lean, Progressive.lean  国税通則法 118 and 119 条, bracket tables
+    Income.lean, Inheritance.lean    所得税法 89 条, 相続税法 15 and 16 条, and 民法 900 条
     Consumption.lean                 消費税法 29 条, 施行令 70 条の 10
-    Delinquency.lean, Penalty.lean   延滞税・利子税, 加算税
+    Delinquency.lean, Penalty.lean   延滞税 and 利子税, 加算税
     BasicDeduction2025.lean          2025 resident basic deduction experiment
     Proofs/                          TAX, RND, CON, DEL, PEN, INH proofs
   LegalText/                         encoded statute fixtures and read-as rewrite proofs

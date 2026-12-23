@@ -13,7 +13,7 @@ Lean の `Lean.Data.Json` を import すると、CLI のバイナリが `Lean` �
 - `pretty` は 4 字下げで整形する。
 -/
 
-public section
+@[expose] public section
 
 namespace Ritsuryo.Cli
 

@@ -14,6 +14,7 @@ public section
 
 namespace Ritsuryo.Holiday
 
+/-- CSV のすべての年で `checkArticle2Year` が `true` になることをカーネルで直接評価して確かめる。 -/
 theorem checkArticle2All :
     (List.range (Data.lastYear - Data.firstYear + 1).toNat).all
       (fun i => checkArticle2Year (Data.firstYear + i)) = true := by

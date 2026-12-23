@@ -170,37 +170,60 @@ def render() -> str:
         "public import Ritsuryo.Holiday.Data",
         "meta import Ritsuryo.Basis",
         "",
+        "/-!",
+        "# 内閣府「国民の祝日」CSV から生成した祝日データ",
+        "",
+        "`scripts/gen_holidays.py` が `data/syukujitsu.csv` と `data/syukujitsu.json` から自動生成する。",
+        "手で編集せず `make holidays` で再生成する。",
+        "-/",
+        "",
         "@[expose] public section",
         "",
         "namespace Ritsuryo.Holiday.Data",
         "",
+        "/-- 内閣府の祝日 CSV の取得元 URL。 -/",
         BASIS,
         f"def source : String := {lean_string(meta['Source'])}",
         "",
+        "/-- 取得時の `Last-Modified`（UTC、ISO 8601 形式）。 -/",
         BASIS,
         f"def lastModified : String := {lean_string(meta['LastModified'])}",
         "",
+        "/-- `data/syukujitsu.csv` の SHA-256 ハッシュ値（16 進小文字）。 -/",
         BASIS,
         f"def sha256 : String := {lean_string(hashlib.sha256(raw).hexdigest())}",
         "",
+        "/-- CSV に収録されている最初の西暦年。 -/",
         BASIS,
         f"def firstYear : Int := {years[0]}",
         "",
+        "/-- CSV に収録されている最後の西暦年。 -/",
         BASIS,
         f"def lastYear : Int := {years[-1]}",
         "",
+        "/-- CSV に収録されている祝日と休日の総行数。 -/",
         BASIS,
         f"def rowCount : Nat := {row_count}",
     ]
     for y in years:
-        out += ["", BASIS, f"def y{y} : List Entry := ["]
+        out += [
+            "",
+            f"/-- {y} 年の祝日と休日の行一覧。 -/",
+            BASIS,
+            f"def y{y} : List Entry := [",
+        ]
         entries = [
             f"  ⟨{m}, {d}, {lean_string(name)}, .{kind_of(name)}⟩"
             for m, d, name in by_year[y]
         ]
         out.append(",\n".join(entries))
         out.append("]")
-    out += ["", BASIS, "def byYear : List (List Entry) := ["]
+    out += [
+        "",
+        "/-- `firstYear` から `lastYear` まで年順に並べた祝日と休日の表。 -/",
+        BASIS,
+        "def byYear : List (List Entry) := [",
+    ]
     out.append(",\n".join(f"  y{y}" for y in years))
     out += ["]", "", "end Ritsuryo.Holiday.Data", ""]
     return "\n".join(out)

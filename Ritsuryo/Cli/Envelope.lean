@@ -21,7 +21,7 @@ public import Ritsuryo.Holiday.Data.Generated
 祝日 CSV の版の JSON を置く。
 -/
 
-public section
+@[expose] public section
 
 namespace Ritsuryo.Cli
 

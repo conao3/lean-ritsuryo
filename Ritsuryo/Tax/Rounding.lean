@@ -74,12 +74,15 @@ theorem sub_floorTo (k x : Nat) : x - floorTo k x = x % k := by
   simp only [floorTo, Nat.mul_comm (x / k) k]
   omega
 
+/-- `floorTo k` は金額について単調。 -/
 theorem floorTo_mono (k : Nat) {x y : Nat} (h : x ≤ y) : floorTo k x ≤ floorTo k y :=
   Nat.mul_le_mul_right k (Nat.div_le_div_right h)
 
+/-- `floorTo k x` は `k` の倍数になる。 -/
 theorem floorTo_dvd (k x : Nat) : k ∣ floorTo k x :=
   Nat.dvd_mul_left k (x / k)
 
+/-- `floorTo k` を 2 回当てても 1 回と同じ（冪等）。 -/
 theorem floorTo_floorTo (k x : Nat) : floorTo k (floorTo k x) = floorTo k x := by
   rcases Nat.eq_zero_or_pos k with hk | hk
   · simp [floorTo, hk]

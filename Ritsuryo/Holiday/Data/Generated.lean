@@ -3,28 +3,42 @@ module
 public import Ritsuryo.Holiday.Data
 meta import Ritsuryo.Basis
 
+/-!
+# 内閣府「国民の祝日」CSV から生成した祝日データ
+
+`scripts/gen_holidays.py` が `data/syukujitsu.csv` と `data/syukujitsu.json` から自動生成する。
+手で編集せず `make holidays` で再生成する。
+-/
+
 @[expose] public section
 
 namespace Ritsuryo.Holiday.Data
 
+/-- 内閣府の祝日 CSV の取得元 URL。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def source : String := "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv"
 
+/-- 取得時の `Last-Modified`（UTC、ISO 8601 形式）。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def lastModified : String := "2026-02-02T00:30:17Z"
 
+/-- `data/syukujitsu.csv` の SHA-256 ハッシュ値（16 進小文字）。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def sha256 : String := "cec37a743c96995cdb9cb52b685c9003634682a9b0e1a640a6b9b96881fe964a"
 
+/-- CSV に収録されている最初の西暦年。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def firstYear : Int := 1955
 
+/-- CSV に収録されている最後の西暦年。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def lastYear : Int := 2027
 
+/-- CSV に収録されている祝日と休日の総行数。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def rowCount : Nat := 1067
 
+/-- 1955 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1955 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -38,6 +52,7 @@ def y1955 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1956 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1956 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -51,6 +66,7 @@ def y1956 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1957 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1957 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -64,6 +80,7 @@ def y1957 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1958 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1958 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -77,6 +94,7 @@ def y1958 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1959 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1959 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -91,6 +109,7 @@ def y1959 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1960 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1960 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -104,6 +123,7 @@ def y1960 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1961 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1961 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -117,6 +137,7 @@ def y1961 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1962 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1962 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -130,6 +151,7 @@ def y1962 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1963 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1963 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -143,6 +165,7 @@ def y1963 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1964 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1964 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -156,6 +179,7 @@ def y1964 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1965 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1965 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -169,6 +193,7 @@ def y1965 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1966 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1966 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -184,6 +209,7 @@ def y1966 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1967 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1967 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -200,6 +226,7 @@ def y1967 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1968 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1968 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -216,6 +243,7 @@ def y1968 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1969 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1969 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -232,6 +260,7 @@ def y1969 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1970 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1970 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -248,6 +277,7 @@ def y1970 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1971 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1971 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -264,6 +294,7 @@ def y1971 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1972 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1972 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -280,6 +311,7 @@ def y1972 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1973 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1973 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -298,6 +330,7 @@ def y1973 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1974 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1974 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -317,6 +350,7 @@ def y1974 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1975 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1975 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -334,6 +368,7 @@ def y1975 : List Entry := [
   ⟨11, 24, "休日", .rest⟩
 ]
 
+/-- 1976 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1976 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -351,6 +386,7 @@ def y1976 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1977 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1977 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -367,6 +403,7 @@ def y1977 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1978 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1978 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -385,6 +422,7 @@ def y1978 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1979 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1979 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -403,6 +441,7 @@ def y1979 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1980 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1980 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -420,6 +459,7 @@ def y1980 : List Entry := [
   ⟨11, 24, "休日", .rest⟩
 ]
 
+/-- 1981 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1981 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -437,6 +477,7 @@ def y1981 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1982 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1982 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -455,6 +496,7 @@ def y1982 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1983 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1983 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -471,6 +513,7 @@ def y1983 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1984 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1984 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -491,6 +534,7 @@ def y1984 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1985 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1985 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -510,6 +554,7 @@ def y1985 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1986 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1986 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -527,6 +572,7 @@ def y1986 : List Entry := [
   ⟨11, 24, "休日", .rest⟩
 ]
 
+/-- 1987 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1987 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -544,6 +590,7 @@ def y1987 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1988 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1988 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -562,6 +609,7 @@ def y1988 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 1989 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1989 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -583,6 +631,7 @@ def y1989 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 1990 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1990 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -606,6 +655,7 @@ def y1990 : List Entry := [
   ⟨12, 24, "休日", .rest⟩
 ]
 
+/-- 1991 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1991 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -627,6 +677,7 @@ def y1991 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 1992 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1992 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -645,6 +696,7 @@ def y1992 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 1993 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1993 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -665,6 +717,7 @@ def y1993 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 1994 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1994 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -683,6 +736,7 @@ def y1994 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 1995 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1995 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -703,6 +757,7 @@ def y1995 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 1996 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1996 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -726,6 +781,7 @@ def y1996 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 1997 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1997 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -746,6 +802,7 @@ def y1997 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 1998 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1998 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -765,6 +822,7 @@ def y1998 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 1999 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y1999 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -786,6 +844,7 @@ def y1999 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2000 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2000 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -805,6 +864,7 @@ def y2000 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2001 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2001 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -828,6 +888,7 @@ def y2001 : List Entry := [
   ⟨12, 24, "休日", .rest⟩
 ]
 
+/-- 2002 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2002 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -850,6 +911,7 @@ def y2002 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2003 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2003 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -869,6 +931,7 @@ def y2003 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2004 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2004 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -888,6 +951,7 @@ def y2004 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2005 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2005 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -908,6 +972,7 @@ def y2005 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2006 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2006 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -928,6 +993,7 @@ def y2006 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2007 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2007 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -951,6 +1017,7 @@ def y2007 : List Entry := [
   ⟨12, 24, "休日", .rest⟩
 ]
 
+/-- 2008 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2008 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -972,6 +1039,7 @@ def y2008 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2009 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2009 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -993,6 +1061,7 @@ def y2009 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2010 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2010 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1013,6 +1082,7 @@ def y2010 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2011 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2011 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1032,6 +1102,7 @@ def y2011 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2012 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2012 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1054,6 +1125,7 @@ def y2012 : List Entry := [
   ⟨12, 24, "休日", .rest⟩
 ]
 
+/-- 2013 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2013 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1075,6 +1147,7 @@ def y2013 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2014 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2014 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1096,6 +1169,7 @@ def y2014 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2015 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2015 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1117,6 +1191,7 @@ def y2015 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2016 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2016 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1138,6 +1213,7 @@ def y2016 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2017 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2017 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1159,6 +1235,7 @@ def y2017 : List Entry := [
   ⟨12, 23, "天皇誕生日", .national⟩
 ]
 
+/-- 2018 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2018 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1183,6 +1260,7 @@ def y2018 : List Entry := [
   ⟨12, 24, "休日", .rest⟩
 ]
 
+/-- 2019 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2019 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1209,6 +1287,7 @@ def y2019 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 2020 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2020 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1231,6 +1310,7 @@ def y2020 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 2021 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2021 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1252,6 +1332,7 @@ def y2021 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 2022 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2022 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1272,6 +1353,7 @@ def y2022 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 2023 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2023 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1293,6 +1375,7 @@ def y2023 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 2024 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2024 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1318,6 +1401,7 @@ def y2024 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 2025 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2025 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1341,6 +1425,7 @@ def y2025 : List Entry := [
   ⟨11, 24, "休日", .rest⟩
 ]
 
+/-- 2026 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2026 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1363,6 +1448,7 @@ def y2026 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- 2027 年の祝日と休日の行一覧。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def y2027 : List Entry := [
   ⟨1, 1, "元日", .national⟩,
@@ -1384,6 +1470,7 @@ def y2027 : List Entry := [
   ⟨11, 23, "勤労感謝の日", .national⟩
 ]
 
+/-- `firstYear` から `lastYear` まで年順に並べた祝日と休日の表。 -/
 @[ritsuryo_basis "国民の祝日に関する法律" "第2条"]
 def byYear : List (List Entry) := [
   y1955,

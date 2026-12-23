@@ -11,6 +11,7 @@ public section
 
 namespace Ritsuryo.Tax.Inheritance
 
+/-- 速算表の税額は、取得金額が 200 円の倍数なら百分の一円単位で 100 の倍数（円で割り切れる）になる。 -/
 theorem quickCents_dvd (x : Nat) (h : x % 200 = 0) : quickCents x % 100 = 0 := by
   unfold quickCents
   repeat' split
@@ -36,11 +37,13 @@ def Rank.Valid : Rank → Prop
   | .siblings f s => 0 < f + s
   | .none => True
 
+/-- `rankOf` が返す血族相続人の順位は常に `Rank.Valid`（人数が正）を満たす。 -/
 theorem rankOf_valid (h : Heirs) : (rankOf h).Valid := by
   simp only [rankOf]
   repeat' split
   all_goals simp_all [Rank.Valid]
 
+/-- 各要素の重みに定数 `g` を掛けてから足した合計は、重みの合計に `g` を掛けたものに等しい。 -/
 theorem sum_map_mul (g : Nat) (xs : List (HeirKind × Nat)) :
     ((xs.map fun (k, w) => (k, g * w)).map (·.2)).sum = g * (xs.map (·.2)).sum := by
   induction xs with

@@ -12,7 +12,7 @@ AWS CLI の `--output text`・`--output table` と同じ形で、出力の JSON 
   入れ子は内側の枠にする。日本語の文字は幅 2 として数え、列をそろえる。
 -/
 
-public section
+@[expose] public section
 
 namespace Ritsuryo.Cli
 

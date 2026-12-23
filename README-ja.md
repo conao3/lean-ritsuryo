@@ -372,14 +372,18 @@ $ ritsuryo consumption-tax compute-invoice-tax --items file://items.json --round
 ## 開発
 
 ```console
-$ nix develop                # Lean 4.35.0 (lake), make, python3, hyperfine
-$ make check                 # 整形、lint、祝日データの照合、lake build（証明の検査）、テスト、basis の表と公理の監査
+$ nix develop                # Lean 4.35.0 (lake), leankeel, make, python3, hyperfine
+$ make check                 # 整形、lint、祝日データの照合、証明、証明衛生、テスト、basis の表と公理の監査
 $ make basis                 # @[ritsuryo_basis] から docs/basis.md を作り直す
 $ make holidays              # data/syukujitsu.csv から Ritsuryo/Holiday/Data/Generated.lean を作り直す
 $ make fetch-holidays        # 内閣府の CSV を取り直してから作り直す
 $ nix build                  # CLI を ./result/bin/ritsuryo にビルドする
 $ nix run . -- help
 ```
+
+CI と開発シェルでは、`make check` がライブラリ、実行ファイル、テストに対して `lake build --wfail` と
+[leankeel](https://github.com/conao3/rust-leankeel) を実行する。`leankeel.toml` の規則により、
+証明の穴、独自または非標準の公理、`unsafe` 宣言、外部宣言、`implemented_by` による上書きを禁止している。
 
 ビルドの成果物を消してから `lake build` を実行すると、すべての証明の検査が約 26 秒で終わる。
 
@@ -393,7 +397,7 @@ $ ritsuryo [global options] <command> <subcommand> [--parameter value ...]
 
 - パラメータ名は `--kebab-case`。真偽値は `--flag` / `--no-flag`、リストは空白区切りで並べる。
 - 値が `file://` で始まるときは、そのファイルを読む。
-- 構造体のリストは shorthand 構文（`--items Price=1000,Rate=standard Price=540,Rate=reduced`）か JSON で渡す。
+- リストのパラメータには、個別のシェル引数、単一の JSON 配列文字列、または `file://` から読む JSON 配列を渡せる。構造体のリストは shorthand 構文（`--items Price=1000,Rate=standard Price=540,Rate=reduced`）または JSON オブジェクトの配列で渡す。各オブジェクトには宣言された各フィールドを重複なくちょうど 1 つずつ含める。JSON の数値は整数に限り、`1.8` のような小数のパラメータは `"1.8"` のように文字列で渡す。
 - `help` はどの階層でも使える（`ritsuryo help`、`ritsuryo period help`、`ritsuryo period compute-expiry help`）。
 
 | command | subcommand | 計算するもの |
@@ -416,6 +420,16 @@ $ ritsuryo [global options] <command> <subcommand> [--parameter value ...]
 | `interest-tax` | `compute-tax` | 期間に対する利子税 |
 | `penalty-tax` | `compute-tax` | 申告や納付の時期に応じた過少申告加算税、無申告加算税、不納付加算税、重加算税 |
 
+### サブコマンドの仕様表示
+
+計算の入力を渡したり実行したりせずにサブコマンドの定義を調べるには `--describe` を使う。
+
+```console
+$ ritsuryo consumption-tax compute-invoice-tax --describe | jq .Parameters
+```
+
+出力は常に JSON で、コマンド名、パラメータ名と PascalCase のキー、必須フラグ、型（許容される列挙値や構造体のフィールドを含む）、および `help` にある説明用の `OutputExample` を含む。この `OutputExample` は計算の結果ではない。複数のパラメータにまたがる制約は通常の `help` を参照する。
+
 ### 出力
 
 CLI はキーが PascalCase の JSON オブジェクトを出力する。
@@ -427,7 +441,9 @@ CLI はキーが PascalCase の JSON オブジェクトを出力する。
 - `Data`：祝日を使ったときは `HolidayCsv`（祝日 CSV の取得元、Last-Modified、SHA-256、収録年の範囲）、`delinquency-tax` と `interest-tax` では `SpecialBaseRates`（取得元と年ごとの割合）、それ以外は `{}`。
 - `SchemaVersion`。
 
-出力の形式は `--output` で `json`（既定）、`text`、`table` から選ぶ。`text` は AWS CLI と同じタブ区切りの形式で、`SchemaVersion` などの最上位のスカラーは末尾に `KEY<TAB>value` の行で出力する。
+`--special-base-rates` には、年ごとに高々 1 つの上書き値を渡す。`Data.SpecialBaseRates.Years` には有効な割合が年ごとに 1 度ずつ並び、同じ年に対する上書き値は内蔵の割合を置き換える。`interest-tax` では、終了日が開始日より前の場合はパラメータエラーになり、同じ日の場合は 0 日間の期間になる。
+
+出力の形式は `--output` で `json`（既定）、`text`、`table` から選ぶ。`text` は AWS CLI と同じタブ区切りの形式で、`SchemaVersion` などの最上位のスカラーは末尾に `KEY<TAB>value` の行で出力する。エラーメッセージは `ritsuryo: error: ` を先頭に付けて日本語で標準エラーに出力する。
 
 ### 終了コード
 
@@ -479,6 +495,7 @@ CLI はキーが PascalCase の JSON オブジェクトを出力する。
 | CON-2 | `Tax.Consumption.con2_per_rate_rounding`, `Tax.Consumption.con2_floor_per_item_le`, `Tax.Consumption.con2_ceil_per_rate_le`, `Tax.Consumption.con2_halfUp_either_direction` | n 件をそれぞれ端数処理した合計と、合計を端数処理した額の差は、どの端数処理でも、税抜と税込のどちらでも n − 1 円以下。切捨てでは n 件の合計が合計の税額以下、切上げでは以上になり、四捨五入ではどちらにもなる |
 | DEL-1 | `Tax.Delinquency.del1_special_rates_le` | 延滞税の特例の割合は 7.3% と 14.6% を超えず、利子税の割合は 7.3% を超えない |
 | DEL-2 | `Tax.Delinquency.del2_additive_monotone` | 端数処理前の額（日ごとの税額 × 割合の合計）は期間を分けても変わらず、税額と日数について単調で、実装の区間の合計と一致する |
+| DEL-3 | `Tax.Delinquency.del3_no_accrual_by_legal_due_date` | 法定納期限以前の納付では延滞日数が 0 日、割合の区間が空、延滞税額が 0 円になる |
 | PEN-1 | `Tax.Penalty.pen1_no_return_tiers` | 66 条 3 項の無申告加算税の段階は 300 万円までは 2 項の文言と一致し、税額について単調 |
 | INH-1 | `Tax.Inheritance.inh1_statutory_shares` | 民法 900 条の相続分は正で合計が 1 になり、半血の兄弟姉妹は全血の兄弟姉妹の二分の一 |
 
@@ -488,7 +505,7 @@ CLI はキーが PascalCase の JSON オブジェクトを出力する。
 
 `scripts/gen_holidays.py` がこの CSV を年ごとの表にして `Ritsuryo/Holiday/Data/Generated.lean` に書き出す。そのため、ビルドのときにネットワークに接続する必要はない。
 
-`Holiday data` ワークフローは毎月 CSV を取り直して `make check` を通し、変わっていればプルリクエストを作る。
+`Holiday data` ワークフローは毎月 CSV を取り直して `make check` と `nix build` を通し、変わっていればプルリクエストを作る。
 
 ## 実行時間とバイナリの大きさ
 
@@ -516,7 +533,7 @@ GitHub のリリースは `Release` ワークフローが作る。ワークフ�
 $ gh workflow run release.yml --ref master -f version_bump=patch
 ```
 
-`version_bump` は `patch`・`minor`・`major` のどれか。1 回の実行で、`lakefile.toml`・`Main.lean`・`flake.nix` と `README.md`・`README-ja.md` のインストールの例の版を上げ、`ritsuryo --version` がその版を出すことを確かめ、版の commit と注釈付きタグ `v<版>` を `master` へ同時に push し、タグから GitHub のランナー（x86_64-linux、aarch64-linux、aarch64-darwin）で上流のツールチェインを使って CLI をビルドし、ライブラリと CLI のテストを実行し、ビルドしたアーカイブを添付したリリースを作る。`master` の版は常に最新のリリースの版になっている。タグの push の後の job が失敗したら、同じ実行の「Re-run failed jobs」で出し直す。
+`version_bump` は `patch`、`minor`、`major` のどれか。1 回の実行で、`lakefile.toml`、`Main.lean`、`flake.nix` と `README.md`、`README-ja.md` のインストールの例の版を上げ、`ritsuryo --version` がその版を出すことを確かめ、版の commit と注釈付きタグ `v<版>` を `master` へ同時に push し、タグから GitHub のランナー（x86_64-linux、aarch64-linux、aarch64-darwin）で上流のツールチェインを使って CLI をビルドし、ライブラリと CLI のテストを実行し、ビルドしたアーカイブを添付したリリースを作る。`master` の版は常に最新のリリースの版になっている。タグの push の後の job が失敗したら、同じ実行の「Re-run failed jobs」で出し直す。
 
 ## 構成
 

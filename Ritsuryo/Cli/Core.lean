@@ -26,7 +26,7 @@ ritsuryo [グローバルオプション] <command> <subcommand> [--parameter va
 （存在しない日付、祝日データの範囲外の年など）、255 はそれ以外の失敗になる。
 -/
 
-public section
+@[expose] public section
 
 namespace Ritsuryo.Cli
 
@@ -137,7 +137,7 @@ structure Globals where
   output : OutputFormat := .json
   debug : Bool := false
   version : Bool := false
-  /-- Print the subcommand description without running the calculation. -/
+  /-- 計算を実行せずにサブコマンドの仕様を JSON で出力する -/
   describe : Bool := false
 
 /-- 解析の結果、何をするか。バージョンの表示、`help`、サブコマンドの実行のどれか。 -/
@@ -145,7 +145,7 @@ inductive Invocation where
   | version
   /-- `path` はコマンド名とサブコマンド名の並び。空なら最上位の `help` -/
   | help (path : List String)
-  /-- A machine-readable description of a subcommand. -/
+  /-- サブコマンドの機械可読な仕様を出力する -/
   | describe (cmd : Command) (sub : Subcommand)
   | run (cmd : Command) (sub : Subcommand) (args : Args)
 
@@ -165,7 +165,7 @@ def typeName : ParamType → String
       | .enum vs => " | ".intercalate vs
       | _ => "value")
 
-/-- Describe a parameter type with stable kind names and structured enum or field metadata. -/
+/-- パラメータの型を、安定した種別名と列挙値またはフィールドの構造化メタデータで JSON にする。 -/
 def describeParamType : ParamType → Json
   | .date => .obj #[("Kind", .str "date"), ("Format", .str "YYYY-MM-DD")]
   | .nat => .obj #[("Kind", .str "natural")]
@@ -182,7 +182,7 @@ decreasing_by
   have h := List.sizeOf_lt_of_mem hm
   simp at h ⊢ <;> omega
 
-/-- Describe a subcommand directly from the parameter table used by help and validation. -/
+/-- `help` と入力検証が使うパラメータ表から、サブコマンドの仕様 JSON を組み立てる。 -/
 def describeSubcommand (c : Command) (s : Subcommand) : Json :=
   let params := s.params.toArray.map fun p =>
     Json.obj #[("Name", .str p.name), ("Key", .str p.key), ("Required", .bool p.required),
@@ -354,7 +354,7 @@ def readValue (raw : String) (stdinUsed : Option (IO.Ref Bool) := none) :
       throw (IO.userError s!"{path} を読めない: {e}")
   else return .ok raw
 
-/-- Parse a list from an inline JSON array, a JSON file, or the usual shell tokens. -/
+/-- コマンドライン引数の並び（インライン JSON 配列、`file://`、または通常のトークン列）を解析して検証する。 -/
 def fromCli (p : Param) (values : List String) (stdinUsed : Option (IO.Ref Bool) := none) :
     IO (Except CliError Json) := do
   match p.type with

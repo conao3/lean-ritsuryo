@@ -24,7 +24,7 @@ public import Ritsuryo.Holiday.Lookup
 祝日データ（内閣府の CSV）の範囲の外で国民の祝日が要るときは、終了コード 254 にする。
 -/
 
-public section
+@[expose] public section
 
 namespace Ritsuryo.Cli
 

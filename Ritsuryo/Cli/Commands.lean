@@ -12,7 +12,7 @@ public import Ritsuryo.Cli.Tax
 `Ritsuryo/Cli/Tax.lean`（税のコマンド）に書き、ここで 1 つにつなぐ。
 -/
 
-public section
+@[expose] public section
 
 namespace Ritsuryo.Cli
 

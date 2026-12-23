@@ -14,7 +14,7 @@ public import Ritsuryo.Tax.Penalty
 実行関数と、そのコマンド表。金額は円の整数で受け取り、円の整数で出す。割合は `"2.8%"` のような文字列で出す。
 -/
 
-public section
+@[expose] public section
 
 namespace Ritsuryo.Cli
 
@@ -29,9 +29,11 @@ def fractionText (num den : Nat) : String :=
   let g := Nat.gcd num den
   if g == 0 then "0" else s!"{num / g}/{den / g}"
 
+/-- `Args` から非負整数を取り出し、未指定なら 0 を返す。 -/
 def natArg (a : Args) (key : String) : Nat :=
   (a.nat? key).getD 0
 
+/-- `Args` から JSON 配列を取り出し、未指定なら空配列を返す。 -/
 def itemsArg (a : Args) (key : String) : Array Json :=
   match a.get? key with
   | some (.arr xs) => xs
@@ -45,15 +47,19 @@ def splitProvision (s : String) : String × String :=
 
 /-! ## income-tax -/
 
+/-- 復興特別所得税の根拠法令名。 -/
 def reconstructionLaw : String :=
   "東日本大震災からの復興のための施策を実施するために必要な財源の確保に関する特別措置法"
 
+/-- 防衛特別所得税の根拠法令名。 -/
 def defenseLaw : String :=
   "我が国の防衛力の抜本的な強化等のために必要な財源の確保に関する特別措置法"
 
+/-- 所得区分ごとの入力額、課税標準、税額をまとめた JSON オブジェクト。 -/
 def incomeLine (input base tax : Nat) : Json :=
   .obj #[("Input", .num input), ("Base", .num base), ("Tax", .num tax)]
 
+/-- `income-tax compute-tax`。課税所得金額に対する所得税と特別所得税を計算する。 -/
 def computeIncomeTax (a : Args) : Except CliError Json := do
   let some year := a.nat? "TaxYear" | throw (usageError "--tax-year は必須")
   if year < 2015 then
@@ -90,9 +96,11 @@ def computeIncomeTax (a : Args) : Except CliError Json := do
       "Payable は所得税と特別所得税の合計の百円未満を切り捨てた額で、源泉徴収税額・予定納税額を引く前の額"]
     .null
 
+/-- `income-tax` の出力の雛形に使う所得区分ごとの JSON オブジェクト。 -/
 def incomeLineSkeleton : Json :=
   .obj #[("Input", .num 0), ("Base", .num 0), ("Tax", .num 0)]
 
+/-- `income-tax` コマンドの表。 -/
 def incomeTaxCommand : Command :=
   { name := "income-tax"
     help := "所得税（所得税法第89条）と復興特別所得税・防衛特別所得税"
@@ -115,6 +123,7 @@ def incomeTaxCommand : Command :=
 
 /-! ## inheritance-tax -/
 
+/-- 相続人の区分を CLI 出力用の文字列にする。 -/
 def heirKindName : Inheritance.HeirKind → String
   | .spouse => "spouse"
   | .child => "child"
@@ -122,6 +131,7 @@ def heirKindName : Inheritance.HeirKind → String
   | .fullSibling => "full-sibling"
   | .halfSibling => "half-sibling"
 
+/-- `Args` から相続人の構成を組み立てる。 -/
 def heirsOf (a : Args) : Inheritance.Heirs :=
   { spouse := a.flag "Spouse" false
     biologicalChildren := natArg a "BiologicalChildren"
@@ -130,6 +140,7 @@ def heirsOf (a : Args) : Inheritance.Heirs :=
     fullSiblings := natArg a "FullSiblings"
     halfSiblings := natArg a "HalfSiblings" }
 
+/-- 相続人の構成を受け取るパラメータの一覧。 -/
 def heirParams : List Param := [
   { name := "spouse", type := .flag, help := "配偶者がいる（既定は false）" },
   { name := "biological-children", type := .nat,
@@ -139,10 +150,12 @@ def heirParams : List Param := [
   { name := "full-siblings", type := .nat, help := "父母の双方を同じくする兄弟姉妹の数（子も直系尊属もいないとき）" },
   { name := "half-siblings", type := .nat, help := "父母の一方のみを同じくする兄弟姉妹の数" }]
 
+/-- 相続人の数え方について `Assumptions` に入れる共通の前提。 -/
 def heirAssumptions : List String :=
   ["相続の放棄はなかったものとして数える（相続税法第15条第2項）",
     "代襲相続（民法第901条）、相続欠格・廃除は扱わない"]
 
+/-- `inheritance-tax compute-total-tax`。課税価格の合計額と相続人の構成から相続税の総額を出す。 -/
 def computeInheritanceTax (a : Args) : Except CliError Json := do
   let some value := a.nat? "TaxableValueTotal" | throw (usageError "--taxable-value-total は必須")
   let h := heirsOf a
@@ -163,6 +176,7 @@ def computeInheritanceTax (a : Args) : Except CliError Json := do
       heirAssumptions)
     .null
 
+/-- `inheritance-tax compute-statutory-shares`。相続人の構成から民法第900条の法定相続分を出す。 -/
 def computeStatutoryShares (a : Args) : Except CliError Json := do
   let h := heirsOf a
   let civil : Inheritance.Heirs :=
@@ -183,6 +197,7 @@ def computeStatutoryShares (a : Args) : Except CliError Json := do
     (["養子は実子と同じく子として数える（民法第809条）"] ++ heirAssumptions.drop 1)
     .null
 
+/-- `inheritance-tax` コマンドの表。 -/
 def inheritanceTaxCommand : Command :=
   { name := "inheritance-tax"
     help := "相続税の総額（相続税法第15条・第16条）と法定相続分（民法第900条）"
@@ -209,10 +224,12 @@ def inheritanceTaxCommand : Command :=
 
 /-! ## consumption-tax -/
 
+/-- 消費税の税率区分を CLI 出力用の文字列にする。 -/
 def rateName : Consumption.Rate → String
   | .standard => "standard"
   | .reduced => "reduced"
 
+/-- `consumption-tax compute-invoice-tax`。適格請求書の税率ごとの消費税額等を計算する。 -/
 def computeInvoiceTax (a : Args) : Except CliError Json := do
   let items ← (itemsArg a "Items").toList.mapM fun j => do
     let some (.num p) := j.get? "Price" | throw (usageError "--items の Price がない")
@@ -252,6 +269,7 @@ def computeInvoiceTax (a : Args) : Except CliError Json := do
       "PerItemRounding は品目ごとに端数を処理して足した額との比較で、適格請求書には使わない"]
     .null
 
+/-- `consumption-tax` コマンドの表。 -/
 def consumptionTaxCommand : Command :=
   { name := "consumption-tax"
     help := "消費税（消費税法第29条、地方税法第72条の83）と適格請求書の税額"
@@ -276,10 +294,11 @@ def consumptionTaxCommand : Command :=
 
 /-! ## delinquency-tax / interest-tax -/
 
+/-- 内蔵の特例基準割合の出典 URL（国税庁タックスアンサー No.9205）。 -/
 def ratesSource : String :=
   "https://www.nta.go.jp/taxes/shiraberu/taxanswer/osirase/9205.htm"
 
-/-- Build the effective special base rate table, with one rate per year. -/
+/-- 上書き指定と内蔵の表から、年ごとに 1 件ずつの有効な特例基準割合の表を組み立てる。 -/
 def ratesTable (a : Args) : Except CliError (List (Int × Nat)) := do
   let mut given : Array (Int × Nat) := #[]
   for j in itemsArg a "SpecialBaseRates" do
@@ -311,6 +330,7 @@ def ratesFor (table : List (Int × Nat)) (start : Int) (n : Nat) : Except CliErr
           s!"--special-base-rates Year={y},Rate=<延滞税特例基準割合 %> で渡す"))
   return fun y => (Delinquency.specialBaseRate? table y).getD 0
 
+/-- 延滞税や利子税の計算区間ごとの内訳を JSON 配列にする。 -/
 def segmentsJson (r : Delinquency.Result) : Json :=
   .arr ((r.segments.zip r.amounts).toArray.map fun (s, amt) =>
     .obj #[("From", dateJson (Date.ofDays s.first)),
@@ -319,11 +339,13 @@ def segmentsJson (r : Delinquency.Result) : Json :=
       ("Band", .str (if s.band then "after-two-months" else "within-two-months")),
       ("Amount", .num amt)])
 
+/-- `Data.SpecialBaseRates`。使用した特例基準割合の出典と年ごとの割合を JSON にする。 -/
 def ratesDataJson (table : List (Int × Nat)) : Json :=
   .obj #[("SpecialBaseRates", .obj #[("Source", .str ratesSource),
     ("Years", .arr (table.toArray.map fun (y, r) =>
       .obj #[("Year", .num y), ("Rate", .str (tenthsPercent r))]))])]
 
+/-- `delinquency-tax compute-tax`。未納税額と法定納期限、納期限、納付日から延滞税を計算する。 -/
 def computeDelinquencyTax (a : Args) : Except CliError Json := do
   let some tax := a.nat? "Tax" | throw (usageError "--tax は必須")
   let legal ← dateArg a "LegalDueDate"
@@ -351,6 +373,7 @@ def computeDelinquencyTax (a : Args) : Except CliError Json := do
       "特例基準割合は国税庁が公表する各年の延滞税の割合から逆算した値（--special-base-rates で上書きできる）"]
     (ratesDataJson table)
 
+/-- `interest-tax compute-tax`。基礎税額と期間から利子税を計算する。 -/
 def computeInterestTax (a : Args) : Except CliError Json := do
   let some tax := a.nat? "Tax" | throw (usageError "--tax は必須")
   let fromDate ← dateArg a "FromDate"
@@ -374,18 +397,22 @@ def computeInterestTax (a : Args) : Except CliError Json := do
       "相続税の延納の利子税（相続税法第52条、租税特別措置法第93条第3項）の割合の調整は扱わない"]
     (ratesDataJson table)
 
+/-- `--special-base-rates` パラメータの定義。 -/
 def ratesParam : Param :=
   { name := "special-base-rates", type := .structList [("Year", .nat), ("Rate", .decimal)]
     help := "表にない年や上書きする年の延滞税特例基準割合（%）。Year=2027,Rate=1.8 の形で並べる" }
 
+/-- 延滞税と利子税の出力の雛形に使う `Segments` 配列。 -/
 def segmentSkeleton : Json :=
   .arr #[.obj #[("From", .str ""), ("To", .str ""), ("Days", .num 0), ("Rate", .str ""),
     ("Band", .str ""), ("Amount", .num 0)]]
 
+/-- `Data.SpecialBaseRates` の出力の雛形。 -/
 def ratesDataSkeleton : Json :=
   .obj #[("SpecialBaseRates", .obj #[("Source", .str ""),
     ("Years", .arr #[.obj #[("Year", .num 0), ("Rate", .str "")]])])]
 
+/-- `delinquency-tax` コマンドの表。 -/
 def delinquencyTaxCommand : Command :=
   { name := "delinquency-tax"
     help := "延滞税（国税通則法第60条第2項、租税特別措置法第94条）"
@@ -407,6 +434,7 @@ def delinquencyTaxCommand : Command :=
           ratesDataSkeleton
         run := computeDelinquencyTax }] }
 
+/-- `interest-tax` コマンドの表。 -/
 def interestTaxCommand : Command :=
   { name := "interest-tax"
     help := "利子税（国税通則法第64条、租税特別措置法第93条）"
@@ -426,6 +454,7 @@ def interestTaxCommand : Command :=
 
 /-! ## penalty-tax -/
 
+/-- `penalty-tax compute-tax`。加算税の種類と申告や納付の時期から加算税額を計算する。 -/
 def computePenaltyTax (a : Args) : Except CliError Json := do
   let some tax := a.nat? "Tax" | throw (usageError "--tax は必須")
   let kind : Penalty.Kind ← match a.str? "Kind" with
@@ -455,6 +484,7 @@ def computePenaltyTax (a : Args) : Except CliError Json := do
       "帳簿の提示がない場合などの加重（第65条第4項、第66条第5項）と、正当な理由がある事実の控除は扱わない"]
     .null
 
+/-- `penalty-tax` コマンドの表。 -/
 def penaltyTaxCommand : Command :=
   { name := "penalty-tax"
     help := "加算税（国税通則法第65条〜第68条）"
@@ -480,6 +510,7 @@ def penaltyTaxCommand : Command :=
             ("TotalBeforeRounding", .num 0)])
         run := computePenaltyTax }] }
 
+/-- 税に関するコマンドの一覧。 -/
 def taxCommands : List Command :=
   [incomeTaxCommand, inheritanceTaxCommand, consumptionTaxCommand, delinquencyTaxCommand,
     interestTaxCommand, penaltyTaxCommand]
