@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="ritsuryo — Japanese statutory computation, with proofs" width="880">
+  <img src="docs/assets/banner.png" alt="ritsuryo: Japanese statutory computation, with proofs" width="880">
 </p>
 
 <p align="center"><strong>日本の法令の計算を、証明付きで</strong></p>

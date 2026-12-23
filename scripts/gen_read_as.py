@@ -2,9 +2,13 @@ import argparse
 import json
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+CASES_PATH = ROOT / "data" / "read-as-cases.json"
+TARGET_PATH = ROOT / "Ritsuryo" / "LegalText" / "Data.lean"
 
-def render():
-    cases = json.loads(Path("data/read-as-cases.json").read_text())
+
+def render() -> str:
+    cases = json.loads(CASES_PATH.read_text(encoding="utf-8"))
 
     def flatten(node):
         if isinstance(node, str):
@@ -85,14 +89,18 @@ def render():
     return "\n".join(out + ["", "end Ritsuryo.LegalText", ""])
 
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--check", action="store_true")
-args = parser.parse_args()
-target = Path("Ritsuryo/LegalText/Data.lean")
-output = render()
-if args.check:
-    if target.read_text() != output:
-        raise SystemExit("Read-as data differs from the source fixture")
-else:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(output)
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    output = render()
+    if args.check:
+        if TARGET_PATH.read_text(encoding="utf-8") != output:
+            raise SystemExit("Read-as data differs from the source fixture")
+    else:
+        TARGET_PATH.parent.mkdir(parents=True, exist_ok=True)
+        TARGET_PATH.write_text(output, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
