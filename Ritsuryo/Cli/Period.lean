@@ -331,6 +331,7 @@ def courtDeadlineSubcommand (p : CourtPeriod) (sub help eventParam eventHelp : S
       (.obj #[("Deadline", .str ""), ("Period", .str ""), ("Invariable", .bool false)])
       (.obj #[("EventDate", .str ""), ("StartDate", .str ""), ("CorrespondingDate", .str ""),
         ("ExpiryBeforeRollover", .str ""), ("RolledOverDays", rolledOverSkeleton)])
+      holidayDataSkeleton
     run := computeCourtDeadline p (pascalCase eventParam) }
 
 /-- `deadline` コマンドの表。 -/
@@ -356,6 +357,7 @@ def deadlineCommand : Command :=
         outputSkeleton := envelopeSkeleton (.obj #[("Deadline", .str "")])
           (.obj #[("TaxYear", .num 0), ("StatutoryDueDate", .str ""),
             ("RolledOverDays", rolledOverSkeleton)])
+          holidayDataSkeleton
         run := getIncomeTaxReturnDeadline }] }
 
 /-- `period`・`age`・`holiday`・`deadline` のコマンドの表。 -/
@@ -381,6 +383,7 @@ def periodCommands : List Command := [
           (.obj #[("EventDate", .str ""), ("StartAtMidnight", .bool false), ("StartDate", .str ""),
             ("CorrespondingDate", .str ""), ("ExpiryBeforeRollover", .str ""),
             ("RolledOverDays", rolledOverSkeleton)])
+          holidayDataSkeleton
         run := computeExpiry },
       { name := "compute-rollover"
         help := "日付が休日に当たるときに、休日でない日まで繰り下げる"
@@ -388,6 +391,7 @@ def periodCommands : List Command := [
           rolloverParams true
         outputSkeleton := envelopeSkeleton (.obj #[("Date", .str "")])
           (.obj #[("InputDate", .str ""), ("RolledOverDays", rolledOverSkeleton)])
+          holidayDataSkeleton
         run := computeRollover }] },
   { name := "age"
     help := "年齢の計算（年齢計算ニ関スル法律）"
@@ -418,6 +422,7 @@ def periodCommands : List Command := [
         outputSkeleton := envelopeSkeleton (.obj #[("Year", .num 0), ("Holidays", .arr #[.obj #[
           ("Date", .str ""), ("Name", .str ""), ("Class", .str ""), ("Article", .str "")]])])
           (.obj #[])
+          holidayDataSkeleton
         run := listHolidays },
       { name := "check-holiday"
         help := "日付がどの休日の区分と繰り下げの規則に当たるか"
@@ -432,6 +437,7 @@ def periodCommands : List Command := [
           ("HolidayClasses", .arr #[.str ""]),
           ("Rules", .arr #[.obj #[("RolloverRule", .str ""), ("IsHoliday", .bool false)]])])
           (.obj #[])
+          holidayDataSkeleton
         run := checkHoliday }] },
   deadlineCommand]
 

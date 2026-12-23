@@ -146,6 +146,15 @@ def penalty : TestM Unit := do
     500000
   checkEq "加算税が 5,000 円未満なら 0"
     (total { kind := .underpayment, timing := .afterPrediction, tax := 49999 }) 0
+  let errOf (i : Penalty.Input) : String := match Penalty.compute i with
+    | .ok _ => ""
+    | .error e => e
+  checkEq "過少申告加算税の加重エラー文言に CLI フラグ名を含めない"
+    (errOf { kind := .underpayment, timing := .afterPrediction, tax := 100000, repeated := true })
+    "過少申告加算税には過去の加算税による加重がない。重加算税のときだけ使える（第68条第4項）"
+  checkEq "不納付加算税の加重エラー文言に CLI フラグ名を含めない"
+    (errOf { kind := .nonWithholding, timing := .afterPrediction, tax := 100000, repeated := true })
+    "不納付加算税には過去の加算税による加重がない。重加算税のときだけ使える（第68条第4項）"
 
 def presets : TestM Unit := do
   let (e, r) := Period.courtDeadline Holiday.isHoliday Period.appealPeriod (d 2026 12 15)

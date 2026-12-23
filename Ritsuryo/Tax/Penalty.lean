@@ -139,7 +139,7 @@ def compute (i : Input) : Except String Result := do
   match i.kind with
   | .underpayment =>
     if i.repeated && !i.fraud then
-      throw "過少申告加算税には過去の加算税による加重がない。重加算税（--fraud）のときだけ使える（第68条第4項）"
+      throw "過少申告加算税には過去の加算税による加重がない。重加算税のときだけ使える（第68条第4項）"
     if i.fraud then
       let (e, ps) := extra i.repeated "国税通則法 第68条第4項"
       return finish 0 (pct 35 base + e) (["国税通則法 第68条第1項"] ++ ps)
@@ -171,7 +171,7 @@ def compute (i : Input) : Except String Result := do
       let (e, ps) := extra i.repeated "国税通則法 第68条第4項"
       return finish 0 (pct 35 base + e) (["国税通則法 第68条第3項"] ++ ps)
     if i.repeated then
-      throw "不納付加算税には過去の加算税による加重がない。重加算税（--fraud）のときだけ使える（第68条第4項）"
+      throw "不納付加算税には過去の加算税による加重がない。重加算税のときだけ使える（第68条第4項）"
     match i.timing with
     | .afterPrediction => return finish 0 (pct 10 base) ["国税通則法 第67条第1項"]
     | _ => return finish 0 (pct 5 base) ["国税通則法 第67条第2項"]

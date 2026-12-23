@@ -90,10 +90,14 @@ def envelope (result steps : Json) (basis : List (String × String)) (assumption
     ("Assumptions", .arr (assumptions.toArray.map .str)), ("Data", data),
     ("SchemaVersion", .str schemaVersion)]
 
-/-- `help` の OUTPUT に出す出力の雛形。`Result` と `Steps` をサブコマンドごとに受け取り、残りは空の値にする。 -/
-def envelopeSkeleton (result steps : Json) : Json :=
-  envelope result steps [("", "")] [""] (.obj #[("HolidayCsv", .obj #[("Source", .str ""),
+/-- `Data.HolidayCsv` の出力の雛形。祝日データを使うサブコマンドの `outputSkeleton` に渡す。 -/
+def holidayDataSkeleton : Json :=
+  .obj #[("HolidayCsv", .obj #[("Source", .str ""),
     ("LastModified", .str ""), ("Sha256", .str ""), ("FirstYear", .num 0),
-    ("LastYear", .num 0)])])
+    ("LastYear", .num 0)])]
+
+/-- `help` の OUTPUT に出す出力の雛形。`Result` と `Steps` をサブコマンドごとに受け取り、残りは空の値にする。 -/
+def envelopeSkeleton (result steps : Json) (data : Json := .obj #[]) : Json :=
+  envelope result steps [("", "")] [""] data
 
 end Ritsuryo.Cli

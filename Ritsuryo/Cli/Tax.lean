@@ -399,12 +399,12 @@ def delinquencyTaxCommand : Command :=
             help := "納期限（期限後申告・修正申告は申告書を提出した日など。既定は法定納期限）" },
           { name := "payment-date", type := .date, required := true, help := "完納する日" },
           ratesParam]
-        outputSkeleton := envelope (.obj #[("DelinquencyTax", .num 0)])
+        outputSkeleton := envelopeSkeleton (.obj #[("DelinquencyTax", .num 0)])
           (.obj #[("Tax", .num 0), ("Base", .num 0), ("LegalDueDate", .str ""),
             ("DueDate", .str ""),
             ("PaymentDate", .str ""), ("Days", .num 0), ("TwoMonthsEnd", .str ""),
             ("Segments", segmentSkeleton), ("TotalBeforeRounding", .num 0)])
-          [("", "")] [""] ratesDataSkeleton
+          ratesDataSkeleton
         run := computeDelinquencyTax }] }
 
 def interestTaxCommand : Command :=
@@ -418,10 +418,10 @@ def interestTaxCommand : Command :=
           { name := "from-date", type := .date, required := true, help := "計算期間の初日の前日（法定納期限など）" },
           { name := "to-date", type := .date, required := true, help := "計算期間の末日（納付の日など）" },
           ratesParam]
-        outputSkeleton := envelope (.obj #[("InterestTax", .num 0)])
+        outputSkeleton := envelopeSkeleton (.obj #[("InterestTax", .num 0)])
           (.obj #[("Tax", .num 0), ("Base", .num 0), ("FromDate", .str ""), ("ToDate", .str ""),
             ("Days", .num 0), ("Segments", segmentSkeleton), ("TotalBeforeRounding", .num 0)])
-          [("", "")] [""] ratesDataSkeleton
+          ratesDataSkeleton
         run := computeInterestTax }] }
 
 /-! ## penalty-tax -/
