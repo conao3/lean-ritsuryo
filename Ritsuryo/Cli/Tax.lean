@@ -280,6 +280,9 @@ def ratesTable (a : Args) : Except CliError (List (Int × Nat)) := do
     let some t := parseTenths r | throw (usageError s!"--special-base-rates の Rate {r} が正しくない")
     if given.any (·.1 == y) then
       throw (usageError s!"--special-base-rates の Year {y} が重複している")
+    if y < Delinquency.firstSpecialBaseYear then
+      throw (domainError (s!"{y} 年は扱えない。2013 年以前は現行の計算式（平成25年改正後）の対象外で、" ++
+        s!"{Delinquency.firstSpecialBaseYear} 年以後のみ計算できる"))
     given := given.push (y, t)
   let defaults := Delinquency.specialBaseRates.filter fun (y, _) => !(given.any (·.1 == y))
   return given.toList ++ defaults
@@ -291,8 +294,12 @@ def ratesFor (table : List (Int × Nat)) (start : Int) (n : Nat) : Except CliErr
     let y1 := (Date.ofDays (start + n - 1)).year
     for i in List.range ((y1 - y0).toNat + 1) do
       let y := y0 + i
+      if y < Delinquency.firstSpecialBaseYear then
+        throw (domainError (s!"{y} 年は扱えない。2013 年以前は現行の計算式（平成25年改正後）の対象外で、" ++
+          s!"{Delinquency.firstSpecialBaseYear} 年以後のみ計算できる"))
       if (Delinquency.specialBaseRate? table y).isNone then
-        throw (domainError (s!"{y} 年の特例基準割合が表にない（収録は 2014〜2026 年）。" ++
+        throw (domainError (s!"{y} 年の特例基準割合が表にない" ++
+          s!"（収録は {Delinquency.firstSpecialBaseYear}〜{Delinquency.lastSpecialBaseYear} 年）。" ++
           s!"--special-base-rates Year={y},Rate=<延滞税特例基準割合 %> で渡す"))
   return fun y => (Delinquency.specialBaseRate? table y).getD 0
 

@@ -201,10 +201,37 @@ def build_cases(last_year):
             {"Result.DelinquencyTax": 64200},
         ),
         (
+            "delinquency tax before 2014 is outside the current formula",
+            "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2013-03-15 "
+            "--payment-date 2013-07-31",
+            254,
+            {},
+        ),
+        (
+            "delinquency tax rejects pre-2014 special base rate override",
+            "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2013-03-15 "
+            "--payment-date 2013-07-31 --special-base-rates Year=2013,Rate=4.3",
+            254,
+            {},
+        ),
+        (
             "interest tax",
             "interest-tax compute-tax --tax 3000000 --from-date 2026-03-16 --to-date 2026-05-31",
             0,
             {"Result.InterestTax": 8100},
+        ),
+        (
+            "interest tax before 2014 is outside the current formula",
+            "interest-tax compute-tax --tax 3000000 --from-date 2013-03-15 --to-date 2013-05-31",
+            254,
+            {},
+        ),
+        (
+            "interest tax rejects pre-2014 special base rate override",
+            "interest-tax compute-tax --tax 3000000 --from-date 2013-03-15 --to-date 2013-05-31 "
+            "--special-base-rates Year=2013,Rate=4.3",
+            254,
+            {},
         ),
         (
             "delinquency tax paid early",

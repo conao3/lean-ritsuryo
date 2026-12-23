@@ -460,7 +460,7 @@ For `--special-base-rates`, provide at most one override per year. `Data.Special
 |---|---|
 | 0 | Success |
 | 252 | Command or parameter error, including a combination the statute doesn't cover (重加算税 before the 調査通知) |
-| 254 | Input outside what the computation covers: a nonexistent date, a year outside the holiday data, an as-of date before the birth date, a tax year before 2015, a year without a 特例基準割合 |
+| 254 | Input outside what the computation covers: a nonexistent date, a year outside the holiday data, an as-of date before the birth date, a tax year before 2015, a delinquency or interest period or override rate before 2014, a year without a 特例基準割合 |
 | 255 | Any other failure |
 
 ## Proved properties

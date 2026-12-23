@@ -56,6 +56,17 @@ def specialBaseRates : List (Int × Nat) := [
   (2014, 19), (2015, 18), (2016, 18), (2017, 17), (2018, 16), (2019, 16), (2020, 16),
   (2021, 15), (2022, 14), (2023, 14), (2024, 14), (2025, 14), (2026, 18)]
 
+/-- 平成25年改正後の延滞税と利子税の計算式が適用される最初の年（2014 年）。 -/
+@[ritsuryo_basis "租税特別措置法" "第93条第1項", ritsuryo_basis "租税特別措置法" "第94条第1項"]
+def firstSpecialBaseYear : Int := 2014
+
+/-- `specialBaseRates` に収録されている最大の年。 -/
+@[ritsuryo_basis "租税特別措置法" "第94条第1項"]
+def lastSpecialBaseYear : Int :=
+  match specialBaseRates.map (·.1) with
+  | [] => firstSpecialBaseYear
+  | y :: ys => ys.foldl max y
+
 /-- 表から年の特例基準割合を引く。 -/
 @[ritsuryo_basis "租税特別措置法" "第94条第1項"]
 def specialBaseRate? (table : List (Int × Nat)) (year : Int) : Option Nat :=
@@ -146,7 +157,8 @@ def computeWith (tax : Nat) (bandAt : Int → Bool) (rateAt : Int → Nat) (star
 def twoMonthsAfter (dueDate : Date) : Int :=
   (Period.compute dueDate false (.months 2)).expiry.toDays
 
-/-- 延滞税。`rates` は年ごとの特例基準割合。法定納期限の翌日から完納する日までを計算期間にする。 -/
+/-- 延滞税。`rates` は年ごとの特例基準割合で、計算期間に含まれるすべての年（2014 年以後）に
+有効な値を返す関数を渡す。法定納期限の翌日から完納する日までを計算期間にする。 -/
 @[ritsuryo_basis "国税通則法" "第60条第2項", ritsuryo_basis "租税特別措置法" "第94条第1項"]
 def delinquencyTax (rates : Int → Nat) (tax : Nat) (legalDueDate dueDate paymentDate : Date) :
     Result :=
@@ -158,7 +170,8 @@ def delinquencyTax (rates : Int → Nat) (tax : Nat) (legalDueDate dueDate payme
       if z ≤ lowerEnd then lowerRate s else higherRate s)
     start n (some lowerEnd)
 
-/-- 利子税。`fromDate` の翌日から `toDate` までを計算期間にする（延納・申告期限の延長の期間は、
+/-- 利子税。`rates` は年ごとの特例基準割合で、計算期間に含まれるすべての年（2014 年以後）に
+有効な値を返す関数を渡す。`fromDate` の翌日から `toDate` までを計算期間にする（延納や申告期限の延長の期間は、
 国税に関する個別の法律が定める起算日を `fromDate` に渡す）。 -/
 @[ritsuryo_basis "租税特別措置法" "第93条第1項"]
 def interestTax (rates : Int → Nat) (tax : Nat) (fromDate toDate : Date) : Result :=
