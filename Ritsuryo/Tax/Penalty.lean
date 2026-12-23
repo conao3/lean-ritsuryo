@@ -89,7 +89,8 @@ def pct (rate x : Nat) : Nat :=
 /-- 仕様: 第66条第2項の文言どおりの無申告加算税（300万円以下の場合）。
 納付すべき税額に `rate` の割合を掛け、加算後累積納付税額が50万円を超える部分（納付すべき税額が限度）に
 百分の五を掛けて足す（百分の一円単位）。 -/
-@[ritsuryo_basis "国税通則法" "第66条第1項", ritsuryo_basis "国税通則法" "第66条第2項"]
+@[ritsuryo_spec, ritsuryo_basis "国税通則法" "第66条第1項",
+  ritsuryo_basis "国税通則法" "第66条第2項"]
 def noReturnCentsArt2 (rate tax prior : Nat) : Nat :=
   tax * rate + min tax (tax + prior - 500000) * 5
 

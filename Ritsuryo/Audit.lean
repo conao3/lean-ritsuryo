@@ -73,17 +73,17 @@ def articleKey (s : String) : List Nat :=
   let digits := s.toList.splitBy (fun a b => a.isDigit == b.isDigit)
   digits.filterMap fun cs => if cs.all Char.isDigit then (String.ofList cs).toNat? else none
 
-/-- 宣言の種類を対応表の列に振り分ける。定理は `theorem`、
-モジュールの名前に `Spec` を含むか宣言の名前に `Spec` を含む定義は `spec`（条文の文言を写した仕様）、
+/-- 宣言の種類を対応表の列に振り分ける。定理は `theorem`、`@[ritsuryo_spec]` が付いた定義または
+末尾の名前が `spec` もしくは `Spec` で終わる定義は `spec`（条文の文言を写した仕様）、
 それ以外の定義は `impl`（計算に使う実装）になる。 -/
 def kindOf (env : Environment) (decl : Name) : String :=
   match env.find? decl with
   | some (.thmInfo _) => "theorem"
   | _ =>
-    match moduleOf? env decl with
-    | some m => if m.components.any (· == `Spec) || (decl.toString.splitOn "Spec").length > 1
-        then "spec" else "impl"
-    | none => "impl"
+    if (specDecls env).contains decl then "spec"
+    else match decl with
+      | .str _ s => if s == "spec" || s.endsWith "Spec" then "spec" else "impl"
+      | _ => "impl"
 
 /-- 名前を Markdown のコード表記（バッククォートで囲む）にする。 -/
 def code (n : Name) : String :=
@@ -115,7 +115,7 @@ def renderReport : MetaM String := do
     let articles := (rows.map (·.article)).toList.eraseDups.toArray.qsort fun a b =>
       articleKey a < articleKey b || (articleKey a == articleKey b && a < b)
     for article in articles do
-      let decls := (rows.filter (·.article == article)).map (·.decl)
+      let decls := ((rows.filter (·.article == article)).map (·.decl)).toList.eraseDups.toArray
       let decls := decls.qsort (·.toString < ·.toString)
       let pick (k : String) := decls.filter (kindOf env · == k)
       let cell (xs : Array Name) (f : Name → String) : String :=
@@ -142,18 +142,28 @@ def audit : MetaM (List String) := do
   let based := (basisEntries env).map (·.decl)
   for (n, c) in ritsuryoConstants env do
     let some m := moduleOf? env n | continue
-    if let .defnInfo _ := c then
+    match c with
+    | .defnInfo _ | .opaqueInfo _ =>
       if basisModulePrefixes.any (·.isPrefixOf m) && !based.contains n then
         problems := problems.push s!"missing @[ritsuryo_basis]: {n} ({m})"
-    if let .thmInfo _ := c then
       let axioms ← collectAxioms n
       for ax in axioms do
         if !allowedAxioms.contains ax then
           problems := problems.push s!"disallowed axiom {ax} in {n}"
-  let ids := (proofIds env).map (·.2)
+    | .thmInfo _ =>
+      let axioms ← collectAxioms n
+      for ax in axioms do
+        if !allowedAxioms.contains ax then
+          problems := problems.push s!"disallowed axiom {ax} in {n}"
+    | _ => pure ()
+  let pairs := proofIds env
+  let ids := pairs.map (·.2)
   for id in requiredProofIds do
     if !ids.contains id then
       problems := problems.push s!"no theorem tagged @[ritsuryo_proof \"{id}\"]"
+  for (decl, id) in pairs do
+    if !requiredProofIds.contains id then
+      problems := problems.push s!"unknown @[ritsuryo_proof \"{id}\"] on {decl}"
   return problems.toList
 
 /-- `renderReport` の結果をコンパイル時に計算して文字列リテラルにする項。 -/

@@ -42,29 +42,37 @@ def replaceOrKeep (source needle replacement : List Nat) : List Nat :=
   (replaceChecked source needle replacement).getD source
 
 /-- 検査に使う読替え前後の文字列は、引用元の条文にそのまま現れる。 -/
+@[ritsuryo_basis "出入国管理及び難民認定法" "第13条第7項"]
 theorem immigration_quote_verified :
     containsText immigrationReadAsTokens immigrationQuoteTokens = true := by
   decide +kernel
 
 /-- 2024年4月1日版の第41条第1項には引用文字列が存在する。 -/
+@[ritsuryo_basis "出入国管理及び難民認定法" "第13条第7項",
+  ritsuryo_basis "出入国管理及び難民認定法" "第41条第1項"]
 theorem immigration_before_matches :
     (replaceChecked immigrationBeforeTokens immigrationNeedleTokens
       immigrationReplacementTokens).isSome = true := by
   decide +kernel
 
 /-- 2024年6月10日版では、完全一致する引用文字列が存在しない。 -/
+@[ritsuryo_basis "出入国管理及び難民認定法" "第13条第7項",
+  ritsuryo_basis "出入国管理及び難民認定法" "第41条第1項"]
 theorem immigration_after_missing :
     replaceChecked immigrationAfterTokens immigrationNeedleTokens
       immigrationReplacementTokens = none := by
   decide +kernel
 
 /-- この2版の第41条第1項の差は、「但し」を「ただし」に置換したものと一致する。 -/
+@[ritsuryo_basis "出入国管理及び難民認定法" "第41条第1項"]
 theorem immigration_change_is_spelling :
     replaceOrKeep immigrationBeforeTokens kanjiButTokens kanaButTokens =
       immigrationAfterTokens := by
   decide +kernel
 
 /-- 引用文の当該表記も揃えると、この版では完全一致する。検査用の比較として示す。 -/
+@[ritsuryo_basis "出入国管理及び難民認定法" "第13条第7項",
+  ritsuryo_basis "出入国管理及び難民認定法" "第41条第1項"]
 theorem immigration_normalized_matches :
     (replaceChecked immigrationAfterTokens
       (replaceOrKeep immigrationNeedleTokens kanjiButTokens kanaButTokens)
@@ -77,6 +85,9 @@ def fishIntermediate : List Nat :=
   replaceOrKeep fishBaseTokens fishInnerNeedleTokens fishInnerReplacementTokens
 
 /-- 第92条第5項と第105条第5項の指定、先行する第70条の指定を原文で確認する。 -/
+@[ritsuryo_basis "水産業協同組合法" "第70条第3項",
+  ritsuryo_basis "水産業協同組合法" "第92条第5項",
+  ritsuryo_basis "水産業協同組合法" "第105条第5項"]
 theorem fish_outer_quotes_verified :
     containsText fishOuter92Tokens fishOuterQuoteTokens = true ∧
     containsText fishOuter105Tokens fishOuterQuoteTokens = true ∧
@@ -84,6 +95,10 @@ theorem fish_outer_quotes_verified :
   decide +kernel
 
 /-- 元の条文には存在しない文字列が、指定された先行読替え後には存在する。 -/
+@[ritsuryo_basis "水産業協同組合法" "第34条の2第3項",
+  ritsuryo_basis "水産業協同組合法" "第34条の2第3項・第70条第3項",
+  ritsuryo_basis "水産業協同組合法" "第92条第5項",
+  ritsuryo_basis "水産業協同組合法" "第105条第5項"]
 theorem fish_intermediate_required :
     replaceChecked fishBaseTokens fishOuterNeedleTokens fishOuterReplacementTokens = none ∧
     (replaceChecked fishIntermediate fishOuterNeedleTokens
@@ -91,12 +106,19 @@ theorem fish_intermediate_required :
   decide +kernel
 
 /-- 指定どおりの二段階の読替えで、列挙される第12項の引用がなくなる。 -/
+@[ritsuryo_basis "水産業協同組合法" "第34条の2第3項・第70条第3項",
+  ritsuryo_basis "水産業協同組合法" "第92条第5項",
+  ritsuryo_basis "水産業協同組合法" "第105条第5項"]
 theorem fish_final_text :
     replaceOrKeep fishIntermediate fishOuterNeedleTokens fishOuterReplacementTokens =
       fishExpectedTokens := by
   decide +kernel
 
 /-- 二つの完全一致置換は可換でない。失敗を無視する単純な置換でも、逆順だと結果が違う。 -/
+@[ritsuryo_basis "水産業協同組合法" "第34条の2第3項",
+  ritsuryo_basis "水産業協同組合法" "第70条第3項",
+  ritsuryo_basis "水産業協同組合法" "第92条第5項",
+  ritsuryo_basis "水産業協同組合法" "第105条第5項"]
 theorem fish_rewrites_do_not_commute :
     replaceOrKeep
       (replaceOrKeep fishBaseTokens fishInnerNeedleTokens fishInnerReplacementTokens)

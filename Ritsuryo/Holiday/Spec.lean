@@ -40,7 +40,7 @@ open Date
 
 仕様: `z` は国民の祝日でなく、`z` より前に日曜日の国民の祝日 `s` があり、`s` の翌日から `z` の前日までが
 すべて国民の祝日である。つまり `z` は、日曜日の祝日のあとで最初に来る祝日でない日になる。 -/
-@[ritsuryo_basis "国民の祝日に関する法律" "第3条第2項"]
+@[ritsuryo_spec, ritsuryo_basis "国民の祝日に関する法律" "第3条第2項"]
 def SubstituteSpec (H : Int → Bool) (z : Int) : Prop :=
   H z = false ∧ ∃ s, s < z ∧ H s = true ∧ Weekday.ofDays s = .sunday ∧
     ∀ x, s < x → x < z → H x = true
@@ -48,7 +48,7 @@ def SubstituteSpec (H : Int → Bool) (z : Int) : Prop :=
 /-- ３　その前日及び翌日が「国民の祝日」である日（「国民の祝日」でない日に限る。）は、休日とする。
 
 仕様: `z` は国民の祝日でなく、前日 `z - 1` と翌日 `z + 1` が国民の祝日である。 -/
-@[ritsuryo_basis "国民の祝日に関する法律" "第3条第3項"]
+@[ritsuryo_spec, ritsuryo_basis "国民の祝日に関する法律" "第3条第3項"]
 def CitizensSpec (H : Int → Bool) (z : Int) : Prop :=
   H z = false ∧ H (z - 1) = true ∧ H (z + 1) = true
 
