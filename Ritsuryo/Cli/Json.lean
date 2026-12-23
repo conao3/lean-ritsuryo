@@ -212,11 +212,16 @@ partial def parseNumber : ParseM Int := do
   | _ => pure ()
   return if neg then -(v : Int) else v
 
-/-- JSON の値を 1 つ読む。先頭の文字でオブジェクト・配列・文字列・語・数を見分ける。 -/
-partial def parseValue : ParseM Json := do
+/-- JSON の入れ子の深さの上限。 -/
+def maxDepth : Nat := 64
+
+/-- JSON の値を 1 つ読む。先頭の文字でオブジェクト、配列、文字列、語、数を見分ける。 -/
+partial def parseValue (depth : Nat := 0) : ParseM Json := do
+  if depth > maxDepth then throw "maximum JSON nesting depth exceeded"
   skipWs
   match ← peek? with
   | some '{' =>
+    if depth + 1 > maxDepth then throw "maximum JSON nesting depth exceeded"
     advance
     skipWs
     if (← peek?) == some '}' then
@@ -227,7 +232,7 @@ partial def parseValue : ParseM Json := do
       let k ← parseString
       skipWs
       expect ':'
-      let v ← parseValue
+      let v ← parseValue (depth + 1)
       skipWs
       match ← peek? with
       | some ',' =>
@@ -239,13 +244,14 @@ partial def parseValue : ParseM Json := do
       | _ => throw "expected ',' or '}'"
     return .obj (← fields #[])
   | some '[' =>
+    if depth + 1 > maxDepth then throw "maximum JSON nesting depth exceeded"
     advance
     skipWs
     if (← peek?) == some ']' then
       advance
       return .arr #[]
     let rec items (acc : Array Json) : ParseM (Array Json) := do
-      let v ← parseValue
+      let v ← parseValue (depth + 1)
       skipWs
       match ← peek? with
       | some ',' =>
@@ -265,10 +271,11 @@ partial def parseValue : ParseM Json := do
 
 /-- 文字列全体を 1 つの JSON の値として読む。値の後に空白以外が残れば誤りにする。 -/
 def parse (s : String) : Except String Json := do
+  let chars := s.foldl (init := Array.mkEmpty s.utf8ByteSize) Array.push
   let (v, st) ← (do
     let v ← parseValue
     skipWs
-    pure v).run { chars := s.toList.toArray, pos := 0 }
+    pure v).run { chars, pos := 0 }
   if st.pos < st.chars.size then throw "trailing characters after JSON value"
   return v
 

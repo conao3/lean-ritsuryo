@@ -216,16 +216,24 @@ def rateName : Consumption.Rate → String
 def computeInvoiceTax (a : Args) : Except CliError Json := do
   let items ← (itemsArg a "Items").toList.mapM fun j => do
     let some (.num p) := j.get? "Price" | throw (usageError "--items の Price がない")
-    let rate : Consumption.Rate :=
-      if j.get? "Rate" matches some (.str "reduced") then .reduced else .standard
+    if p < 0 then throw (usageError "--items の Price には 0 以上の整数を渡す")
+    let rate : Consumption.Rate ← match j.get? "Rate" with
+      | some (.str "standard") => pure .standard
+      | some (.str "reduced") => pure .reduced
+      | some (.str other) => throw (usageError s!"--items の Rate に {other} は使えない")
+      | some _ => throw (usageError "--items の Rate の値が正しくない")
+      | none => throw (usageError "--items の Rate がない")
     pure ({ price := p.toNat, rate } : Consumption.Item)
   if items.isEmpty then throw (usageError "--items に品目がない")
-  let basis : Consumption.PriceBasis :=
-    if (a.str? "PriceBasis") == some "inclusive" then .inclusive else .exclusive
-  let mode : Consumption.Rounding := match a.str? "Rounding" with
-    | some "ceil" => .ceil
-    | some "half-up" => .halfUp
-    | _ => .floor
+  let basis : Consumption.PriceBasis ← match a.str? "PriceBasis" with
+    | none | some "exclusive" => pure .exclusive
+    | some "inclusive" => pure .inclusive
+    | some other => throw (usageError s!"--price-basis に {other} は使えない")
+  let mode : Consumption.Rounding ← match a.str? "Rounding" with
+    | none | some "floor" => pure .floor
+    | some "ceil" => pure .ceil
+    | some "half-up" => pure .halfUp
+    | some other => throw (usageError s!"--rounding に {other} は使えない")
   let totals := Consumption.invoiceTax mode basis items
   let rows := totals.toArray.map fun (t : Consumption.RateTotal) =>
     Json.obj #[("Rate", .str (rateName t.rate)), ("RatePercent", .num t.rate.percent),
@@ -420,14 +428,17 @@ def interestTaxCommand : Command :=
 
 def computePenaltyTax (a : Args) : Except CliError Json := do
   let some tax := a.nat? "Tax" | throw (usageError "--tax は必須")
-  let kind : Penalty.Kind := match a.str? "Kind" with
-    | some "no-return" => .noReturn
-    | some "non-withholding" => .nonWithholding
-    | _ => .underpayment
-  let timing : Penalty.Timing := match a.str? "Timing" with
-    | some "before-notice" => .beforeNotice
-    | some "after-notice" => .afterNotice
-    | _ => .afterPrediction
+  let kind : Penalty.Kind ← match a.str? "Kind" with
+    | some "underpayment" => pure .underpayment
+    | some "no-return" => pure .noReturn
+    | some "non-withholding" => pure .nonWithholding
+    | some other => throw (usageError s!"--kind に {other} は使えない")
+    | none => throw (usageError "--kind は必須")
+  let timing : Penalty.Timing ← match a.str? "Timing" with
+    | none | some "after-prediction" => pure .afterPrediction
+    | some "before-notice" => pure .beforeNotice
+    | some "after-notice" => pure .afterNotice
+    | some other => throw (usageError s!"--timing に {other} は使えない")
   let input : Penalty.Input :=
     { kind, timing, tax, priorTax := natArg a "PriorTax", timelyTax := natArg a "TimelyTax"
       fraud := a.flag "Fraud" false, repeated := a.flag "Repeated" false }

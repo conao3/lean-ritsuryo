@@ -56,11 +56,22 @@ def rolloverParams (required : Bool) : List Param := [
     type := .flag
     help := "national-tax-10 で 1月2日・3日を「一般の休日」とする（既定は true。国税通則法基本通達第10条関係4）" }]
 
+/-- `Args` から `--holiday-classes` の休日の区分の並びを読む。未指定なら日曜日と国民の祝日を返す。 -/
+def holidayClassesOf (a : Args) : Except CliError (List HolidayClass) := do
+  match a.get? "HolidayClasses" with
+  | none => pure [.sunday, .nationalHoliday]
+  | some (.arr xs) =>
+    if xs.isEmpty then throw (usageError "--holiday-classes に値がない")
+    xs.toList.mapM fun
+      | .str s => match HolidayClass.ofName? s with
+        | some c => pure c
+        | none => throw (usageError s!"--holiday-classes に {s} は使えない")
+      | _ => throw (usageError "--holiday-classes の要素が文字列ではない")
+  | some _ => throw (usageError "--holiday-classes は文字列の並びで渡す")
+
 /-- `--rollover-rule` の名前と関連するパラメータから、繰り下げの規則を作る。`none` なら繰り下げない。 -/
 def rolloverRuleOf (a : Args) (name : String) : Except CliError (Option RolloverRule) := do
-  let classes ← match a.strs? "HolidayClasses" with
-    | some xs => pure (xs.filterMap HolidayClass.ofName?)
-    | none => pure [.sunday, .nationalHoliday]
+  let classes ← holidayClassesOf a
   match name with
   | "none" => pure none
   | "civil-142" => pure (some (.civil142 classes (a.flag "AssumeNoTradeCustom" false)))
@@ -143,10 +154,11 @@ def computeExpiry (a : Args) : Except CliError Json := do
           [if mid then "期間が午前零時から始まるものとして初日を算入する（国税通則法第10条第1項第1号ただし書）"
             else "初日を算入しない（国税通則法第10条第1項第1号）"])
       | none => throw (usageError "国税通則法第10条第1項は週による期間を定めていない。--weeks は使えない")
-    | _ => pure (compute event mid len,
+    | "civil" => pure (compute event mid len,
         [("民法", "第140条"), ("民法", "第141条"), ("民法", "第143条第1項"), ("民法", "第143条第2項")],
         [if mid then "期間が午前零時から始まるものとして初日を算入する（民法第140条ただし書）"
           else "期間は午前零時から始まらないものとして初日を算入しない（民法第140条本文）"])
+    | other => throw (usageError s!"--rule {other} はない")
   let rule? ← rolloverRuleOf a ((a.str? "RolloverRule").getD "none")
   let (final, skipped, basis, assumptions, data) ← match rule? with
     | none => pure (res.expiry, Json.arr #[], basis, assumptions, Json.null)
@@ -250,9 +262,7 @@ def checkHoliday (a : Args) : Except CliError Json := do
       s!"（{Holiday.Data.firstYear}〜{Holiday.Data.lastYear} 年）の外"))
   let classes := (HolidayClass.all.filter (HolidayClass.holds Holiday.isHoliday d ·)).map
     HolidayClass.name
-  let civilClasses ← match a.strs? "HolidayClasses" with
-    | some xs => pure (xs.filterMap HolidayClass.ofName?)
-    | none => pure [.sunday, .nationalHoliday]
+  let civilClasses ← holidayClassesOf a
   let general := a.flag "NewYearGeneralHoliday" true
   let rules : List (String × RolloverRule) := [("civil-142", .civil142 civilClasses true),
     ("civil-procedure-95", .civilProcedure95), ("national-tax-10", .nationalTax10 general)]

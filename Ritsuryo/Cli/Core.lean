@@ -92,10 +92,10 @@ def str? (a : Args) (key : String) : Option String :=
   | some (.str s) => some s
   | _ => none
 
-/-- キーの整数の値。 -/
+/-- キーの非負整数の値。負の数は `none`。 -/
 def nat? (a : Args) (key : String) : Option Nat :=
   match a.get? key with
-  | some (.num n) => some n.toNat
+  | some (.num n) => if n ≥ 0 then some n.toNat else none
   | _ => none
 
 /-- キーの真偽値。渡されていなければ `default`。 -/
@@ -249,19 +249,20 @@ def validDecimal (s : String) : Bool :=
 
 /-- 小数第1位までの 10 進数を 10 倍した自然数にする（`1.8` は 18）。 -/
 def parseTenths (s : String) : Option Nat :=
-  match s.splitOn "." with
-  | [i] => i.toNat?.map (· * 10)
-  | [i, f] => do
-    let a ← i.toNat?
-    let b ← f.toNat?
-    if f.length == 1 then some (a * 10 + b) else none
-  | _ => none
+  if !validDecimal s then none
+  else match s.splitOn "." with
+    | [i] => i.toNat?.map (· * 10)
+    | [i, f] => do
+      let a ← i.toNat?
+      let b ← f.toNat?
+      if f.length == 1 then some (a * 10 + b) else none
+    | _ => none
 
 /-- 構造体の 1 つのフィールドの値を確かめる。shorthand 構文の値は文字列で来るので、整数のフィールドは数に直す。 -/
 def checkField (t : ParamType) (v : Json) : Option Json :=
   match t, v with
   | .nat, .num n => if n ≥ 0 then some v else none
-  | .nat, .str s => s.toNat?.map (.num ·)
+  | .nat, .str s => if isDigits s then s.toNat?.map (.num ·) else none
   | .decimal, .str s => if validDecimal s then some v else none
   | .decimal, .num n => if n ≥ 0 then some (.str (toString n)) else none
   | .date, .str s => if validDateFormat s then some v else none
@@ -277,22 +278,32 @@ def checkValue (p : Param) (v : Json) : Except CliError Json :=
   | .date, .str s => if validDateFormat s then pure v else bad "YYYY-MM-DD 形式の日付"
   | .date, _ => bad "YYYY-MM-DD 形式の日付"
   | .nat, .num n => if n ≥ 0 then pure v else bad "0 以上の整数"
-  | .nat, .str s => match s.toNat? with
-    | some n => pure (.num n)
-    | none => bad "0 以上の整数"
+  | .nat, .str s =>
+    if isDigits s then
+      match s.toNat? with
+      | some n => pure (.num n)
+      | none => bad "0 以上の整数"
+    else bad "0 以上の整数"
   | .nat, _ => bad "0 以上の整数"
   | .flag, .bool _ => pure v
   | .flag, _ => bad "真偽値"
   | .enum vs, .str s => if vs.contains s then pure v else bad (" | ".intercalate vs ++ " のいずれか")
   | .enum vs, _ => bad (" | ".intercalate vs ++ " のいずれか")
   | .enumList vs, .arr xs =>
-    if xs.all fun | .str s => vs.contains s | _ => false then pure v
+    if xs.isEmpty then throw (usageError s!"--{p.name} に値がない")
+    else if xs.all fun | .str s => vs.contains s | _ => false then
+      let seen := xs.foldl (init := (#[] : Array String)) fun acc x =>
+        match x with
+        | .str s => if acc.contains s then acc else acc.push s
+        | _ => acc
+      pure (.arr (seen.map .str))
     else bad (" | ".intercalate vs ++ " の並び")
   | .enumList vs, _ => bad (" | ".intercalate vs ++ " の並び")
   | .decimal, .str s => if validDecimal s then pure v else bad "小数第1位までの数"
   | .decimal, .num n => if n ≥ 0 then pure (.str (toString n)) else bad "小数第1位までの数"
   | .decimal, _ => bad "小数第1位までの数"
   | .structList fields, .arr xs => do
+    if xs.isEmpty then throw (usageError s!"--{p.name} に値がない")
     let what := "構造体（" ++ ",".intercalate (fields.map (·.1 ++ "=…")) ++ "）の並び"
     let mut items : Array Json := #[]
     for x in xs do
@@ -320,27 +331,42 @@ def parseShorthand (s : String) : Option Json := do
     | _ => none
   return .obj pairs.toArray
 
-/-- 値が `file://` で始まるときはファイルを読み、末尾の空白を除いた中身を返す。そうでなければそのまま返す。 -/
-def readValue (raw : String) : IO String := do
+/-- 値が `file://` で始まるときはファイルを読み、末尾の空白を除いた中身を返す。
+`file://` の後が空か、同一コマンドで `file:///dev/stdin` を 2 度以上使ったときは終了コード 252 にする。 -/
+def readValue (raw : String) (stdinUsed : Option (IO.Ref Bool) := none) :
+    IO (Except CliError String) := do
   if raw.startsWith "file://" then
     let path := (raw.drop 7).toString
+    if path.isEmpty then
+      return .error (usageError "file:// の後にパスがない")
+    if path == "/dev/stdin" then
+      if let some ref := stdinUsed then
+        if ← ref.get then
+          return .error (usageError "file:///dev/stdin は 1 回の実行で 1 度しか使えない")
+        ref.set true
+      let stdin ← IO.getStdin
+      let content ← stdin.readToEnd
+      return .ok content.trimAsciiEnd.toString
     try
       let content ← IO.FS.readFile path
-      return content.trimAsciiEnd.toString
+      return .ok content.trimAsciiEnd.toString
     catch e =>
       throw (IO.userError s!"{path} を読めない: {e}")
-  else return raw
+  else return .ok raw
 
 /-- Parse a list from an inline JSON array, a JSON file, or the usual shell tokens. -/
-def fromCli (p : Param) (values : List String) : IO (Except CliError Json) := do
+def fromCli (p : Param) (values : List String) (stdinUsed : Option (IO.Ref Bool) := none) :
+    IO (Except CliError Json) := do
   match p.type with
   | .enumList _ | .structList _ =>
     if let [raw] := values then
       if raw.startsWith "file://" || (raw.trimAsciiStart.toString.startsWith "[") then
-        let content ← readValue raw
-        return match Json.parse content with
-          | .ok j => checkValue p j
-          | .error e => .error (usageError s!"--{p.name} の JSON を解析できない: {e}")
+        match ← readValue raw stdinUsed with
+        | .error e => return .error e
+        | .ok content =>
+          return match Json.parse content with
+            | .ok j => checkValue p j
+            | .error e => .error (usageError s!"--{p.name} の JSON を解析できない: {e}")
   | _ => pure ()
   match p.type with
   | .flag =>
@@ -359,7 +385,10 @@ def fromCli (p : Param) (values : List String) : IO (Except CliError Json) := do
     return checkValue p (.arr items)
   | _ =>
     match values with
-    | [v] => return checkValue p (.str (← readValue v))
+    | [v] =>
+      match ← readValue v stdinUsed with
+      | .ok content => return checkValue p (.str content)
+      | .error e => return .error e
     | [] => return .error (usageError s!"--{p.name} に値がない")
     | _ => return .error (usageError s!"--{p.name} は値を 1 つだけ取る")
 
@@ -402,6 +431,7 @@ partial def scan (args : List String) (acc : RawArgs) : Except CliError RawArgs 
 /-- サブコマンドの `Param` に照らして、コマンドラインの値を `Args` にする。
 同じパラメータを 2 度渡したときは後の値を使い、最後に必須のパラメータがそろっているかを確かめる。 -/
 def bindParams (s : Subcommand) (raw : RawArgs) : IO (Except CliError Args) := do
+  let stdinUsed ← IO.mkRef false
   let mut values : Array (String × Json) := #[]
   for (name, vs) in raw.params do
     let (p?, negated) : Option Param × Bool :=
@@ -422,7 +452,7 @@ def bindParams (s : Subcommand) (raw : RawArgs) : IO (Except CliError Args) := d
       let v : Except CliError Json ← if negated then
           pure (if vs.isEmpty then Except.ok (Json.bool false)
             else Except.error (usageError s!"--no-{p.name} は値を取らない"))
-        else fromCli p vs
+        else fromCli p vs (some stdinUsed)
       match v with
       | .ok v' => values := (values.filter (·.1 != p.key)).push (p.key, v')
       | .error e => return .error e
@@ -454,7 +484,11 @@ def parse (commands : List Command) (argv : List String) :
     match raw.positionals.toList with
     | [] =>
       if g.version then return .ok (g, .version)
-      else return .error (usageError "コマンドがない。ritsuryo help で一覧を出す")
+      else match raw.params[0]? with
+        | some (name, _) =>
+          return .error (usageError s!"不明なオプション --{name}。ritsuryo help で一覧を出す")
+        | none =>
+          return .error (usageError "コマンドがない。ritsuryo help で一覧を出す")
     | ["help"] => return .ok (g, .help [])
     | c :: rest =>
       match commands.find? (·.name == c) with
