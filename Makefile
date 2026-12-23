@@ -4,7 +4,7 @@ check:
 	python3 scripts/lint.py
 	python3 scripts/gen_holidays.py --check
 	python3 scripts/gen_read_as.py --check
-	lake build --wfail
+	lake build --wfail Ritsuryo ritsuryo tax-cliffs tests basis-report
 	leankeel --output text source check-source --config leankeel.toml --paths Ritsuryo Ritsuryo.lean BasisReport.lean Main.lean TaxCliffs.lean Tests TestMain.lean
 	lake test
 	python3 scripts/test_cli.py .lake/build/bin/ritsuryo

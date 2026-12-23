@@ -146,8 +146,8 @@ def fetch() -> None:
     except (TypeError, ValueError) as exc:
         sys.exit(f"invalid Last-Modified header {last_modified!r}: {exc}")
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=datetime.timezone.utc)
-    stamp = parsed.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        parsed = parsed.replace(tzinfo=datetime.UTC)
+    stamp = parsed.astimezone(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     parse_csv_bytes(body)
     meta_text = json.dumps({"Source": URL, "LastModified": stamp}, indent=2) + "\n"
     atomic_write_bytes(CSV_PATH, body)

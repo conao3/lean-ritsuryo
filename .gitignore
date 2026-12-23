@@ -1,5 +1,7 @@
 /.lake
+/dist
 result
 .direnv
 .claude-dev
+.ruff_cache/
 __pycache__/

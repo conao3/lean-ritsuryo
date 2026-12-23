@@ -31,9 +31,11 @@ def build_cases(last_year):
     return [
         (
             "civil month with 142 rollover",
-            "period compute-expiry --event-date 2026-11-02 --months 1 --rule civil "
-            "--rollover-rule civil-142 --holiday-classes sunday national-holiday "
-            "--assume-no-trade-custom",
+            (
+                "period compute-expiry --event-date 2026-11-02 --months 1 --rule civil "
+                "--rollover-rule civil-142 --holiday-classes sunday national-holiday "
+                "--assume-no-trade-custom"
+            ),
             0,
             {"Result.ExpiryDate": "2026-12-02", "Steps.StartDate": "2026-11-03"},
         ),
@@ -48,8 +50,10 @@ def build_cases(last_year):
         ),
         (
             "national tax month",
-            "period compute-expiry --event-date 2026-01-30 --months 1 --rule national-tax-general "
-            "--rollover-rule national-tax-10",
+            (
+                "period compute-expiry --event-date 2026-01-30 --months 1 --rule national-tax-general "
+                "--rollover-rule national-tax-10"
+            ),
             0,
             {"Result.ExpiryDate": "2026-03-02", "Steps.CorrespondingDate": None},
         ),
@@ -155,8 +159,10 @@ def build_cases(last_year):
         ),
         (
             "inheritance tax (NTA No.4155)",
-            "inheritance-tax compute-total-tax --taxable-value-total 200000000 --spouse "
-            "--biological-children 2",
+            (
+                "inheritance-tax compute-total-tax --taxable-value-total 200000000 --spouse "
+                "--biological-children 2"
+            ),
             0,
             {"Result.TotalTax": 27000000, "Steps.BasicDeduction": 48000000},
         ),
@@ -168,8 +174,10 @@ def build_cases(last_year):
         ),
         (
             "invoice tax",
-            "consumption-tax compute-invoice-tax --items Price=105,Rate=standard "
-            "Price=105,Rate=standard Price=105,Rate=standard",
+            (
+                "consumption-tax compute-invoice-tax --items Price=105,Rate=standard "
+                "Price=105,Rate=standard Price=105,Rate=standard"
+            ),
             0,
             {"Result.TotalTax": 31},
         ),
@@ -181,36 +189,46 @@ def build_cases(last_year):
         ),
         (
             "delinquency tax",
-            "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
-            "--payment-date 2026-07-31",
+            (
+                "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
+                "--payment-date 2026-07-31"
+            ),
             0,
             {"Result.DelinquencyTax": 23600, "Steps.TwoMonthsEnd": "2026-05-16"},
         ),
         (
             "delinquency tax without the rate of the year",
-            "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
-            "--payment-date 2027-01-10",
+            (
+                "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
+                "--payment-date 2027-01-10"
+            ),
             254,
             {},
         ),
         (
             "delinquency tax with a given rate",
-            "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
-            "--payment-date 2027-01-10 --special-base-rates Year=2027,Rate=1.8",
+            (
+                "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
+                "--payment-date 2027-01-10 --special-base-rates Year=2027,Rate=1.8"
+            ),
             0,
             {"Result.DelinquencyTax": 64200},
         ),
         (
             "delinquency tax before 2014 is outside the current formula",
-            "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2013-03-15 "
-            "--payment-date 2013-07-31",
+            (
+                "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2013-03-15 "
+                "--payment-date 2013-07-31"
+            ),
             254,
             {},
         ),
         (
             "delinquency tax rejects pre-2014 special base rate override",
-            "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2013-03-15 "
-            "--payment-date 2013-07-31 --special-base-rates Year=2013,Rate=4.3",
+            (
+                "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2013-03-15 "
+                "--payment-date 2013-07-31 --special-base-rates Year=2013,Rate=4.3"
+            ),
             254,
             {},
         ),
@@ -228,22 +246,28 @@ def build_cases(last_year):
         ),
         (
             "interest tax rejects pre-2014 special base rate override",
-            "interest-tax compute-tax --tax 3000000 --from-date 2013-03-15 --to-date 2013-05-31 "
-            "--special-base-rates Year=2013,Rate=4.3",
+            (
+                "interest-tax compute-tax --tax 3000000 --from-date 2013-03-15 --to-date 2013-05-31 "
+                "--special-base-rates Year=2013,Rate=4.3"
+            ),
             254,
             {},
         ),
         (
             "delinquency tax paid early",
-            "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
-            "--payment-date 2026-03-15",
+            (
+                "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
+                "--payment-date 2026-03-15"
+            ),
             0,
             {"Result.DelinquencyTax": 0, "Steps.Days": 0, "Steps.Segments": []},
         ),
         (
             "delinquency tax paid on the legal deadline",
-            "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
-            "--payment-date 2026-03-16",
+            (
+                "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
+                "--payment-date 2026-03-16"
+            ),
             0,
             {"Result.DelinquencyTax": 0, "Steps.Days": 0, "Steps.Segments": []},
         ),
@@ -585,16 +609,34 @@ def main():
         ):
             failures.append("rollover outside the data does not follow last_year")
     text = run(
-        "age get-attainment-date --birth-date 2008-02-29 --age 18 --output text".split()
+        [
+            "age",
+            "get-attainment-date",
+            "--birth-date",
+            "2008-02-29",
+            "--age",
+            "18",
+            "--output",
+            "text",
+        ]
     )
     if text.stdout.splitlines()[0] != "RESULT\t2026-02-28":
         failures.append(f"text output starts with {text.stdout.splitlines()[0]!r}")
     text = run(
-        "age compute-age --birth-date 2008-02-29 --as-of 2026-02-28 --output text".split()
+        [
+            "age",
+            "compute-age",
+            "--birth-date",
+            "2008-02-29",
+            "--as-of",
+            "2026-02-28",
+            "--output",
+            "text",
+        ]
     )
     if "RESULT\t18" not in text.stdout:
         failures.append(f"text output: {text.stdout!r}")
-    table = run("holiday list-holidays --year 2026 --output table".split())
+    table = run(["holiday", "list-holidays", "--year", "2026", "--output", "table"])
     if "ListHolidays" not in table.stdout or "substitute-holiday" not in table.stdout:
         failures.append("table output")
     for path in [

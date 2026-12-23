@@ -122,7 +122,8 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          lake build ritsuryo
+          python3 scripts/lint.py
+          lake build --wfail ritsuryo
           out=$(.lake/build/bin/ritsuryo --version)
           if [[ "$out" != "$PACKAGE $VERSION" ]]; then
             echo "::error::ritsuryo --version prints '$out'."
@@ -212,7 +213,8 @@ jobs:
           tar -xzf "$dir/elan.tar.gz" -C "$dir"
           "$dir/elan-init" -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - run: lake build ritsuryo
+      - run: python3 scripts/lint.py
+      - run: lake build --wfail ritsuryo tests
       - run: lake test
       - run: python3 scripts/test_cli.py .lake/build/bin/ritsuryo
       - name: Show linked libraries

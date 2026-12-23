@@ -41,8 +41,10 @@ def render() -> str:
         out += [
             "",
             f"/-- {case['revision']} {article}第{case['paragraph']}項の全文。 -/",
-            f"@[ritsuryo_basis {json.dumps(case['law'], ensure_ascii=False)} "
-            f'"{article}第{case["paragraph"]}項"]',
+            (
+                f"@[ritsuryo_basis {json.dumps(case['law'], ensure_ascii=False)} "
+                f'"{article}第{case["paragraph"]}項"]'
+            ),
             f"def {key} : String :=",
         ]
         chunks = [case["text"][i : i + 65] for i in range(0, len(case["text"]), 65)]

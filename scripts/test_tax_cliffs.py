@@ -3,7 +3,6 @@ import io
 import subprocess
 import sys
 
-
 result = subprocess.run([sys.argv[1]], check=True, capture_output=True, text=True)
 rows = list(csv.DictReader(io.StringIO(result.stdout)))
 expected = [

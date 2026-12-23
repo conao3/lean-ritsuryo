@@ -12,16 +12,20 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - uses: cachix/install-nix-action@v32.1.1
       - run: nix develop --command make fetch-holidays
       - run: nix develop --command make basis
       - run: nix develop --command make check
+      - run: nix build
       - uses: peter-evans/create-pull-request@v8.1.4
         with:
           branch: holiday-data
           commit-message: Update the Cabinet Office holiday CSV
           title: Update the Cabinet Office holiday CSV
           body: |
-            The monthly job downloaded https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv and regenerated `Ritsuryo/Holiday/Data/Generated.lean`. `make check` passed on the new data, including the HOL-C1 check that the 休日 rows follow from 国民の祝日に関する法律 第3条.
+            The monthly job downloaded https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv and regenerated `Ritsuryo/Holiday/Data/Generated.lean`. Both `make check` and `nix build` passed on the new data, including the HOL-C1 check that the 休日 rows follow from 国民の祝日に関する法律 第3条.
