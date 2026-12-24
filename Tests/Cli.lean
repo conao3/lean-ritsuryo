@@ -50,8 +50,34 @@ def boundaries : TestM Unit := do
   check "未知の --kind を computePenaltyTax が拒否する"
     !(computePenaltyTax ⟨#[("Tax", .num 100000), ("Kind", .str "unknown")]⟩).isOk
 
+/-- コマンド表のメタデータが、同じサブコマンドのパラメータだけを指し、既定値と条件の値が
+パラメータの型に合うことを確かめる。 -/
+def metadata : TestM Unit := do
+  for c in commands do
+    for s in c.subcommands do
+      let find (name : String) : Option Param := s.params.find? (·.name == name)
+      for p in s.params do
+        let label := s!"{c.name} {s.name} --{p.name}"
+        if let some v := p.default then
+          check s!"{label} の既定値は型に合う" (checkValue p v).isOk
+          check s!"{label} は既定値を持つので必須でない" !p.required
+        for cond in p.appliesWhen do
+          match find cond.param with
+          | none => check s!"{label} の条件 {cond.param} が表にある" false
+          | some q =>
+            check s!"{label} の条件 {cond.param} には既定値があるか必須である"
+              (q.default.isSome || q.required)
+            check s!"{label} の条件の値は {cond.param} の型に合う"
+              (cond.values.all fun v => (checkValue q v).isOk)
+      for group in s.oneOf do
+        check s!"{c.name} {s.name} の OneOf は任意のパラメータを指す"
+          (group.all fun name => (find name).any (!·.required))
+  let days : Param := { name := "days", type := .nat, help := "日数", minimum := 1 }
+  check "下限より小さい整数を拒否する" !(checkValue days (.str "0")).isOk
+  check "下限の整数を受理する" (checkValue days (.str "1")).isOk
+
 /-- CLI のテストスイート一覧。 -/
 def suites : List (String × TestM Unit) :=
-  [("CLI 境界", boundaries)]
+  [("CLI 境界", boundaries), ("CLI のメタデータ", metadata)]
 
 end Ritsuryo.Tests.Cli

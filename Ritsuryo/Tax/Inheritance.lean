@@ -96,6 +96,23 @@ structure Heirs where
   halfSiblings : Nat
   deriving Repr, DecidableEq
 
+/-- 構成に含まれる人の数の合計。順位や養子の数の制限を当てる前の、入力どおりの人数。 -/
+@[ritsuryo_basis "民法" "第889条第1項"]
+def Heirs.total (h : Heirs) : Nat :=
+  (if h.spouse then 1 else 0) + h.biologicalChildren + h.adoptedChildren + h.ascendants +
+    h.fullSiblings + h.halfSiblings
+
+/-- 計算で受け付ける人の数の上限。結果は相続人 1 人につき 1 要素の並びなので、並びの長さを抑えるために設ける。
+法令上の制限ではない。 -/
+@[ritsuryo_basis "民法" "第889条第1項"]
+def maxHeirs : Nat := 1000
+
+/-- 構成の人数が `maxHeirs` 以下であることを確かめる。超えるときは理由を返す。 -/
+@[ritsuryo_basis "民法" "第889条第1項"]
+def checkHeirs (h : Heirs) : Except String Unit :=
+  if h.total ≤ maxHeirs then .ok ()
+  else .error s!"相続人の構成の人数の合計 {h.total} 人は、扱える上限の {maxHeirs} 人を超える"
+
 /-- 相続人の数に入れる養子の数（第15条第2項）。実子があれば 1 人、なければ 2 人まで。 -/
 @[ritsuryo_basis "相続税法" "第15条第2項"]
 def countedAdopted (h : Heirs) : Nat :=
@@ -228,5 +245,11 @@ def compute (value : Nat) (h : Heirs) : Result :=
     heirs
     totalBeforeRounding := raw
     total := floorTo 100 raw }
+
+/-- 人数の上限（`maxHeirs`）を確かめてから相続税の総額を求める。外部の入力を渡すときはこちらを使う。
+`compute` は相続人 1 人につき 1 要素の並びを作るので、人数を確かめずに呼ぶとメモリを使い切ることがある。 -/
+@[ritsuryo_basis "相続税法" "第15条第1項", ritsuryo_basis "相続税法" "第16条"]
+def computeChecked (value : Nat) (h : Heirs) : Except String Result :=
+  (checkHeirs h).map fun _ => compute value h
 
 end Ritsuryo.Tax.Inheritance

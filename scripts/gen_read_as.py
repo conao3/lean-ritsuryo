@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES_PATH = ROOT / "data" / "read-as-cases.json"
-TARGET_PATH = ROOT / "Ritsuryo" / "LegalText" / "Data.lean"
+TARGET_PATH = ROOT / "Ritsuryo" / "Experiments" / "LegalText" / "Data.lean"
 
 
 def render() -> str:
@@ -33,7 +33,7 @@ def render() -> str:
         "",
         "@[expose] public section",
         "",
-        "namespace Ritsuryo.LegalText",
+        "namespace Ritsuryo.Experiments.LegalText",
     ]
     for key, case in cases.items():
         parts = case["article"].split("_")
@@ -88,7 +88,7 @@ def render() -> str:
             "  " + ", ".join(codes[i : i + 10]) + ("," if i + 10 < len(codes) else "]")
             for i in range(0, len(codes), 10)
         ]
-    return "\n".join(out + ["", "end Ritsuryo.LegalText", ""])
+    return "\n".join(out + ["", "end Ritsuryo.Experiments.LegalText", ""])
 
 
 def main() -> None:

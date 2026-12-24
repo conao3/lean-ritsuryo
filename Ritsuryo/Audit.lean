@@ -10,8 +10,8 @@ import Ritsuryo.Law
 
 - `renderReport`: 法令ごと・条項ごとに、条文の文言を写した仕様（spec）、計算に使う実装（impl）、
   それらについての定理を並べた Markdown の表と、設計の ID ごとの定理と使った公理の表。`docs/basis.md` になる。
-- `audit`: 問題の一覧。`Ritsuryo.Calendar`・`Ritsuryo.Period`・`Ritsuryo.Holiday`・`Ritsuryo.Tax` の配下の定義で
-  `@[ritsuryo_basis]` のないもの、`propext`・`Classical.choice`・`Quot.sound` 以外の公理（`sorryAx` や
+- `audit`: 問題の一覧。`Ritsuryo.Calendar`、`Ritsuryo.Period`、`Ritsuryo.Holiday`、`Ritsuryo.Tax` の配下と
+  `Ritsuryo.Experiments.BasicDeduction2025` の定義で `@[ritsuryo_basis]` のないもの、`propext`、`Classical.choice`、`Quot.sound` 以外の公理（`sorryAx` や
   `native_decide` が持ち込む公理など）に依存する定理、どの定理にも付いていない設計の ID を挙げる。
 
 どちらもコンパイル時に計算する（`ritsuryo_basis_report%`・`ritsuryo_audit%` の項が文字列とリストに展開される）。
@@ -27,8 +27,9 @@ def requiredProofIds : List String :=
   ["CAL-1", "CAL-2", "CAL-3", "CAL-4", "CAL-5", "CAL-6",
    "PER-1", "PER-2", "PER-3", "PER-4", "PER-5", "PER-6", "PER-7",
    "AGE-1", "AGE-2", "ROL-1", "ROL-2", "ROL-3", "HOL-1", "HOL-2", "HOL-C1", "HOL-C2",
-   "TAX-1", "TAX-2", "TAX-3", "TAX-4", "TAX-5", "RND-1", "RND-2", "CON-1", "CON-2",
-   "DEL-1", "DEL-2", "DEL-3", "PEN-1", "INH-1"]
+   "HOL-C3", "TAX-1", "TAX-2", "TAX-3", "TAX-4", "TAX-5", "TAX-6", "TAX-7",
+   "RND-1", "RND-2", "CON-1", "CON-2",
+   "DEL-1", "DEL-2", "DEL-3", "DEL-4", "PEN-1", "PEN-2", "INH-1", "INH-2", "INH-3"]
 
 /-- 定理が依存してよい公理。Lean の標準的な古典論理の 3 つに限る。 -/
 def allowedAxioms : List Name :=
@@ -36,7 +37,8 @@ def allowedAxioms : List Name :=
 
 /-- `@[ritsuryo_basis]` を必須にするモジュールの接頭辞。この配下の公開された定義はすべて条文の根拠を持つ。 -/
 def basisModulePrefixes : List Name :=
-  [`Ritsuryo.Calendar, `Ritsuryo.Period, `Ritsuryo.Holiday, `Ritsuryo.Tax]
+  [`Ritsuryo.Calendar, `Ritsuryo.Period, `Ritsuryo.Holiday, `Ritsuryo.Tax,
+    `Ritsuryo.Experiments.BasicDeduction2025]
 
 /-- 構造体や帰納型を定義したときに Lean が自動で作る補助定義の名前の末尾。監査の対象から外す。 -/
 def generatedSuffixes : List String :=
@@ -109,8 +111,9 @@ def renderReport : MetaM String := do
   for law in laws do
     let rows := entries.filter (·.law == law.name)
     if rows.isEmpty then continue
-    out := out ++ s!"\n## {law.name}\n\n{law.lawNum}, e-Gov law ID `{law.lawId}` " ++
-      s!"(https://laws.e-gov.go.jp/law/{law.lawId}).\n\n"
+    let source := if law.lawId.isEmpty then "not carried by e-Gov"
+      else s!"e-Gov law ID `{law.lawId}` (https://laws.e-gov.go.jp/law/{law.lawId})"
+    out := out ++ s!"\n## {law.name}\n\n{law.lawNum}, {source}.\n\n"
     out := out ++ "| Provision | Spec | Impl | Theorems |\n|---|---|---|---|\n"
     let articles := (rows.map (·.article)).toList.eraseDups.toArray.qsort fun a b =>
       articleKey a < articleKey b || (articleKey a == articleKey b && a < b)

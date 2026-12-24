@@ -12,7 +12,7 @@ meta import Ritsuryo.Basis
 
 @[expose] public section
 
-namespace Ritsuryo.LegalText
+namespace Ritsuryo.Experiments.LegalText
 
 /-- 326CO0000000319_20240401_505AC0000000063 第41条第1項の全文。 -/
 @[ritsuryo_basis "出入国管理及び難民認定法" "第41条第1項"]
@@ -334,4 +334,4 @@ def fishInnerQuoteTokens : List Nat := [
   12398, 12399, 12289, 12300, 21069, 26465, 31532, 21313, 38917, 26412,
   25991, 12301]
 
-end Ritsuryo.LegalText
+end Ritsuryo.Experiments.LegalText

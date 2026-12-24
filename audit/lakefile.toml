@@ -1,0 +1,15 @@
+name = "ritsuryo-audit"
+defaultTargets = ["Audit"]
+
+[[lean_lib]]
+name = "Audit"
+globs = ["Audit.+"]
+
+[[require]]
+name = "ritsuryo"
+path = ".."
+
+[[require]]
+name = "leanassay"
+git = "https://github.com/conao3/lean-leanassay"
+rev = "da091b2d76c449ecb2894de1e7f9650c5a2edb0f"

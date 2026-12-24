@@ -1,6 +1,6 @@
 module
 
-public import Ritsuryo.LegalText.Data
+public import Ritsuryo.Experiments.LegalText.Data
 meta import Ritsuryo.Basis
 
 /-!
@@ -21,7 +21,7 @@ meta import Ritsuryo.Basis
 
 @[expose] public section
 
-namespace Ritsuryo.LegalText
+namespace Ritsuryo.Experiments.LegalText
 
 /-- 最初の完全一致を置換する。空の検索語と、一致が0件の場合は失敗する。
 末尾への構造的再帰なので、ネイティブの文字列探索を信頼せずカーネルで評価できる。 -/
@@ -130,4 +130,4 @@ theorem fish_rewrites_do_not_commute :
       fishInnerNeedleTokens fishInnerReplacementTokens := by
   decide +kernel
 
-end Ritsuryo.LegalText
+end Ritsuryo.Experiments.LegalText

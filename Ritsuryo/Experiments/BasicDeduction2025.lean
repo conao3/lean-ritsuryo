@@ -24,7 +24,9 @@ e-Gov 法令履歴 `340AC0000000033_20251201_507AC0000000013` 第86条第1項と
 
 @[expose] public section
 
-namespace Ritsuryo.Tax.BasicDeduction2025
+namespace Ritsuryo.Experiments.BasicDeduction2025
+
+open Ritsuryo.Tax
 
 /-- 仕様: 所得税法第86条第1項各号の本則の金額。 -/
 @[ritsuryo_spec, ritsuryo_basis "所得税法" "第86条第1項"]
@@ -164,4 +166,4 @@ theorem first_cliff_recovery (delta : Nat) (hpos : 1 ≤ delta) (hlt : delta < 3
 theorem first_cliff_recovered : net 1323650 0 = net 1320000 0 := by
   decide +kernel
 
-end Ritsuryo.Tax.BasicDeduction2025
+end Ritsuryo.Experiments.BasicDeduction2025

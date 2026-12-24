@@ -49,29 +49,30 @@ theorem checkAll :
       (fun i => checkYear (Data.firstYear + i)) = true := by
   decide +kernel
 
-/-- HOL-C1: CSV の範囲の `y` 年について、`y` 年の国民の祝日から導いた休日と、CSV の「休日」の行が一致する。
+/-- HOL-C1: CSV の範囲の `y` 年について、`y` 年とその前後の年の国民の祝日から導いた `y` 年の休日と、
+CSV の「休日」の行が一致する。前後の年を含めるので、年末年始をまたぐ並びも条文どおりに当てはめている。
 `checkAll` から `y` 年の `checkYear` を取り出す。CSV の行から休日への向きはその前半から直接出る。
 導いた休日から CSV の行への向きは、`isRestDayAt_pred` で前日が国民の祝日になることを使い、後半を当てはめる。 -/
 @[ritsuryo_proof "HOL-C1", ritsuryo_basis "国民の祝日に関する法律" "第3条第2項",
   ritsuryo_basis "国民の祝日に関する法律" "第3条第3項"]
 theorem holc1_csv_rest_days (y : Int) (h1 : Data.firstYear ≤ y) (h2 : y ≤ Data.lastYear)
     (z : Int) :
-    isRestDayAt (fun x => (nationalDays y).contains x) z = true ↔ z ∈ restDays y := by
+    (inYear y z = true ∧ isRestDayAt (fun x => (nationalDaysAround y).contains x) z = true) ↔
+      z ∈ restDays y := by
   have hc : checkYear y = true := by
     have := checkAll
     rw [List.all_eq_true] at this
     have := this (y - Data.firstYear).toNat (by rw [List.mem_range]; omega)
     rwa [show Data.firstYear + (((y - Data.firstYear).toNat : Nat) : Int) = y by omega] at this
-  simp only [checkYear, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at hc
+  simp only [checkYear, Bool.and_eq_true, List.all_eq_true] at hc
   obtain ⟨hrest, hnat⟩ := hc
   constructor
-  · intro hz
+  · rintro ⟨hy, hz⟩
     have hp := isRestDayAt_pred _ z hz
-    have hmem : z - 1 ∈ nationalDays y := by simpa using hp
+    have hmem : z - 1 ∈ nationalDaysAround y := by simpa using hp
     have := hnat (z - 1) hmem
-    rw [show z - 1 + 1 = z by omega, hz] at this
-    simpa using this.symm
-  · intro hz
-    exact hrest z hz
+    rw [show z - 1 + 1 = z by omega, hz, hy] at this
+    simpa using this
+  · exact hrest z
 
 end Ritsuryo.Holiday

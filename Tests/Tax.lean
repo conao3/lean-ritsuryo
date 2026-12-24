@@ -34,6 +34,10 @@ def income : TestM Unit := do
   checkEq "課税山林所得金額 10,000,000 円の 5 分 5 乗は 5 × (2,000,000 円の税額)"
     (Income.timberTaxOn 10000000) (5 * Income.taxOn 2000000)
   checkEq "確定金額は百円未満を切り捨てる" (Income.compute 2026 7000000 0 0).payable 994400
+  checkEq "143,000 円の令和8年分は 7,300 円" (Income.compute 2026 143000 0 0).payable 7300
+  checkEq "143,000 円の令和9年分は 7,200 円" (Income.compute 2027 143000 0 0).payable 7200
+  checkEq "142,999 円では令和8年分と令和9年分が一致する" (Income.compute 2027 142999 0 0).payable
+    (Income.compute 2026 142999 0 0).payable
 
 /-- 国税庁 タックスアンサー No.4155「相続税の税率」の例（妻と子 2 人、課税遺産総額 1 億 5,200 万円）。 -/
 def inheritance : TestM Unit := do
@@ -51,6 +55,10 @@ def inheritance : TestM Unit := do
   let onlyAdopted : Inheritance.Heirs :=
     { heirs with biologicalChildren := 0, adoptedChildren := 3 }
   checkEq "実子がなければ養子は 2 人まで数える（同項第2号）" (Inheritance.heirCount onlyAdopted) 3
+  let limit : Inheritance.Heirs := { heirs with biologicalChildren := Inheritance.maxHeirs - 1 }
+  check "人数の合計が上限ちょうどなら計算する" (Inheritance.computeChecked 200000000 limit).isOk
+  check "人数の合計が上限を超えると計算しない"
+    !(Inheritance.computeChecked 200000000 { limit with ascendants := 1 }).isOk
   let none : Inheritance.Heirs := { heirs with spouse := false, biologicalChildren := 0 }
   checkEq "相続人がいないときは課税遺産総額をそのまま表に当てる"
     (Inheritance.compute 100000000 none).total (Inheritance.taxOn 70000000)

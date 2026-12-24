@@ -13,7 +13,11 @@ ritsuryo [グローバルオプション] <command> <subcommand> [--parameter va
 
 - パラメータ名は `--kebab-case`。真偽値は `--flag` / `--no-flag`、並びは空白区切りの値、構造体の並びは
   shorthand 構文 `Key=Value,Key2=Value2` で渡す。値が `file://` で始まるときはファイルの中身を読む。
+  読むのは通常のファイルと標準入力（`file:///dev/stdin`）に限り、大きさは `fileSizeLimit` までとする。
+  `--no-file-uri` か環境変数 `RITSURYO_NO_FILE_URI` で、`file://` の値をすべて拒否する。
 - `help` はどの階層でも使える（`ritsuryo help`、`ritsuryo period help`、`ritsuryo period compute-expiry help`）。
+  `--help` と `-h` は、同じ階層の `help` の別名になる。`help` と `--version` は計算のパラメータや
+  ほかのグローバルオプションと併用できない。
 
 コマンドは `Command`・`Subcommand`・`Param` の表で定義する（表の本体は `Ritsuryo/Cli/Commands.lean`）。
 解析（`parse`）、`help` の文面（`topHelp`・`commandHelp`・`subcommandHelp`）、
@@ -22,8 +26,11 @@ ritsuryo [グローバルオプション] <command> <subcommand> [--parameter va
 解析は 2 段で行う。`scan` がグローバルオプション・位置引数・`--name value...` の組に分け、
 `bindParams` がサブコマンドの `Param` に照らして値を検査し、PascalCase のキーと JSON の値の組（`Args`）にする。
 
+パラメータの間の条件（ほかのパラメータの値によって使われないもの、どれか 1 つだけを渡すもの）も表に持たせ、
+`checkApplies` が検査し、`--describe` が JSON で出す。
+
 誤りは `CliError` に終了コードを持たせて返す。252 はコマンドやパラメータの誤り、254 は計算の扱う範囲の外
-（存在しない日付、祝日データの範囲外の年など）、255 はそれ以外の失敗になる。
+（存在しない日付、前後が逆の日付、祝日データの範囲外の年など）、255 はそれ以外の失敗になる。
 -/
 
 @[expose] public section
@@ -38,7 +45,8 @@ structure CliError where
 /-- コマンドやパラメータの誤り（終了コード 252）。 -/
 def usageError (message : String) : CliError := ⟨252, message⟩
 
-/-- 入力が計算の扱う範囲の外にある（終了コード 254）。存在しない日付、祝日データの範囲外の年など。 -/
+/-- 入力が計算の扱う範囲の外にある（終了コード 254）。存在しない日付、前後が逆の日付、
+祝日データの範囲外の年など。 -/
 def domainError (message : String) : CliError := ⟨254, message⟩
 
 /-- それ以外の失敗（終了コード 255）。 -/
@@ -61,12 +69,24 @@ inductive ParamType where
   /-- フィールドの型を決めた構造体の並び。コマンドラインでは shorthand 構文で渡す -/
   | structList (fields : List (String × ParamType))
 
+/-- パラメータが使われるための条件。`param` の値（渡されていなければ既定値）が `values` のどれかであること。 -/
+structure Condition where
+  /-- 条件に使うパラメータの kebab-case の名前 -/
+  param : String
+  values : List Json
+
 /-- サブコマンドの 1 つのパラメータ。`name` は `--` を除いた kebab-case の名前。 -/
 structure Param where
   name : String
   type : ParamType
   help : String
   required : Bool := false
+  /-- 渡されていないときに計算が使う値。ほかの入力から決まるものや、省略が意味を持つものは `none` -/
+  default : Option Json := none
+  /-- 整数の下限 -/
+  minimum : Nat := 0
+  /-- このパラメータが使われる条件。すべてを満たさないときに明示して渡すと終了コード 252 になる -/
+  appliesWhen : List Condition := []
 
 /-- kebab-case の名前を PascalCase にする（`event-date` は `EventDate`）。 -/
 def pascalCase (kebab : String) : String :=
@@ -117,6 +137,8 @@ structure Subcommand where
   name : String
   help : String
   params : List Param
+  /-- ちょうど 1 つを渡すパラメータの組（kebab-case の名前）の並び -/
+  oneOf : List (List String) := []
   outputSkeleton : Json
   run : Args → Except CliError Json
 
@@ -135,6 +157,12 @@ inductive OutputFormat where
 /-- グローバルオプション。どのサブコマンドの前後に置いてもよい。 -/
 structure Globals where
   output : OutputFormat := .json
+  /-- `--output` が明示されたか -/
+  outputGiven : Bool := false
+  /-- `help` の別名 `--help`、`-h` が渡されたか -/
+  help : Bool := false
+  /-- `file://` の値を拒否する -/
+  noFileUri : Bool := false
   debug : Bool := false
   version : Bool := false
   /-- 計算を実行せずにサブコマンドの仕様を JSON で出力する -/
@@ -182,13 +210,26 @@ decreasing_by
   have h := List.sizeOf_lt_of_mem hm
   simp at h ⊢ <;> omega
 
-/-- `help` と入力検証が使うパラメータ表から、サブコマンドの仕様 JSON を組み立てる。 -/
+/-- 1 つのパラメータの仕様 JSON。`Default`、`Minimum`、`AppliesWhen` は、値があるときだけ出す。 -/
+def describeParam (p : Param) : Json :=
+  let default := match p.default with
+    | some v => #[("Default", v)]
+    | none => #[]
+  let minimum := if p.minimum > 0 then #[("Minimum", Json.num p.minimum)] else #[]
+  let applies := if p.appliesWhen.isEmpty then #[] else
+    #[("AppliesWhen", Json.arr (p.appliesWhen.toArray.map fun c =>
+      .obj #[("Parameter", .str c.param), ("Values", .arr c.values.toArray)]))]
+  .obj (#[("Name", .str p.name), ("Key", .str p.key), ("Required", .bool p.required),
+    ("Description", .str p.help), ("Type", describeParamType p.type)] ++
+    default ++ minimum ++ applies)
+
+/-- `help` と入力検証が使うパラメータ表から、サブコマンドの仕様 JSON を組み立てる。
+`OneOf` は、ちょうど 1 つを渡すパラメータ名の組の並びで、組がなければ空になる。 -/
 def describeSubcommand (c : Command) (s : Subcommand) : Json :=
-  let params := s.params.toArray.map fun p =>
-    Json.obj #[("Name", .str p.name), ("Key", .str p.key), ("Required", .bool p.required),
-      ("Description", .str p.help), ("Type", describeParamType p.type)]
   .obj #[("SchemaVersion", .str "1"), ("Command", .str c.name), ("Subcommand", .str s.name),
-    ("Description", .str s.help), ("Parameters", .arr params), ("OutputExample", s.outputSkeleton)]
+    ("Description", .str s.help), ("Parameters", .arr (s.params.toArray.map describeParam)),
+    ("OneOf", .arr (s.oneOf.toArray.map fun group => .arr (group.toArray.map .str))),
+    ("OutputExample", s.outputSkeleton)]
 
 /-- `ritsuryo help` の文面。グローバルオプションとコマンドの一覧を出す。 -/
 def topHelp (commands : List Command) : String :=
@@ -198,7 +239,10 @@ def topHelp (commands : List Command) : String :=
     "GLOBAL OPTIONS\n    --output (string) json | text | table（既定は json）\n" ++
     "    --debug (boolean) 解析したパラメータを標準エラーに出す\n" ++
     "    --version (boolean) バージョンを出す\n" ++
-    "    --describe (boolean) サブコマンドのパラメータと出力例を JSON で出す\n\n" ++
+    "    --describe (boolean) サブコマンドのパラメータと出力例を JSON で出す\n" ++
+    "    --help, -h (boolean) 同じ階層の help を出す\n" ++
+    "    --no-file-uri (boolean) file:// で始まる値を拒否する" ++
+    "（環境変数 RITSURYO_NO_FILE_URI=1 でも同じ）\n\n" ++
     "AVAILABLE COMMANDS\n" ++ "\n".intercalate lines ++ "\n    help\n"
 
 /-- `ritsuryo <command> help` の文面。サブコマンドの一覧を出す。 -/
@@ -274,17 +318,14 @@ def checkField (t : ParamType) (v : Json) : Option Json :=
 def checkValue (p : Param) (v : Json) : Except CliError Json :=
   let bad (what : String) : Except CliError Json :=
     throw (usageError s!"--{p.name} ({p.key}) には {what} を渡す")
+  let nat (n : Int) : Except CliError Json :=
+    if n ≥ p.minimum then pure (.num n) else bad s!"{p.minimum} 以上の整数"
   match p.type, v with
   | .date, .str s => if validDateFormat s then pure v else bad "YYYY-MM-DD 形式の日付"
   | .date, _ => bad "YYYY-MM-DD 形式の日付"
-  | .nat, .num n => if n ≥ 0 then pure v else bad "0 以上の整数"
-  | .nat, .str s =>
-    if isDigits s then
-      match s.toNat? with
-      | some n => pure (.num n)
-      | none => bad "0 以上の整数"
-    else bad "0 以上の整数"
-  | .nat, _ => bad "0 以上の整数"
+  | .nat, .num n => nat n
+  | .nat, .str s => nat (if isDigits s then (s.toNat?.map Int.ofNat).getD (-1) else -1)
+  | .nat, _ => nat (-1)
   | .flag, .bool _ => pure v
   | .flag, _ => bad "真偽値"
   | .enum vs, .str s => if vs.contains s then pure v else bad (" | ".intercalate vs ++ " のいずれか")
@@ -331,37 +372,67 @@ def parseShorthand (s : String) : Option Json := do
     | _ => none
   return .obj pairs.toArray
 
+/-- `file://` で読む内容の大きさの上限（1 MiB）。 -/
+def fileSizeLimit : Nat := 1048576
+
+/-- 値の読み取り方。1 回の実行で共有する。 -/
+structure ReadContext where
+  /-- 標準入力をすでに読んだか。`none` なら確かめない -/
+  stdinUsed : Option (IO.Ref Bool) := none
+  /-- `file://` の値を拒否する -/
+  noFileUri : Bool := false
+
+/-- ハンドルから、上限を 1 バイト超えるところまで読む。終わりのない入力でも必ず止まる。 -/
+partial def readBounded (h : IO.FS.Stream) (acc : ByteArray := .empty) : IO ByteArray := do
+  if acc.size > fileSizeLimit then return acc
+  let chunk ← h.read (min 65536 (fileSizeLimit + 1 - acc.size)).toUSize
+  if chunk.isEmpty then return acc
+  readBounded h (acc ++ chunk)
+
+/-- ストリームを上限まで読み、UTF-8 の文字列にして末尾の空白を除く。読めないときは例外にする。 -/
+def readText (path : String) (h : IO.FS.Stream) : IO String := do
+  let bytes ← readBounded h
+  if bytes.size > fileSizeLimit then
+    throw (IO.userError s!"{path} は {fileSizeLimit} バイトを超えるので読まない")
+  let some content := String.fromUTF8? bytes
+    | throw (IO.userError s!"{path} は UTF-8 ではない")
+  return content.trimAsciiEnd.toString
+
 /-- 値が `file://` で始まるときはファイルを読み、末尾の空白を除いた中身を返す。
-`file://` の後が空か、同一コマンドで `file:///dev/stdin` を 2 度以上使ったときは終了コード 252 にする。 -/
-def readValue (raw : String) (stdinUsed : Option (IO.Ref Bool) := none) :
-    IO (Except CliError String) := do
+`file://` の後が空か、`file://` を拒否しているか、同一コマンドで `file:///dev/stdin` を 2 度以上使ったときは
+終了コード 252 にする。`file:///dev/stdin` のほかは通常のファイルだけを読み、デバイス、FIFO、ディレクトリと、
+`fileSizeLimit` を超える内容は例外（終了コード 255）にする。 -/
+def readValue (raw : String) (ctx : ReadContext := {}) : IO (Except CliError String) := do
   if raw.startsWith "file://" then
+    if ctx.noFileUri then
+      return .error (usageError "file:// の値は --no-file-uri か RITSURYO_NO_FILE_URI で無効にしている")
     let path := (raw.drop 7).toString
     if path.isEmpty then
       return .error (usageError "file:// の後にパスがない")
     if path == "/dev/stdin" then
-      if let some ref := stdinUsed then
+      if let some ref := ctx.stdinUsed then
         if ← ref.get then
           return .error (usageError "file:///dev/stdin は 1 回の実行で 1 度しか使えない")
         ref.set true
-      let stdin ← IO.getStdin
-      let content ← stdin.readToEnd
-      return .ok content.trimAsciiEnd.toString
-    try
-      let content ← IO.FS.readFile path
-      return .ok content.trimAsciiEnd.toString
-    catch e =>
-      throw (IO.userError s!"{path} を読めない: {e}")
+      return .ok (← readText path (← IO.getStdin))
+    let info ← try System.FilePath.metadata path
+      catch e => throw (IO.userError s!"{path} を読めない: {e}")
+    -- 種類は開く前に確かめる。FIFO は開くだけで止まることがある。
+    let .file := info.type
+      | throw (IO.userError s!"{path} は通常のファイルではない")
+    let handle ← try IO.FS.Handle.mk path .read
+      catch e => throw (IO.userError s!"{path} を読めない: {e}")
+    return .ok (← readText path (IO.FS.Stream.ofHandle handle))
   else return .ok raw
 
 /-- コマンドライン引数の並び（インライン JSON 配列、`file://`、または通常のトークン列）を解析して検証する。 -/
-def fromCli (p : Param) (values : List String) (stdinUsed : Option (IO.Ref Bool) := none) :
+def fromCli (p : Param) (values : List String) (ctx : ReadContext := {}) :
     IO (Except CliError Json) := do
   match p.type with
   | .enumList _ | .structList _ =>
     if let [raw] := values then
       if raw.startsWith "file://" || (raw.trimAsciiStart.toString.startsWith "[") then
-        match ← readValue raw stdinUsed with
+        match ← readValue raw ctx with
         | .error e => return .error e
         | .ok content =>
           return match Json.parse content with
@@ -386,7 +457,7 @@ def fromCli (p : Param) (values : List String) (stdinUsed : Option (IO.Ref Bool)
   | _ =>
     match values with
     | [v] =>
-      match ← readValue v stdinUsed with
+      match ← readValue v ctx with
       | .ok content => return checkValue p (.str content)
       | .error e => return .error e
     | [] => return .error (usageError s!"--{p.name} に値がない")
@@ -399,12 +470,12 @@ structure RawArgs where
   positionals : Array String := #[]
   params : Array (String × List String) := #[]
 
-/-- `--` で始まる引数か。 -/
+/-- `--` で始まる引数か、`-h` か。 -/
 def isOption (s : String) : Bool :=
-  s.startsWith "--"
+  s.startsWith "--" || s == "-h"
 
 /-- 引数を先頭から読み、グローバルオプション、位置引数、`--name value...` の組に分ける。
-`--name` の値は、次の `--` で始まる引数の手前までのすべてになる。 -/
+`--name` の値は、次のオプションの手前までのすべてになる。`--name=value` の形は、空白で区切る書き方を案内して拒否する。 -/
 partial def scan (args : List String) (acc : RawArgs) : Except CliError RawArgs :=
   match args with
   | [] => .ok acc
@@ -415,23 +486,64 @@ partial def scan (args : List String) (acc : RawArgs) : Except CliError RawArgs 
       | "table" => some .table
       | _ => none
     match fmt with
-    | some f => scan rest { acc with globals := { acc.globals with output := f } }
+    | some f =>
+      let globals := { acc.globals with output := f, outputGiven := true }
+      scan rest { acc with globals }
     | none => .error (usageError s!"--output には json | text | table を渡す（{v} は使えない）")
   | ["--output"] => .error (usageError "--output に値がない")
   | "--debug" :: rest => scan rest { acc with globals := { acc.globals with debug := true } }
   | "--version" :: rest => scan rest { acc with globals := { acc.globals with version := true } }
   | "--describe" :: rest => scan rest { acc with globals := { acc.globals with describe := true } }
+  | "--help" :: rest | "-h" :: rest =>
+    scan rest { acc with globals := { acc.globals with help := true } }
+  | "--no-file-uri" :: rest =>
+    scan rest { acc with globals := { acc.globals with noFileUri := true } }
   | a :: rest =>
-    if isOption a then
+    if isOption a && a.contains '=' then
+      let name := (a.takeWhile (fun c => c != '=')).toString
+      let value := (a.drop (name.length + 1)).toString
+      .error (usageError (s!"{name}=<値> の形は使えない。" ++
+        s!"{name} {if value.isEmpty then "<値>" else value} のように空白で区切って渡す"))
+    else if isOption a then
       let values := rest.takeWhile (!isOption ·)
       let param := ((a.drop 2).toString, values)
       scan (rest.drop values.length) { acc with params := acc.params.push param }
     else scan rest { acc with positionals := acc.positionals.push a }
 
+/-- 条件に書いた値と、渡された値が同じか。条件に使うのは文字列と真偽値だけなので、ほかは等しくないとする。 -/
+def sameScalar : Json → Json → Bool
+  | .str a, .str b => a == b
+  | .bool a, .bool b => a == b
+  | _, _ => false
+
+/-- 条件のパラメータの値（渡されていなければ既定値）が、条件の値のどれかに当たるか。 -/
+def Condition.holds (c : Condition) (s : Subcommand) (a : Args) : Bool :=
+  let given := a.get? (pascalCase c.param)
+  let value := given.orElse fun _ => (s.params.find? fun p => p.name == c.param).bind (·.default)
+  match value with
+  | some v => c.values.any (sameScalar v)
+  | none => false
+
+/-- 明示して渡されたパラメータが、ほかのパラメータの値の下で使われるものかを確かめる。
+使われないものは黙って捨てずに終了コード 252 の誤りにする。 -/
+def checkApplies (s : Subcommand) (a : Args) : Except CliError Unit :=
+  for p in s.params do
+    if (a.get? p.key).isSome then
+      if let some c := p.appliesWhen.find? fun c => !c.holds s a then
+        let values := " | ".intercalate (c.values.map fun
+          | .bool b => toString b
+          | v => v.scalarText)
+        throw (usageError s!"--{p.name} は --{c.param} が {values} のときだけ使える")
+
 /-- サブコマンドの `Param` に照らして、コマンドラインの値を `Args` にする。
-同じパラメータを 2 度渡したときは後の値を使い、最後に必須のパラメータがそろっているかを確かめる。 -/
+同じパラメータを 2 度渡したときは後の値を使い、最後に必須のパラメータがそろっているかと、
+渡されたパラメータがどれも使われるもの（`checkApplies`）かを確かめる。 -/
 def bindParams (s : Subcommand) (raw : RawArgs) : IO (Except CliError Args) := do
-  let stdinUsed ← IO.mkRef false
+  let fromEnv := match ← IO.getEnv "RITSURYO_NO_FILE_URI" with
+    | none | some "" | some "0" => false
+    | some _ => true
+  let ctx : ReadContext :=
+    { stdinUsed := some (← IO.mkRef false), noFileUri := raw.globals.noFileUri || fromEnv }
   let mut values : Array (String × Json) := #[]
   for (name, vs) in raw.params do
     let (p?, negated) : Option Param × Bool :=
@@ -452,17 +564,35 @@ def bindParams (s : Subcommand) (raw : RawArgs) : IO (Except CliError Args) := d
       let v : Except CliError Json ← if negated then
           pure (if vs.isEmpty then Except.ok (Json.bool false)
             else Except.error (usageError s!"--no-{p.name} は値を取らない"))
-        else fromCli p vs (some stdinUsed)
+        else fromCli p vs ctx
       match v with
       | .ok v' => values := (values.filter (·.1 != p.key)).push (p.key, v')
       | .error e => return .error e
   for p in s.params do
     if p.required && !(values.any (·.1 == p.key)) then
       return .error (usageError s!"--{p.name} は必須")
-  return .ok ⟨values⟩
+  let args : Args := ⟨values⟩
+  return (checkApplies s args).map fun _ => args
+
+/-- 位置引数（末尾の `help` を除いたもの）をコマンド表に照らし、`help` を出す階層を決める。 -/
+def helpTarget (commands : List Command) (path : List String) : Except CliError Invocation := do
+  match path with
+  | [] => pure (.help [])
+  | c :: rest =>
+    let some cmd := commands.find? (·.name == c)
+      | throw (usageError s!"コマンド {c} はない。ritsuryo help で一覧を出す")
+    match rest with
+    | [] => pure (.help [c])
+    | s :: rest =>
+      if (cmd.subcommands.find? (·.name == s)).isNone then
+        throw (usageError s!"サブコマンド {s} はない。ritsuryo {c} help で一覧を出す")
+      match rest with
+      | [] => pure (.help [c, s])
+      | extra :: _ => throw (usageError s!"位置引数 {extra} は受け付けない")
 
 /-- 引数の全体を解析し、グローバルオプションと、するべきこと（`Invocation`）を返す。
-位置引数をコマンド表に照らしてコマンドとサブコマンドを決め、`help` を先に扱う。 -/
+位置引数をコマンド表に照らしてコマンドとサブコマンドを決め、`--describe`、`help`、`--version` を先に扱う。
+この 3 つは、互いにも、計算のパラメータやほかのグローバルオプションとも併用できない。 -/
 def parse (commands : List Command) (argv : List String) :
     IO (Except CliError (Globals × Invocation)) := do
   match scan argv {} with
@@ -476,34 +606,42 @@ def parse (commands : List Command) (argv : List String) :
         s!"コマンド {c} はない。ritsuryo help で一覧を出す")
       let some sub := cmd.subcommands.find? (·.name == s) | return .error (usageError
         s!"サブコマンド {s} はない。ritsuryo {c} help で一覧を出す")
-      if !raw.params.isEmpty || g.version || g.debug then
-        return .error (usageError "--describe は計算パラメータ、--version、--debug と併用できない")
+      if !raw.params.isEmpty || g.version || g.debug || g.help || g.noFileUri then
+        return .error (usageError ("--describe は計算パラメータ、--version、--debug、--help、" ++
+          "--no-file-uri と併用できない"))
       if let .json := g.output then
         return .ok (g, .describe cmd sub)
       return .error (usageError "--describe の出力形式は JSON のみ")
-    match raw.positionals.toList with
+    let path := raw.positionals.toList
+    let helpWord := path.getLast? == some "help"
+    let alone := raw.params.isEmpty && !g.debug && !g.outputGiven && !g.noFileUri
+    if g.version then
+      if !path.isEmpty || g.help || !alone then
+        return .error (usageError "--version はほかの引数と併用できない")
+      return .ok (g, .version)
+    if g.help || helpWord then
+      if !alone then
+        return .error (usageError "help、--help、-h は計算パラメータやほかのオプションと併用できない")
+      return (helpTarget commands (if helpWord then path.dropLast else path)).map fun i => (g, i)
+    match path with
     | [] =>
-      if g.version then return .ok (g, .version)
-      else match raw.params[0]? with
-        | some (name, _) =>
-          return .error (usageError s!"不明なオプション --{name}。ritsuryo help で一覧を出す")
-        | none =>
-          return .error (usageError "コマンドがない。ritsuryo help で一覧を出す")
-    | ["help"] => return .ok (g, .help [])
+      match raw.params[0]? with
+      | some (name, _) =>
+        return .error (usageError s!"不明なオプション --{name}。ritsuryo help で一覧を出す")
+      | none =>
+        return .error (usageError "コマンドがない。ritsuryo help で一覧を出す")
     | c :: rest =>
       match commands.find? (·.name == c) with
       | none => return .error (usageError s!"コマンド {c} はない。ritsuryo help で一覧を出す")
       | some cmd =>
         match rest with
         | [] => return .error (usageError s!"サブコマンドがない。ritsuryo {c} help で一覧を出す")
-        | ["help"] => return .ok (g, .help [c])
         | s :: rest' =>
           match cmd.subcommands.find? (·.name == s) with
           | none =>
             return .error (usageError s!"サブコマンド {s} はない。ritsuryo {c} help で一覧を出す")
           | some sub =>
             match rest' with
-            | ["help"] => return .ok (g, .help [c, s])
             | [] =>
               match ← bindParams sub raw with
               | .ok args => return .ok (g, .run cmd sub args)

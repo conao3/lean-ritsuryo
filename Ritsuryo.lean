@@ -1,7 +1,6 @@
 module
 
 public import Ritsuryo.Law
-public import Ritsuryo.LegalText.Rewrite
 meta import Ritsuryo.Basis
 public import Ritsuryo.Calendar.Date
 public import Ritsuryo.Calendar.Days
@@ -30,10 +29,11 @@ public import Ritsuryo.Holiday.Proofs
 public import Ritsuryo.Holiday.Check
 public import Ritsuryo.Holiday.Article2
 public import Ritsuryo.Holiday.Article2Check
+public import Ritsuryo.Holiday.Provision
+public import Ritsuryo.Holiday.ProvisionCheck
 public import Ritsuryo.Tax.Rounding
 public import Ritsuryo.Tax.Progressive
 public import Ritsuryo.Tax.Income
-public import Ritsuryo.Tax.BasicDeduction2025
 public import Ritsuryo.Tax.Inheritance
 public import Ritsuryo.Tax.Consumption
 public import Ritsuryo.Tax.Delinquency

@@ -3,6 +3,7 @@ module
 public import Ritsuryo.Cli.Core
 public import Ritsuryo.Law
 public import Ritsuryo.Calendar.Date
+public import Ritsuryo.Calendar.Days
 public import Ritsuryo.Holiday.Data.Generated
 
 /-!
@@ -58,14 +59,44 @@ def parseDate (s : String) : Option Date :=
     if d'.Valid then some d' else none
   | _ => none
 
-/-- `Args` のキーの日付。形は `checkValue` で確かめてあるので、実在しない日付は終了コード 254 にする。 -/
+/-- 日付の入出力で扱う最初の年。 -/
+def minYear : Int := 1
+
+/-- 日付の入出力で扱う最後の年。`YYYY-MM-DD` の 4 桁で書ける上限になる。 -/
+def maxYear : Int := 9999
+
+/-- 日付が入出力で扱う範囲（`minYear` 年から `maxYear` 年まで）にあるかを確かめる。範囲外は終了コード 254 にする。
+出力する日付もすべてこれを通すので、出力した日付はそのまま入力に使える。 -/
+def inYearRange (what : String) (d : Date) : Except CliError Date :=
+  if minYear ≤ d.year && d.year ≤ maxYear then pure d
+  else throw (domainError
+    s!"{what} {dateText d} は扱える範囲（{yearText minYear}〜{yearText maxYear} 年）の外")
+
+/-- 日付があるときだけ `inYearRange` を当てる。 -/
+def optInYearRange (what : String) : Option Date → Except CliError (Option Date)
+  | some d => (inYearRange what d).map some
+  | none => pure none
+
+/-- 改暦ノ布告によりグレゴリオ暦が使われる最初の日（明治6年1月1日）。 -/
+def gregorianStart : Date := ⟨1873, 1, 1⟩
+
+/-- 日付のどれかが改暦の前に当たるときに `Assumptions` に入れる前提。 -/
+def calendarAssumptions (ds : List Date) : List String :=
+  if ds.any fun d => d.toDays < gregorianStart.toDays then
+    ["明治6年（1873 年）1月1日より前の日付も、グレゴリオ暦をさかのぼって当てはめた年月日とする" ++
+      "（当時の太陰太陽暦の年月日ではない。改暦ノ布告）"]
+  else []
+
+/-- `Args` のキーの日付。形は `checkValue` で確かめてあるので、実在しない日付と扱う範囲の外の年は
+終了コード 254 にする。 -/
 def dateArg (a : Args) (key : String) : Except CliError Date := do
   let some s := a.str? key | throw (usageError s!"{key} がない")
   match parseDate s with
-  | some d => pure d
+  | some d => inYearRange key d
   | none => throw (domainError s!"{s} は存在しない日付")
 
-/-- `Basis` の配列。法令名と条ごとに、`Ritsuryo/Law.lean` から e-Gov の法令 ID を引いて入れる。 -/
+/-- `Basis` の配列。法令名と条ごとに、`Ritsuryo/Law.lean` から e-Gov の法令 ID を引いて入れる。
+e-Gov に収録されていない法令の ID は空文字列になる。 -/
 def basisJson (items : List (String × String)) : Json :=
   .arr (items.toArray.map fun (law, article) =>
     .obj #[("Law", .str law), ("Article", .str article),

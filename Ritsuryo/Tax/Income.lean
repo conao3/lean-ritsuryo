@@ -97,6 +97,16 @@ def timberTaxOn (x : Nat) : Nat :=
 def incomeTax (ordinary retirement timber : Nat) : Nat :=
   taxOn ordinary + taxOn retirement + timberTaxOn timber
 
+/-- 税率の改正が反映されている最後の年分（令和9年分）。これより後の年分は、この年分の税率が続くものとして計算する。 -/
+@[ritsuryo_basis "所得税法等の一部を改正する法律（令和8年法律第12号）" "附則第88条第1項",
+  ritsuryo_basis "我が国の防衛力の抜本的な強化等のために必要な財源の確保に関する特別措置法" "第5条の5第1項"]
+def lastRevisedYear : Nat := 2027
+
+/-- CLI が扱う最後の年分。復興特別所得税の課税期間の最後の年分に当たる。 -/
+@[ritsuryo_basis "東日本大震災からの復興のための施策を実施するために必要な財源の確保に関する特別措置法"
+    "第9条第1項"]
+def lastYear : Nat := 2047
+
 /-- 復興特別所得税の税率（千分の一単位）。2013〜2026 年分は 21（百分の二・一）、2027〜2047 年分は 11
 （百分の一・一）、それ以外の年分は 0。 -/
 @[ritsuryo_basis "東日本大震災からの復興のための施策を実施するために必要な財源の確保に関する特別措置法"

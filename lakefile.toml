@@ -1,6 +1,6 @@
 name = "ritsuryo"
 version = "0.5.1"
-defaultTargets = ["Ritsuryo", "ritsuryo", "tax-cliffs"]
+defaultTargets = ["Ritsuryo", "ritsuryo"]
 testDriver = "tests"
 
 [leanOptions]
@@ -8,6 +8,10 @@ autoImplicit = false
 
 [[lean_lib]]
 name = "Ritsuryo"
+
+[[lean_lib]]
+name = "Experiments"
+roots = ["Ritsuryo.Experiments"]
 
 [[lean_exe]]
 name = "ritsuryo"

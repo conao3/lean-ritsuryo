@@ -4,7 +4,7 @@ public import Ritsuryo.Tax.Income
 meta import Ritsuryo.Basis
 
 /-!
-# 所得税の証明（TAX-1、TAX-3〜TAX-5）
+# 所得税の証明（TAX-1、TAX-3〜TAX-7）
 
 速算表の式（`quickCents`）は金額の区間ごとに 1 次式なので、区間で場合分けすると各場合は `omega`
 （線形算術の決定手続き）で閉じる。
@@ -95,5 +95,73 @@ theorem tax5_timber (x : Nat) :
   refine ⟨?_, by simp only [taxBase, floorTo]; omega⟩
   rw [← hq]
   omega
+
+/-- 課税山林所得金額の税額は金額について単調。千円未満の切捨て、五分の一、速算表のどれも単調なことによる。 -/
+theorem timberTaxOn_mono {x y : Nat} (h : x ≤ y) : timberTaxOn x ≤ timberTaxOn y := by
+  have hxy : taxBase x ≤ taxBase y := floorTo_mono 1000 h
+  have hB := (quickCents_bounds (taxBase x / 5) (taxBase y / 5) (Nat.div_le_div_right hxy)).1
+  simp only [timberTaxOn, incomeTaxCentsSpec_eq_quickCents]
+  omega
+
+/-- 特別所得税の額は基準所得税額について単調。 -/
+theorem surtax_mono (p : Nat) {x y : Nat} (h : x ≤ y) : surtax p x ≤ surtax p y :=
+  Nat.div_le_div_right (Nat.mul_le_mul_right p h)
+
+/-- 計算全体の性質（TAX-6）。所得税の額は 3 つの所得区分の税額の和、合計は所得税と 2 つの特別所得税の和で、
+`payable` は合計を超えない最大の 100 の倍数になる。どの所得金額が増えても `payable` は減らない。 -/
+@[ritsuryo_proof "TAX-6", ritsuryo_basis "所得税法" "第89条第1項",
+  ritsuryo_basis "東日本大震災からの復興のための施策を実施するために必要な財源の確保に関する特別措置法"
+    "第24条第2項"]
+theorem tax6_compute (year o r t : Nat) :
+    let res := compute year o r t
+    res.incomeTax = res.ordinaryTax + res.retirementTax + res.timberTax ∧
+      res.total = res.incomeTax + res.reconstructionTax + res.defenseTax ∧
+      res.payable ≤ res.total ∧ res.total < res.payable + 100 ∧ res.payable % 100 = 0 ∧
+      ∀ o' r' t', o ≤ o' → r ≤ r' → t ≤ t' → res.payable ≤ (compute year o' r' t').payable := by
+  refine ⟨rfl, rfl, ?_, ?_, ?_, fun o' r' t' ho hr ht => ?_⟩
+  · simp only [compute, finalAmount, floorTo]; omega
+  · simp only [compute, finalAmount, floorTo]; omega
+  · simp only [compute, finalAmount, floorTo]; omega
+  · have hi : incomeTax o r t ≤ incomeTax o' r' t' := by
+      have h1 := (tax3_monotone o o' ho).1
+      have h2 := (tax3_monotone r r' hr).1
+      have h3 := timberTaxOn_mono ht
+      simp only [incomeTax]
+      omega
+    have hs := surtax_mono (reconstructionPermille year) hi
+    have hd := surtax_mono (defensePermille year) hi
+    exact floorTo_mono 100 (by omega)
+
+/-- 課税総所得金額だけの計算は、千円未満を切り捨てた金額だけで決まる。 -/
+theorem compute_ordinary_floor (year o : Nat) :
+    (compute year o 0 0).payable = (compute year (o / 1000 * 1000) 0 0).payable := by
+  have h : taxOn o = taxOn (o / 1000 * 1000) := by
+    have hb : taxBase o = taxBase (o / 1000 * 1000) := by simp only [taxBase, floorTo]; omega
+    simp only [taxOn, hb]
+  simp only [compute, incomeTax, h]
+
+/-- 令和8年分と令和9年分の差（TAX-7）。復興特別所得税 2.1% が復興特別所得税 1.1% と防衛特別所得税 1% に
+分かれ、一円未満をそれぞれ切り捨てるので、令和9年分の合計は令和8年分と同じか 1 円少ない。課税総所得金額だけのとき、
+百円未満を切り捨てた `payable` に差が出る最小の金額は 143,000 円で、7,300 円と 7,200 円になる。
+143,000 円未満は千円単位の 143 通りをカーネルで評価する。 -/
+@[ritsuryo_proof "TAX-7",
+  ritsuryo_basis "東日本大震災からの復興のための施策を実施するために必要な財源の確保に関する特別措置法"
+    "第13条",
+  ritsuryo_basis "我が国の防衛力の抜本的な強化等のために必要な財源の確保に関する特別措置法" "第5条の9",
+  ritsuryo_basis "我が国の防衛力の抜本的な強化等のために必要な財源の確保に関する特別措置法"
+    "第5条の22第2項"]
+theorem tax7_surtax_split :
+    (∀ o r t, (compute 2027 o r t).total ≤ (compute 2026 o r t).total ∧
+      (compute 2026 o r t).total ≤ (compute 2027 o r t).total + 1) ∧
+      (∀ o, o < 143000 → (compute 2026 o 0 0).payable = (compute 2027 o 0 0).payable) ∧
+      (compute 2026 143000 0 0).payable = 7300 ∧ (compute 2027 143000 0 0).payable = 7200 := by
+  refine ⟨fun o r t => ?_, fun o ho => ?_, by decide +kernel, by decide +kernel⟩
+  · simp only [compute, surtax, reconstructionPermille, defensePermille]
+    simp only [Nat.reduceLeDiff, and_self, and_false, ite_true, ite_false]
+    omega
+  · rw [compute_ordinary_floor 2026, compute_ordinary_floor 2027]
+    have hall : ∀ k < 143, (compute 2026 (k * 1000) 0 0).payable =
+        (compute 2027 (k * 1000) 0 0).payable := by decide +kernel
+    exact hall (o / 1000) (by omega)
 
 end Ritsuryo.Tax.Income

@@ -64,6 +64,9 @@ def computeIncomeTax (a : Args) : Except CliError Json := do
   let some year := a.nat? "TaxYear" | throw (usageError "--tax-year は必須")
   if year < 2015 then
     throw (domainError s!"{year} 年分は扱えない。所得税法第89条の現行の税率表は平成27年分（2015 年分）以後に適用される")
+  if year > Income.lastYear then
+    throw (domainError (s!"{year} 年分は扱えない。復興特別所得税の課税期間が終わる " ++
+      s!"{Income.lastYear} 年分までを扱う"))
   let o := natArg a "TaxableIncome"
   let r := natArg a "TaxableRetirementIncome"
   let t := natArg a "TaxableTimberIncome"
@@ -89,11 +92,14 @@ def computeIncomeTax (a : Args) : Except CliError Json := do
       ("TaxableTimberIncome", incomeLine t res.timberBase res.timberTax),
       ("ReconstructionRate", .str (tenthsPercent rp)), ("DefenseRate", .str (tenthsPercent dp))])
     ([("所得税法", "第89条第1項"), ("国税通則法", "第118条第1項")] ++ special ++ [rounding])
-    ["入力は所得控除の後の課税総所得金額・課税退職所得金額・課税山林所得金額で、千円未満を切り捨てて税率表を当てる",
+    (["入力は所得控除の後の課税総所得金額、課税退職所得金額、課税山林所得金額で、千円未満を切り捨てて税率表を当てる",
       "課税山林所得金額は、五分の一の金額に税率表を当てて五を掛ける（5 分 5 乗）",
       "基準所得税額は第89条の税額とし、税額控除（配当控除・外国税額控除など）はないものとする",
       "復興特別所得税・防衛特別所得税は一円未満を切り捨てる",
-      "Payable は所得税と特別所得税の合計の百円未満を切り捨てた額で、源泉徴収税額・予定納税額を引く前の額"]
+      "Payable は所得税と特別所得税の合計の百円未満を切り捨てた額で、源泉徴収税額と予定納税額を引く前の額"] ++
+      (if year > Income.lastRevisedYear then
+        [s!"{year} 年分は、{Income.lastRevisedYear} 年分に適用される税率がその後も改正されないものとして計算する"]
+      else []))
     .null
 
 /-- `income-tax` の出力の雛形に使う所得区分ごとの JSON オブジェクト。 -/
@@ -108,10 +114,13 @@ def incomeTaxCommand : Command :=
       { name := "compute-tax"
         help := "課税所得金額に対する所得税の額（速算表は第89条の積み上げと一致することを証明済み）"
         params := [
-          { name := "tax-year", type := .nat, required := true, help := "所得税の年分（西暦、2015 以後）" },
-          { name := "taxable-income", type := .nat, help := "課税総所得金額（円）" },
-          { name := "taxable-retirement-income", type := .nat, help := "課税退職所得金額（円）" },
-          { name := "taxable-timber-income", type := .nat, help := "課税山林所得金額（円）" }]
+          { name := "tax-year", type := .nat, required := true, help := "所得税の年分（西暦、2015〜2047）" },
+          { name := "taxable-income", type := .nat, default := some (.num 0)
+            help := "課税総所得金額（円）" },
+          { name := "taxable-retirement-income", type := .nat, default := some (.num 0)
+            help := "課税退職所得金額（円）" },
+          { name := "taxable-timber-income", type := .nat, default := some (.num 0)
+            help := "課税山林所得金額（円）" }]
         outputSkeleton := envelopeSkeleton
           (.obj #[("IncomeTax", .num 0), ("ReconstructionTax", .num 0), ("DefenseTax", .num 0),
             ("Total", .num 0), ("Payable", .num 0)])
@@ -142,13 +151,17 @@ def heirsOf (a : Args) : Inheritance.Heirs :=
 
 /-- 相続人の構成を受け取るパラメータの一覧。 -/
 def heirParams : List Param := [
-  { name := "spouse", type := .flag, help := "配偶者がいる（既定は false）" },
-  { name := "biological-children", type := .nat,
+  { name := "spouse", type := .flag, default := some (.bool false), help := "配偶者がいる（既定は false）" },
+  { name := "biological-children", type := .nat, default := some (.num 0)
     help := "実子の数（特別養子・配偶者の実子である養子など相続税法第15条第3項で実子とみなす者を含む）" },
-  { name := "adopted-children", type := .nat, help := "養子の数（実子とみなす者を除く）" },
-  { name := "ascendants", type := .nat, help := "直系尊属のうち親等の最も近い者の数（子がいないときに相続人になる）" },
-  { name := "full-siblings", type := .nat, help := "父母の双方を同じくする兄弟姉妹の数（子も直系尊属もいないとき）" },
-  { name := "half-siblings", type := .nat, help := "父母の一方のみを同じくする兄弟姉妹の数" }]
+  { name := "adopted-children", type := .nat, default := some (.num 0)
+    help := "養子の数（実子とみなす者を除く）" },
+  { name := "ascendants", type := .nat, default := some (.num 0)
+    help := "直系尊属のうち親等の最も近い者の数（子がいないときに相続人になる）" },
+  { name := "full-siblings", type := .nat, default := some (.num 0)
+    help := "父母の双方を同じくする兄弟姉妹の数（子も直系尊属もいないとき）" },
+  { name := "half-siblings", type := .nat, default := some (.num 0)
+    help := "父母の一方のみを同じくする兄弟姉妹の数" }]
 
 /-- 相続人の数え方について `Assumptions` に入れる共通の前提。 -/
 def heirAssumptions : List String :=
@@ -159,7 +172,9 @@ def heirAssumptions : List String :=
 def computeInheritanceTax (a : Args) : Except CliError Json := do
   let some value := a.nat? "TaxableValueTotal" | throw (usageError "--taxable-value-total は必須")
   let h := heirsOf a
-  let res := Inheritance.compute value h
+  let res ← match Inheritance.computeChecked value h with
+    | .ok r => pure r
+    | .error e => throw (domainError e)
   let heirs := res.heirs.toArray.map fun (x : Inheritance.HeirTax) =>
     Json.obj #[("Heir", .str (heirKindName x.kind)),
       ("Share", .str (fractionText x.numerator res.denominator)),
@@ -179,6 +194,7 @@ def computeInheritanceTax (a : Args) : Except CliError Json := do
 /-- `inheritance-tax compute-statutory-shares`。相続人の構成から民法第900条の法定相続分を出す。 -/
 def computeStatutoryShares (a : Args) : Except CliError Json := do
   let h := heirsOf a
+  if let .error e := Inheritance.checkHeirs h then throw (domainError e)
   let civil : Inheritance.Heirs :=
     { h with biologicalChildren := h.biologicalChildren + h.adoptedChildren, adoptedChildren := 0 }
   let r := Inheritance.rankOf civil
@@ -281,8 +297,10 @@ def consumptionTaxCommand : Command :=
             type := .structList [("Price", .nat), ("Rate", .enum ["standard", "reduced"])],
             required := true, help := "品目の価額（円）と税率の区分。Price=1000,Rate=standard の形で空白区切りに並べる" },
           { name := "price-basis", type := .enum ["exclusive", "inclusive"],
+            default := some (.str "exclusive")
             help := "exclusive（税抜価額。既定）または inclusive（税込価額）" },
           { name := "rounding", type := .enum ["floor", "ceil", "half-up"],
+            default := some (.str "floor")
             help := "一円未満の端数の処理。floor（切捨て。既定）、ceil（切上げ）、half-up（四捨五入）" }]
         outputSkeleton := envelopeSkeleton
           (.obj #[("Taxes", .arr #[.obj #[("Rate", .str ""), ("RatePercent", .num 0),
@@ -353,21 +371,23 @@ def computeDelinquencyTax (a : Args) : Except CliError Json := do
     | some _ => dateArg a "DueDate"
     | none => pure legal
   let paid ← dateArg a "PaymentDate"
-  if due.toDays < legal.toDays then throw (usageError "--due-date は --legal-due-date 以後の日を渡す")
+  if due.toDays < legal.toDays then throw (domainError "--due-date は --legal-due-date 以後の日を渡す")
   let table ← ratesTable a
   let start := legal.toDays + 1
   let n := (paid.toDays - legal.toDays).toNat
   let rates ← ratesFor table start n
   let r := Delinquency.delinquencyTax rates tax legal due paid
+  let twoMonthsEnd ← optInYearRange "2月を経過する日" (r.lowerEnd.map Date.ofDays)
   return envelope (.obj #[("DelinquencyTax", .num r.total)])
     (.obj #[("Tax", .num tax), ("Base", .num r.base), ("LegalDueDate", dateJson legal),
       ("DueDate", dateJson due), ("PaymentDate", dateJson paid), ("Days", .num r.days),
-      ("TwoMonthsEnd", optDateJson (r.lowerEnd.map Date.ofDays)), ("Segments", segmentsJson r),
+      ("TwoMonthsEnd", optDateJson twoMonthsEnd), ("Segments", segmentsJson r),
       ("TotalBeforeRounding", .num r.totalBeforeRounding)])
     [("国税通則法", "第60条第2項"), ("国税通則法", "第10条第1項第2号"), ("租税特別措置法", "第94条第1項"),
       ("租税特別措置法", "第96条第2項"), ("利率等の表示の年利建て移行に関する法律", "第25条"),
       ("国税通則法", "第118条第3項"), ("国税通則法", "第119条第4項")]
-    ["計算期間は法定納期限の翌日から完納する日まで。納期限の翌日から2月を経過する日までは低い方の割合による",
+    ["計算期間は法定納期限の翌日から完納する日まで。完納する日が法定納期限以前なら日数も延滞税も 0 とする",
+      "納期限の翌日から2月を経過する日までは低い方の割合による",
       "割合が同じ日が続く区間ごとに一円未満を切り捨て、合計の百円未満を切り捨てる。合計が千円未満なら 0",
       "一部納付（国税通則法第62条）、計算期間の特例（第61条）、免除（第63条）は扱わない",
       "特例基準割合は国税庁が公表する各年の延滞税の割合から逆算した値（--special-base-rates で上書きできる）"]
@@ -378,7 +398,7 @@ def computeInterestTax (a : Args) : Except CliError Json := do
   let some tax := a.nat? "Tax" | throw (usageError "--tax は必須")
   let fromDate ← dateArg a "FromDate"
   let toDate ← dateArg a "ToDate"
-  if toDate < fromDate then throw (usageError "--to-date は --from-date 以後の日を渡す")
+  if toDate < fromDate then throw (domainError "--to-date は --from-date 以後の日を渡す")
   let table ← ratesTable a
   let start := fromDate.toDays + 1
   let n := (toDate.toDays - fromDate.toDays).toNat
@@ -496,13 +516,21 @@ def penaltyTaxCommand : Command :=
             required := true,
             help := "underpayment（過少申告加算税）、no-return（無申告加算税）、non-withholding（不納付加算税）" },
           { name := "timing", type := .enum ["before-notice", "after-notice", "after-prediction"],
+            default := some (.str "after-prediction")
             help := "before-notice（調査通知の前の自主的な申告・納付）、after-notice（調査通知の後、予知の前）、" ++
               "after-prediction（更正・決定・告知を予知した後、または更正・決定・告知。既定）" },
           { name := "tax", type := .nat, required := true, help := "今回の申告・更正・決定・納付で納付すべき税額（円）" },
-          { name := "prior-tax", type := .nat, help := "それより前の修正申告・更正などで納付すべきだった税額の合計（円）" },
-          { name := "timely-tax", type := .nat, help := "期限内申告税額（円。過少申告加算税で使う）" },
-          { name := "fraud", type := .flag, help := "隠蔽・仮装があり、重加算税を課す（第68条）" },
-          { name := "repeated", type := .flag,
+          { name := "prior-tax", type := .nat, default := some (.num 0)
+            appliesWhen := [⟨"kind", [.str "underpayment", .str "no-return"]⟩,
+              ⟨"fraud", [.bool false]⟩, ⟨"timing", [.str "after-notice", .str "after-prediction"]⟩]
+            help := "それより前の修正申告や更正などで納付すべきだった税額の合計（円）" },
+          { name := "timely-tax", type := .nat, default := some (.num 0)
+            appliesWhen := [⟨"kind", [.str "underpayment"]⟩, ⟨"fraud", [.bool false]⟩,
+              ⟨"timing", [.str "after-notice", .str "after-prediction"]⟩]
+            help := "期限内申告税額（円。過少申告加算税で使う）" },
+          { name := "fraud", type := .flag, default := some (.bool false)
+            help := "隠蔽か仮装があり、重加算税を課す（第68条）" },
+          { name := "repeated", type := .flag, default := some (.bool false)
             help := "過去5年以内に無申告加算税・重加算税を課されたなど、第66条第6項・第68条第4項の加重に当たる" }]
         outputSkeleton := envelopeSkeleton (.obj #[("PenaltyTax", .num 0)])
           (.obj #[("Tax", .num 0), ("Base", .num 0), ("Excess", .num 0),

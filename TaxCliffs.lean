@@ -1,4 +1,4 @@
-import Ritsuryo.Tax.BasicDeduction2025
+import Ritsuryo.Experiments.BasicDeduction2025
 
 /-!
 # 令和7年分の基礎控除と本体所得税の探索
@@ -9,7 +9,7 @@ import Ritsuryo.Tax.BasicDeduction2025
 復興特別所得税、住民税、社会保険料を加える前の本体所得税だけを表示する。
 -/
 
-open Ritsuryo.Tax.BasicDeduction2025
+open Ritsuryo.Experiments.BasicDeduction2025
 
 def main : IO Unit := do
   IO.println "income,deduction,tax_before,tax_after,net_loss"

@@ -24,13 +24,22 @@
 
 # ritsuryo
 
-ritsuryo は、日本の法令が定める期間と税額の計算を Lean 4 で実装したライブラリと CLI である。ライブラリの関数には条文どおりに計算することの証明を付けている。CLI もこの関数を呼んで計算する。Lake のパッケージ名と CLI の名前はどちらも `ritsuryo` である。
+日本の法令が定める期限や税額は、見落としやすい細部で決まる。初日を数えるか、どの日に当たると期限が延びるか、端数をどこで切り捨てるか、どの年の割合を使うか、などである。根拠の条文が付いていない結果は、法令と照らし合わせて確かめることができない。
 
-名前は日本最初の成文法体系である律令（律が刑罰、令が行政と民事の規則）に由来する。規則を条文として書き出した体系が、条文を写した仕様に証明を付ける設計と重なるためである。
+ritsuryo は、日本の法令が定める期間と税額を計算する、Lean 4 で書いたライブラリと CLI である。1 つのコマンドで、結果と根拠の条文が得られる。
 
-[2025 年分の基礎控除の実験](docs/interpretation.md#basic-deduction-experiment-2025-residents)では、所得控除と税額計算を組み合わせ、所得の境界を探索し、8 件の逆転をカーネル証明で検証している。`nix develop --command lake exe tax-cliffs` で実行できる。
+```console
+$ ritsuryo deadline compute-appeal-deadline --served-date 2026-12-15 | jq -c '.Result, .Basis[5]'
+{"Deadline":"2027-01-04","Period":"控訴期間","Invariable":true}
+{"Law":"民事訴訟法","Article":"第95条第3項","LawId":"408AC0000000109"}
+```
 
-[字義どおりの読替え実験](docs/interpretation.md#literal-read-as-experiments)もある。カーネルで検査した 9 個の定理で、出入国管理及び難民認定法の 2 版のあいだの表記の不一致と、水産業協同組合法における適用順に依存する置換の連鎖を再現している。これらは符号化した条文についての主張であり、原文データと検査付きの符号化手順を伴う。
+| 2026-12-15 に送達された判決 | 控訴の期限 |
+|---|---|
+| Before：日付に 2 週間を足す | 2026-12-29（期間が満了しない日） |
+| After：`ritsuryo` | 2027-01-04（民事訴訟法 第95条第3項により 12/29〜1/3 を過ぎた日） |
+
+ライブラリの関数には条文どおりに計算することの証明を付けていて、CLI もこの関数を呼んで計算する。Lake のパッケージ名と CLI の名前はどちらも `ritsuryo` である。証明が何と何を結びつけるかは[コードの書き方](#コードの書き方)に、定理の一覧は[証明した性質](#証明した性質)にある。
 
 扱う条文は次のとおりである。
 
@@ -42,18 +51,6 @@ ritsuryo は、日本の法令が定める期間と税額の計算を Lean 4 で
 - 延滞税と利子税：国税通則法 第60条、第64条、租税特別措置法 第93条、第94条
 - 加算税：国税通則法 第65条〜第68条
 - 端数計算：国税通則法 第118条、第119条
-
-計算はまず条文の構造どおりの定義として書く。以下ではこの定義を仕様と呼ぶ。Lean の定義は実行できるので、仕様をそのまま計算に使えることもある。仕様を実行に使えるかどうかで、書き方は次の 3 通りに分かれる。
-
-1 つ目は仕様をそのまま実行する場合である。民事訴訟法 第95条第3項が休日とする日の判定は、条文の列挙を並べた関数で十分に速いので、繰り下げの計算はこの仕様をそのまま呼ぶ。
-
-2 つ目は仕様の実行が遅く、速く計算できる実装を別に書く場合である。実装が仕様と一致することは定理で証明する。一致がすべての入力で成り立つなら、その定理に `@[csimp]` を付ける。所得税と相続税の税率表がこれに当たり、区分ごとに税額を積み上げる仕様と国税庁の速算表の式は、どの金額でも同じ税額になる。コンパイラは仕様を呼ぶ箇所を速算表の式を呼ぶように書き換えるので、ライブラリの関数はソースでは仕様を呼び、実行されるのは速算表の式になる。一致が条件付きでしか成り立たないときは `@[csimp]` を使えないので、ライブラリの関数から実装を直接呼ぶ。期間の計算がこれに当たり、日付を通算日（ある基準日からの日数）に直して計算する実装が仕様と一致するのは、日付が実在するときだけである。
-
-3 つ目は仕様が手順ではなく結果の条件を定める場合である。末日が休日なら休日でない最初の日まで繰り下げる、という読み方は、結果が満たすべき条件を定めている。このような計算は関数を 1 つ書き、結果がその条件を満たすことを定理で証明する。定理の多くはこの形で、単調性や、端数処理で生じる差の上限もこの形で示している。
-
-ソースのコメントは日本語で書いている。各ファイルの冒頭には、そのファイルが実装する条文と、どの定義が仕様でどれが実装か、どの定理が何を証明するかを書いている。
-
-`docs/basis.md` には条文ごとに仕様、実装、定理を対応づけた表がある。`docs/interpretation.md` には各条文をどう読んで実装したかを書いている。
 
 ## インストール
 
@@ -137,11 +134,11 @@ $ ritsuryo income-tax compute-tax --tax-year 2026 --taxable-income 7000000
         }
     ],
     "Assumptions": [
-        "入力は所得控除の後の課税総所得金額・課税退職所得金額・課税山林所得金額で、千円未満を切り捨てて税率表を当てる",
+        "入力は所得控除の後の課税総所得金額、課税退職所得金額、課税山林所得金額で、千円未満を切り捨てて税率表を当てる",
         "課税山林所得金額は、五分の一の金額に税率表を当てて五を掛ける（5 分 5 乗）",
         "基準所得税額は第89条の税額とし、税額控除（配当控除・外国税額控除など）はないものとする",
         "復興特別所得税・防衛特別所得税は一円未満を切り捨てる",
-        "Payable は所得税と特別所得税の合計の百円未満を切り捨てた額で、源泉徴収税額・予定納税額を引く前の額"
+        "Payable は所得税と特別所得税の合計の百円未満を切り捨てた額で、源泉徴収税額と予定納税額を引く前の額"
     ],
     "Data": {},
     "SchemaVersion": "1"
@@ -374,6 +371,7 @@ $ ritsuryo consumption-tax compute-invoice-tax --items file://items.json --round
 ```console
 $ nix develop                # Lean 4.35.0 (lake), leankeel, make, python3, hyperfine
 $ make check                 # 整形、lint、祝日データの照合、証明、証明衛生、テスト、basis の表と公理の監査
+$ make audit                 # 税の関数を少しずつ壊し、定理がそれぞれを退けることを確かめる（ネットワークが必要）
 $ make basis                 # @[ritsuryo_basis] から docs/basis.md を作り直す
 $ make holidays              # data/syukujitsu.csv から Ritsuryo/Holiday/Data/Generated.lean を作り直す
 $ make fetch-holidays        # 内閣府の CSV を取り直してから作り直す
@@ -384,6 +382,8 @@ $ nix run . -- help
 CI と開発シェルでは、`make check` がライブラリ、実行ファイル、テストに対して `lake build --wfail` と
 [leankeel](https://github.com/conao3/rust-leankeel) を実行する。`leankeel.toml` の規則により、
 証明の穴、独自または非標準の公理、`unsafe` 宣言、外部宣言、`implemented_by` による上書きを禁止している。
+
+`make audit` は `audit/` の Lake パッケージをビルドし、税額の計算に [leanassay](https://github.com/conao3/lean-leanassay) をかける。壊した版の結果が変わるのにどの定理にも反しないとき、失敗する。leanassay をダウンロードするので `make check` には含めていない。
 
 ビルドの成果物を消してから `lake build` を実行すると、すべての証明の検査が約 26 秒で終わる。
 
@@ -396,9 +396,11 @@ $ ritsuryo [global options] <command> <subcommand> [--parameter value ...]
 ```
 
 - パラメータ名は `--kebab-case`。真偽値は `--flag` / `--no-flag`、リストは空白区切りで並べる。
-- 値が `file://` で始まるときは、そのファイルを読む。
+- 真偽値のパラメータは値を取らない。`--name=value` の形は使えないので、名前と値を空白で区切る。
+- 値が `file://` で始まるときは、そのファイルを 1 MiB まで読む。読むのは通常のファイルと `file:///dev/stdin` だけである。`--no-file-uri` か環境変数 `RITSURYO_NO_FILE_URI=1` を指定すると、このような値を拒否する。引数を他人から受け取るときに使う。
+- 計算に使われないパラメータを渡すと誤りになる。たとえば `--rollover-rule civil-142` のない `--holiday-classes` がこれに当たる。
 - リストのパラメータには、個別のシェル引数、単一の JSON 配列文字列、または `file://` から読む JSON 配列を渡せる。構造体のリストは shorthand 構文（`--items Price=1000,Rate=standard Price=540,Rate=reduced`）または JSON オブジェクトの配列で渡す。各オブジェクトには宣言された各フィールドを重複なくちょうど 1 つずつ含める。JSON の数値は整数に限り、`1.8` のような小数のパラメータは `"1.8"` のように文字列で渡す。
-- `help` はどの階層でも使える（`ritsuryo help`、`ritsuryo period help`、`ritsuryo period compute-expiry help`）。
+- `help` はどの階層でも使える（`ritsuryo help`、`ritsuryo period help`、`ritsuryo period compute-expiry help`）。`--help` と `-h` も同じ働きをする。`help` と `--version` はほかのオプションと併用できない。
 
 | command | subcommand | 計算するもの |
 |---|---|---|
@@ -428,7 +430,20 @@ $ ritsuryo [global options] <command> <subcommand> [--parameter value ...]
 $ ritsuryo consumption-tax compute-invoice-tax --describe | jq .Parameters
 ```
 
-出力は常に JSON で、コマンド名、パラメータ名と PascalCase のキー、必須フラグ、型（許容される列挙値や構造体のフィールドを含む）、および `help` にある説明用の `OutputExample` を含む。この `OutputExample` は計算の結果ではない。複数のパラメータにまたがる制約は通常の `help` を参照する。
+出力は常に JSON で、コマンド名、パラメータ名と PascalCase のキー、必須フラグ、型（許容される列挙値や構造体のフィールドを含む）、および `help` にある説明用の `OutputExample` を含む。この `OutputExample` は計算の結果ではない。
+
+次のフィールドは、フォームや入力検証が必要とする制約を表す。
+
+- パラメータの `Default`：渡さないときに使う値。既定値がなければ出ない。
+- パラメータの `Minimum`：受け付ける最小の整数。0 のときは出ない。
+- パラメータの `AppliesWhen`：そのパラメータが使われるときの、ほかのパラメータの値。満たさないときに渡すと誤りになるので、フォームは送らないようにする。
+- サブコマンドの `OneOf`：ちょうど 1 つを渡すパラメータの組。
+
+```console
+$ ritsuryo period compute-expiry --describe | jq -c '.OneOf, (.Parameters[] | select(.Name == "weeks") | {Minimum, AppliesWhen})'
+[["days","weeks","months","years"]]
+{"Minimum":1,"AppliesWhen":[{"Parameter":"rule","Values":["civil"]}]}
+```
 
 ### 出力
 
@@ -436,12 +451,12 @@ CLI はキーが PascalCase の JSON オブジェクトを出力する。
 
 - `Result`：計算の結果。
 - `Steps`：途中の値。起算日、応当日、繰り下げ前の末日、繰り下げた日、税率の区分ごとの税額など。
-- `Basis`：結果の根拠の法令名、条項、e-Gov の法令 ID。
+- `Basis`：結果の根拠の法令名、条項、e-Gov の法令 ID。e-Gov に収録のない 1959 年、1989 年、1990 年、1993 年の特例法では `LawId` が空になる。
 - `Assumptions`：結果が依拠する解釈と入力の前提。
 - `Data`：祝日を使ったときは `HolidayCsv`（祝日 CSV の取得元、Last-Modified、SHA-256、収録年の範囲）、`delinquency-tax` と `interest-tax` では `SpecialBaseRates`（取得元と年ごとの割合）、それ以外は `{}`。
 - `SchemaVersion`。
 
-`--special-base-rates` には、年ごとに高々 1 つの上書き値を渡す。`Data.SpecialBaseRates.Years` には有効な割合が年ごとに 1 度ずつ並び、同じ年に対する上書き値は内蔵の割合を置き換える。`interest-tax` では、終了日が開始日より前の場合はパラメータエラーになり、同じ日の場合は 0 日間の期間になる。
+`--special-base-rates` には、年ごとに高々 1 つの上書き値を渡す。`Data.SpecialBaseRates.Years` には有効な割合が年ごとに 1 度ずつ並び、同じ年に対する上書き値は内蔵の割合を置き換える。`interest-tax` では、開始日と終了日が同じ場合は 0 日間の期間になる。`delinquency-tax` では、法定納期限以前の納付は 0 円になり、その旨が `Assumptions` に出る。
 
 出力の形式は `--output` で `json`（既定）、`text`、`table` から選ぶ。`text` は AWS CLI と同じタブ区切りの形式で、`SchemaVersion` などの最上位のスカラーは末尾に `KEY<TAB>value` の行で出力する。エラーメッセージは `ritsuryo: error: ` を先頭に付けて日本語で標準エラーに出力する。
 
@@ -450,9 +465,27 @@ CLI はキーが PascalCase の JSON オブジェクトを出力する。
 | コード | 意味 |
 |---|---|
 | 0 | 成功 |
-| 252 | コマンドかパラメータの誤り。条文が想定しない組み合わせ（調査通知の前の重加算税など）を含む |
-| 254 | 計算が扱う範囲の外の入力。存在しない日付、祝日データの範囲外の年、生年月日より前の基準日、2015 年より前の所得税の年分、2014 年より前の延滞税や利子税の期間や割合の上書き、特例基準割合のない年 |
-| 255 | それ以外の失敗 |
+| 252 | コマンドかパラメータの誤り。条文が想定しない組み合わせ（調査通知の前の重加算税など）、計算に使われないパラメータ、0 の期間や年齢、無効にしているときの `file://` の値を含む |
+| 254 | 計算が扱う範囲の外の入力。存在しない日付、祝日データの範囲外の年、渡した日付か計算した日付が 0001〜9999 年の外にあるとき、前後が逆の日付（生年月日より前の基準日、利子税の期間、納期限）、1,000 人を超える相続人、2015 年より前か 2047 年より後の所得税の年分、2014 年より前の延滞税や利子税の期間や割合の上書き、特例基準割合のない年 |
+| 255 | それ以外の失敗。ファイルを読めない、通常のファイルではない、1 MiB を超えるときなど |
+
+1873-01-01 より前の日付はグレゴリオ暦をさかのぼって当てはめた日付として扱い、その旨が `Assumptions` に出る。2028〜2047 年分の所得税は 2027 年分に適用される割合で計算し、これも `Assumptions` に出る。
+
+## コードの書き方
+
+計算はまず条文の構造どおりの定義として書く。以下ではこの定義を仕様と呼ぶ。Lean の定義は実行できるので、仕様をそのまま計算に使えることもある。仕様を実行に使えるかどうかで、書き方は次の 3 通りに分かれる。
+
+1 つ目は仕様をそのまま実行する場合である。民事訴訟法 第95条第3項が休日とする日の判定は、条文の列挙を並べた関数で十分に速いので、繰り下げの計算はこの仕様をそのまま呼ぶ。
+
+2 つ目は仕様の実行が遅く、速く計算できる実装を別に書く場合である。実装が仕様と一致することは定理で証明する。一致がすべての入力で成り立つなら、その定理に `@[csimp]` を付ける。所得税と相続税の税率表がこれに当たり、区分ごとに税額を積み上げる仕様と国税庁の速算表の式は、どの金額でも同じ税額になる。コンパイラは仕様を呼ぶ箇所を速算表の式を呼ぶように書き換えるので、ライブラリの関数はソースでは仕様を呼び、実行されるのは速算表の式になる。一致が条件付きでしか成り立たないときは `@[csimp]` を使えないので、ライブラリの関数から実装を直接呼ぶ。期間の計算がこれに当たり、日付を通算日（ある基準日からの日数）に直して計算する実装が仕様と一致するのは、日付が実在するときだけである。
+
+3 つ目は仕様が手順ではなく結果の条件を定める場合である。末日が休日なら休日でない最初の日まで繰り下げる、という読み方は、結果が満たすべき条件を定めている。このような計算は関数を 1 つ書き、結果がその条件を満たすことを定理で証明する。定理の多くはこの形で、単調性や、端数処理で生じる差の上限もこの形で示している。
+
+ソースのコメントは日本語で書いている。各ファイルの冒頭には、そのファイルが実装する条文と、どの定義が仕様でどれが実装か、どの定理が何を証明するかを書いている。
+
+`docs/basis.md` には条文ごとに仕様、実装、定理を対応づけた表がある。`docs/interpretation.md` には各条文をどう読んで実装したかを書いている。
+
+名前は日本最初の成文法体系である律令（律が刑罰、令が行政と民事の規則）に由来する。規則を条文として書き出した体系が、条文を写した仕様に証明を付ける設計と重なるためである。
 
 ## 証明した性質
 
@@ -482,22 +515,36 @@ CLI はキーが PascalCase の JSON オブジェクトを出力する。
 | ROL-3 | `Period.rol3_procedure_vs_tax` | 1 月 2 日と 1 月 3 日を一般の休日とした国税通則法 10 条 2 項は民事訴訟法 95 条 3 項と一致する。そうしない場合も、それ以外の日では一致する |
 | HOL-1 | `Holiday.hol1_derivation` | 振替休日と国民の休日の関数が祝日法 3 条 2 項、3 項の文言と一致する |
 | HOL-2 | `Holiday.hol2_nthMonday` | `nthMonday` は月曜日を返し、その日はその月の n 番目の 7 日の区間にある |
-| HOL-C1（検査） | `Holiday.holc1_csv_rest_days` | CSV のすべての年で、「休日」以外の行から 3 条 2 項、3 項（その日に施行されていた版）を導くと「休日」の行がちょうど得られる。カーネルで決定する |
+| HOL-C1（検査） | `Holiday.holc1_csv_rest_days` | CSV のすべての年で、その年と前後の年の「休日」以外の行から 3 条 2 項、3 項（その日に施行されていた版）を導くと「休日」の行がちょうど得られる。カーネルで決定する |
 | HOL-C2（検査） | `Holiday.holc2_csv_article2` | CSV のすべての年で、施行期間つきの 2 条の規定（と 2020 年、2021 年のオリンピックの日付）が CSV の国民の祝日の行をちょうど生成する。春分の日と秋分の日は CSV から 1 日ずつ取る。カーネルで決定する |
+| HOL-C3（検査） | `Holiday.holc3_csv_provisions` | CSV のどの行の根拠の法令もライブラリの法令の一覧にあり、特例法を根拠とする行は定めた日付とちょうど一致する。カーネルで決定する |
 | TAX-1 | `Tax.Income.tax1_quick_eq_spec` | 国税庁の速算表の式が、すべての金額で 89 条の区分ごとの積み上げと一致する。実装の税額は、千円未満を切り捨てた金額での積み上げと一致する |
 | TAX-2 | `Tax.Inheritance.tax2_quick_eq_spec` | 相続税法 16 条の税率表について同じことを示す |
 | TAX-3 | `Tax.Income.tax3_monotone` | 税額、課税所得から税額を引いた額、課税所得から百円未満を切り捨てた税額を引いた額が、所得について単調 |
 | TAX-4 | `Tax.Income.tax4_marginal_rate` | 積み上げの額は増えた分の 5%〜45% だけ増える。実装の税額は 999 円の幅を除いて同じ |
 | TAX-5 | `Tax.Income.tax5_timber` | 実装の山林所得の税額は、五分の一の金額（端数は出ない）での積み上げの 5 倍 |
+| TAX-6 | `Tax.Income.tax6_compute` | 所得税は 3 つの所得の税額の和、合計は 2 つの特別所得税を足した額、`Payable` は合計を超えない最大の 100 の倍数で、どの所得についても単調 |
+| TAX-7 | `Tax.Income.tax7_surtax_split` | 2027 年分の合計は 2026 年分と同じか 1 円少ない。`Payable` に差が出る最小の課税総所得金額は 143,000 円（2026 年分は 7,300 円、2027 年分は 7,200 円） |
 | RND-1 | `Tax.rnd1_floorTo` | k 円未満の切捨ては、もとの額以下で、差は k 未満で、k の倍数で、冪等で、単調 |
 | RND-2 | `Tax.rnd2_incidentalFinal` | 附帯税の端数処理（千円未満、五千円未満は切り捨てて 0）は単調で、もとの額以下で、0 か最低額以上 |
 | CON-1 | `Tax.Consumption.con1_combined_rate` | 7.8% と 6.24% に、その 22/78 を足すと 10% と 8% |
 | CON-2 | `Tax.Consumption.con2_per_rate_rounding`, `Tax.Consumption.con2_floor_per_item_le`, `Tax.Consumption.con2_ceil_per_rate_le`, `Tax.Consumption.con2_halfUp_either_direction` | n 件をそれぞれ端数処理した合計と、合計を端数処理した額の差は、どの端数処理でも、税抜と税込のどちらでも n − 1 円以下。切捨てでは n 件の合計が合計の税額以下、切上げでは以上になり、四捨五入ではどちらにもなる |
 | DEL-1 | `Tax.Delinquency.del1_special_rates_le` | 延滞税の特例の割合は 7.3% と 14.6% を超えず、利子税の割合は 7.3% を超えない |
 | DEL-2 | `Tax.Delinquency.del2_additive_monotone` | 端数処理前の額（日ごとの税額 × 割合の合計）は期間を分けても変わらず、税額と日数について単調で、実装の区間の合計と一致する |
-| DEL-3 | `Tax.Delinquency.del3_no_accrual_by_legal_due_date` | 法定納期限以前の納付では延滞日数が 0 日、割合の区間が空、延滞税額が 0 円になる |
+| DEL-3 | `Tax.Delinquency.del3_no_accrual_by_legal_due_date` | 計算の初日は法定納期限の翌日で、法定納期限以前の納付では延滞日数が 0 日、割合の区間が空、延滞税額が 0 円になる |
+| DEL-4 | `Tax.Delinquency.del4_interest_tax` | 利子税は一万円未満を切り捨てた税額と、開始日の翌日から終了日までの日数で計算する。終了日が開始日以前なら 0 円で、年 7.3% を超えず、確定額は 100 の倍数で 0 円か 1,000 円以上 |
 | PEN-1 | `Tax.Penalty.pen1_no_return_tiers` | 66 条 3 項の無申告加算税の段階は 300 万円までは 2 項の文言と一致し、税額について単調 |
+| PEN-2 | `Tax.Penalty.pen2_compute` | 受け付けた加算税はどれも、一万円未満を切り捨てた税額の半分以下で、100 の倍数で、0 円か 5,000 円以上 |
 | INH-1 | `Tax.Inheritance.inh1_statutory_shares` | 民法 900 条の相続分は正で合計が 1 になり、半血の兄弟姉妹は全血の兄弟姉妹の二分の一 |
+| INH-2 | `Tax.Inheritance.inh2_compute` | 相続税の総額は課税価格の合計額が基礎控除額以下なら 0 円。相続人の取得金額の合計は課税遺産総額以下で、総額は百円未満を切り捨てた額で、課税価格の合計額について単調 |
+| INH-3 | `Tax.Inheritance.inh3_heir_limit` | 相続人が 1,000 人までなら、人数を確かめる計算と確かめない計算が一致する。超えるときは結果を返さない |
+
+## 実験
+
+CLI の範囲の外の問いにライブラリの定義を使った実験が 2 つある。どちらも別の Lake ライブラリ `Experiments`（`Ritsuryo.Experiments.*`）にあり、`import Ritsuryo` と既定のビルドには含まれない。
+
+- [2025 年分の基礎控除の実験](docs/interpretation.md#basic-deduction-experiment-2025-residents)では、所得控除と税額計算を組み合わせ、所得の境界を探索し、8 件の逆転をカーネル証明で検証している。`nix develop --command lake exe tax-cliffs` で実行できる。
+- [字義どおりの読替え実験](docs/interpretation.md#literal-read-as-experiments)では、カーネルで検査した 9 個の定理で、出入国管理及び難民認定法の 2 版のあいだの表記の不一致と、水産業協同組合法における適用順に依存する置換の連鎖を再現している。これらは符号化した条文についての主張であり、原文データと検査付きの符号化手順を伴う。
 
 ## 祝日データ
 
@@ -551,21 +598,24 @@ Ritsuryo/
     Data.lean, Data/Generated.lean   CSV の表
     Lookup.lean, Check.lean          検索、時期ごとの導出、HOL-C1
     Article2.lean, Article2Check.lean  施行期間ごとの 2 条の規定、HOL-C2
+    Provision.lean, ProvisionCheck.lean  CSV の行ごとの根拠の規定、HOL-C3
   Tax/
     Rounding.lean, Progressive.lean  国税通則法 118 条、119 条、税率表
     Income.lean, Inheritance.lean    所得税法 89 条、相続税法 15 条、16 条と民法 900 条
     Consumption.lean                 消費税法 29 条、施行令 70 条の 10
     Delinquency.lean, Penalty.lean   延滞税と利子税、加算税
-    BasicDeduction2025.lean          2025 年分の居住者の基礎控除の実験
     Proofs/                          TAX、RND、CON、DEL、PEN、INH の証明
-  LegalText/                         符号化した条文データと読替え置換の証明
+  Experiments/                       Experiments ライブラリ。Ritsuryo からは import しない
+    BasicDeduction2025.lean          2025 年分の居住者の基礎控除の実験
+    LegalText/                       符号化した条文データと読替え置換の証明
   Cli/                               JSON、引数の解析、出力の整形、コマンドの表
 Main.lean                            ritsuryo の CLI
 BasisReport.lean                     lake exe basis-report
 TaxCliffs.lean                       lake exe tax-cliffs
 Tests/, TestMain.lean                lake test
+audit/                               make audit。leanassay による変異監査
 scripts/                             CSV の変換、lint、CLI のテスト
-  gen_read_as.py                     Ritsuryo/LegalText/Data.lean の生成と照合
+  gen_read_as.py                     Ritsuryo/Experiments/LegalText/Data.lean の生成と照合
   test_tax_cliffs.py                 lake exe tax-cliffs の出力検査
 data/                                内閣府の CSV
   read-as-cases.json                 字義どおりの読替え実験の原文データ

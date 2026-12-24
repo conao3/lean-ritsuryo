@@ -24,18 +24,22 @@
 
 # ritsuryo
 
-ritsuryo is a library and CLI that computes periods and taxes under Japanese law, written in Lean 4. The library's functions come with proofs that they compute what the provisions say, and the CLI computes by calling them. The Lake package and the CLI are both named `ritsuryo`.
+A deadline or a tax amount under Japanese law depends on details that are easy to miss: whether the first day counts, which days move a deadline, where a fraction is dropped, which year's rate applies. A result that comes without its provisions can't be checked against the statute.
 
-The name comes from *ritsuryo* (律令), Japan's first codified legal system (*ritsu* for penal law, *ryo* for administrative and civil rules), matching the design of encoding written statutory provisions with formal proofs.
+ritsuryo is a library and CLI, written in Lean 4, that computes periods and taxes under Japanese law. One command gives the result together with the provisions it rests on:
 
-The [2025 basic-deduction experiment](docs/interpretation.md#basic-deduction-experiment-2025-residents)
-also composes income deductions with the tax calculation, searches income boundaries, and
-rechecks eight reversals with kernel proofs. Run it with `nix develop --command lake exe tax-cliffs`.
+```console
+$ ritsuryo deadline compute-appeal-deadline --served-date 2026-12-15 | jq -c '.Result, .Basis[5]'
+{"Deadline":"2027-01-04","Period":"控訴期間","Invariable":true}
+{"Law":"民事訴訟法","Article":"第95条第3項","LawId":"408AC0000000109"}
+```
 
-There is also a [literal read-as experiment](docs/interpretation.md#literal-read-as-experiments):
-nine kernel-checked theorems reproduce a spelling mismatch across two Immigration Act revisions
-and an order-dependent substitution chain in the Fishery Industry Cooperative Act. These are
-claims about the encoded texts, with source fixtures and a checked encoding step.
+| Judgment served on 2026-12-15 | Deadline for 控訴 |
+|---|---|
+| Before: adding 2 weeks to the date | 2026-12-29, a day on which the period can't end |
+| After: `ritsuryo` | 2027-01-04, moved past 12/29〜1/3 under 民事訴訟法 第95条第3項 |
+
+The library's functions come with proofs that they compute what the provisions say, and the CLI computes by calling them. The Lake package and the CLI are both named `ritsuryo`. [How the code is written](#how-the-code-is-written) explains what the proofs connect, and [Proved properties](#proved-properties) lists them.
 
 It covers these provisions:
 
@@ -47,18 +51,6 @@ It covers these provisions:
 - 延滞税 and 利子税: 国税通則法 第60条, 第64条, 租税特別措置法 第93条, 第94条
 - 加算税: 国税通則法 第65条〜第68条
 - Rounding: 国税通則法 第118条, 第119条
-
-Each computation is first written as a definition that follows the structure of the provision; below, that definition is called the spec. Lean definitions run, so a spec can sometimes do the computation as it is. Whether the spec can be run decides how the code is written, in 3 ways.
-
-First, the spec runs as it is. Deciding which days 民事訴訟法 第95条第3項 treats as holidays is a function that lists the days the provision lists, and it is fast enough, so the rollover calls this spec directly.
-
-Second, the spec is slow to run, and a separate, faster implementation is written. A theorem proves that the implementation agrees with the spec. If they agree on every input, the theorem carries `@[csimp]`. The 所得税 and 相続税 rate tables are this case: the spec that adds up the tax bracket by bracket and the NTA quick formula give the same tax on every amount. The compiler rewrites calls to the spec into calls to the quick formula, so the library functions call the spec in the source and the quick formula is what runs. If they agree only under a condition, `@[csimp]` can't be used, and the library functions call the implementation directly. Periods are this case: the implementation that computes on day numbers (days from a fixed date) agrees with the spec only for dates that exist.
-
-Third, the spec fixes a condition on the result rather than a procedure. Rolling an expiry that falls on a holiday over to the first day that isn't one is such a condition. For computations like this there is one function, and a theorem proves that its result meets the condition. Most theorems take this form, including monotonicity and the upper bound on the difference rounding makes.
-
-The comments in the source are in Japanese. The header of each file lists the provisions it implements, which definitions are specs and which are implementations, and what each theorem proves.
-
-`docs/basis.md` is a table from each provision to its spec, implementation, and theorems. `docs/interpretation.md` records how each provision was read when it was implemented.
 
 ## Install
 
@@ -142,11 +134,11 @@ $ ritsuryo income-tax compute-tax --tax-year 2026 --taxable-income 7000000
         }
     ],
     "Assumptions": [
-        "入力は所得控除の後の課税総所得金額・課税退職所得金額・課税山林所得金額で、千円未満を切り捨てて税率表を当てる",
+        "入力は所得控除の後の課税総所得金額、課税退職所得金額、課税山林所得金額で、千円未満を切り捨てて税率表を当てる",
         "課税山林所得金額は、五分の一の金額に税率表を当てて五を掛ける（5 分 5 乗）",
         "基準所得税額は第89条の税額とし、税額控除（配当控除・外国税額控除など）はないものとする",
         "復興特別所得税・防衛特別所得税は一円未満を切り捨てる",
-        "Payable は所得税と特別所得税の合計の百円未満を切り捨てた額で、源泉徴収税額・予定納税額を引く前の額"
+        "Payable は所得税と特別所得税の合計の百円未満を切り捨てた額で、源泉徴収税額と予定納税額を引く前の額"
     ],
     "Data": {},
     "SchemaVersion": "1"
@@ -379,6 +371,7 @@ $ ritsuryo consumption-tax compute-invoice-tax --items file://items.json --round
 ```console
 $ nix develop                # Lean 4.35.0 (lake), leankeel, make, python3, hyperfine
 $ make check                 # format, lint, holiday data check, proofs, proof hygiene, tests, basis report and axiom audit
+$ make audit                 # break the tax functions in small ways and check that the theorems reject each version (needs network)
 $ make basis                 # regenerate docs/basis.md from the @[ritsuryo_basis] attributes
 $ make holidays              # regenerate Ritsuryo/Holiday/Data/Generated.lean from data/syukujitsu.csv
 $ make fetch-holidays        # download the Cabinet Office CSV, then regenerate
@@ -391,6 +384,8 @@ In CI and the dev shell, `make check` runs `lake build --wfail` and
 The rules in `leankeel.toml` forbid proof holes, custom or nonstandard axioms, unsafe
 declarations, external declarations and `implemented_by` overrides.
 
+`make audit` builds the Lake package in `audit/`, which runs [leanassay](https://github.com/conao3/lean-leanassay) on the tax computations. It fails when a broken version changes a result and still satisfies every theorem. It is separate from `make check` because it downloads leanassay.
+
 Running `lake build` after deleting the build output checks every proof in about 26 s.
 
 ## CLI
@@ -402,9 +397,11 @@ $ ritsuryo [global options] <command> <subcommand> [--parameter value ...]
 ```
 
 - Parameters are `--kebab-case`. Booleans are `--flag` / `--no-flag`, and lists are space-separated.
-- A value starting with `file://` is read from that file.
+- Booleans take no value, and `--name=value` is not accepted; separate the name and the value with a space.
+- A value starting with `file://` is read from that file, up to 1 MiB. Only regular files and `file:///dev/stdin` are read. `--no-file-uri`, or the environment variable `RITSURYO_NO_FILE_URI=1`, rejects such values; use it when the arguments come from someone else.
+- A parameter that the computation wouldn't use is an error when it is passed, such as `--holiday-classes` without `--rollover-rule civil-142`.
 - List parameters accept separate shell arguments, a single quoted JSON array, or a JSON array read from `file://`. For structure lists, use shorthand such as `--items Price=1000,Rate=standard Price=540,Rate=reduced` or an array of JSON objects. Each object must contain each declared field exactly once. JSON numbers must be integers; pass fractions such as `"1.8"` as strings for decimal parameters.
-- `help` works at every level: `ritsuryo help`, `ritsuryo period help`, `ritsuryo period compute-expiry help`.
+- `help` works at every level: `ritsuryo help`, `ritsuryo period help`, `ritsuryo period compute-expiry help`. `--help` and `-h` do the same. `help` and `--version` accept no other option.
 
 | command | subcommand | Computes |
 |---|---|---|
@@ -437,7 +434,19 @@ $ ritsuryo consumption-tax compute-invoice-tax --describe | jq .Parameters
 The output is always JSON. It contains the command names, parameter names and PascalCase keys,
 required flags, types (including allowed values and structure fields), and an illustrative
 `OutputExample` from the help text. That example is not the result of a calculation.
-Use the regular help for constraints that depend on more than one parameter.
+
+These fields describe the constraints that a form or a validator needs:
+
+- `Default` on a parameter: the value used when it is not passed. It is absent when there is none.
+- `Minimum` on a parameter: the smallest integer accepted. It is absent when the minimum is 0.
+- `AppliesWhen` on a parameter: the values of other parameters under which it is used. Passing it otherwise is an error, so a form should leave it out.
+- `OneOf` on the subcommand: groups of parameters of which exactly one is passed.
+
+```console
+$ ritsuryo period compute-expiry --describe | jq -c '.OneOf, (.Parameters[] | select(.Name == "weeks") | {Minimum, AppliesWhen})'
+[["days","weeks","months","years"]]
+{"Minimum":1,"AppliesWhen":[{"Parameter":"rule","Values":["civil"]}]}
+```
 
 ### Output
 
@@ -445,12 +454,12 @@ The CLI prints a JSON object whose keys are PascalCase.
 
 - `Result`: the result of the computation.
 - `Steps`: the intermediate values, such as the start date, corresponding day, last day before rollover, skipped days, and tax per bracket.
-- `Basis`: the statute, provision, and e-Gov law ID behind the result.
+- `Basis`: the statute, provision, and e-Gov law ID behind the result. `LawId` is empty for the special laws of 1959, 1989, 1990, and 1993, which e-Gov doesn't carry.
 - `Assumptions`: the readings and inputs the result depends on.
 - `Data`: `HolidayCsv` (the holiday CSV's source, Last-Modified, SHA-256, and year range) when holidays were used, `SpecialBaseRates` (source and per-year rates) for `delinquency-tax` and `interest-tax`, and `{}` otherwise.
 - `SchemaVersion`.
 
-For `--special-base-rates`, provide at most one override per year. `Data.SpecialBaseRates.Years` lists each effective rate once, with overrides replacing built-in rates for the same year. For `interest-tax`, an end date before the start date is a parameter error; equal dates produce a zero-day period.
+For `--special-base-rates`, provide at most one override per year. `Data.SpecialBaseRates.Years` lists each effective rate once, with overrides replacing built-in rates for the same year. For `interest-tax`, equal start and end dates produce a zero-day period. For `delinquency-tax`, a payment on or before the 法定納期限 gives 0 yen, and `Assumptions` says so.
 
 `--output` picks the output format from `json` (default), `text`, and `table`. `text` is tab-separated like the AWS CLI, and top-level scalars such as `SchemaVersion` are printed last as `KEY<TAB>value` lines. Error messages are written to standard error in Japanese, prefixed with `ritsuryo: error: `.
 
@@ -459,9 +468,27 @@ For `--special-base-rates`, provide at most one override per year. `Data.Special
 | Code | Meaning |
 |---|---|
 | 0 | Success |
-| 252 | Command or parameter error, including a combination the statute doesn't cover (重加算税 before the 調査通知) |
-| 254 | Input outside what the computation covers: a nonexistent date, a year outside the holiday data, an as-of date before the birth date, a tax year before 2015, a delinquency or interest period or override rate before 2014, a year without a 特例基準割合 |
-| 255 | Any other failure |
+| 252 | Command or parameter error, including a combination the statute doesn't cover (重加算税 before the 調査通知), a parameter the computation wouldn't use, a period length or an age of 0, and a `file://` value when those are disabled |
+| 254 | Input outside what the computation covers: a nonexistent date, a year outside the holiday data, a date outside the years 0001 to 9999, whether passed or computed, dates in the wrong order (as-of before birth, payment period or 納期限 reversed), more than 1,000 heirs, a tax year before 2015 or after 2047, a delinquency or interest period or override rate before 2014, a year without a 特例基準割合 |
+| 255 | Any other failure, such as a file that can't be read, isn't a regular file, or exceeds 1 MiB |
+
+A date before 1873-01-01 is read as a proleptic Gregorian date, and `Assumptions` says so. Tax years 2028 to 2047 are computed with the rates in force for 2027, which `Assumptions` also states.
+
+## How the code is written
+
+Each computation is first written as a definition that follows the structure of the provision; below, that definition is called the spec. Lean definitions run, so a spec can sometimes do the computation as it is. Whether the spec can be run decides how the code is written, in 3 ways.
+
+First, the spec runs as it is. Deciding which days 民事訴訟法 第95条第3項 treats as holidays is a function that lists the days the provision lists, and it is fast enough, so the rollover calls this spec directly.
+
+Second, the spec is slow to run, and a separate, faster implementation is written. A theorem proves that the implementation agrees with the spec. If they agree on every input, the theorem carries `@[csimp]`. The 所得税 and 相続税 rate tables are this case: the spec that adds up the tax bracket by bracket and the NTA quick formula give the same tax on every amount. The compiler rewrites calls to the spec into calls to the quick formula, so the library functions call the spec in the source and the quick formula is what runs. If they agree only under a condition, `@[csimp]` can't be used, and the library functions call the implementation directly. Periods are this case: the implementation that computes on day numbers (days from a fixed date) agrees with the spec only for dates that exist.
+
+Third, the spec fixes a condition on the result rather than a procedure. Rolling an expiry that falls on a holiday over to the first day that isn't one is such a condition. For computations like this there is one function, and a theorem proves that its result meets the condition. Most theorems take this form, including monotonicity and the upper bound on the difference rounding makes.
+
+The comments in the source are in Japanese. The header of each file lists the provisions it implements, which definitions are specs and which are implementations, and what each theorem proves.
+
+`docs/basis.md` is a table from each provision to its spec, implementation, and theorems. `docs/interpretation.md` records how each provision was read when it was implemented.
+
+The name comes from *ritsuryo* (律令), Japan's first codified legal system (*ritsu* for penal law, *ryo* for administrative and civil rules), matching the design of encoding written statutory provisions with formal proofs.
 
 ## Proved properties
 
@@ -491,22 +518,36 @@ Lean checks every theorem during `lake build`. No theorem's proof uses `sorry`, 
 | ROL-3 | `Period.rol3_procedure_vs_tax` | 国税通則法 10 条 2 項 with 1/2 and 1/3 as general holidays equals 民事訴訟法 95 条 3 項, and they agree on every other day either way |
 | HOL-1 | `Holiday.hol1_derivation` | the 振替休日 and 国民の休日 functions equal the wording of 祝日法 3 条 2 項 and 3 項 |
 | HOL-2 | `Holiday.hol2_nthMonday` | `nthMonday` returns a Monday whose day is in the n-th 7-day block of the month |
-| HOL-C1 (check) | `Holiday.holc1_csv_rest_days` | for every year in the CSV, deriving 3 条 2 項 and 3 項 (in the version in force on each day) from the non-"休日" rows yields exactly the "休日" rows; decided by the kernel |
+| HOL-C1 (check) | `Holiday.holc1_csv_rest_days` | for every year in the CSV, deriving 3 条 2 項 and 3 項 (in the version in force on each day) from the non-"休日" rows of that year and the years before and after it yields exactly the "休日" rows; decided by the kernel |
 | HOL-C2 (check) | `Holiday.holc2_csv_article2` | for every year in the CSV, the 2 条 rules with their periods in force (and the 2020 and 2021 Olympic dates) generate exactly the CSV's 国民の祝日 rows, with one 春分の日 and one 秋分の日 taken from the CSV; decided by the kernel |
+| HOL-C3 (check) | `Holiday.holc3_csv_provisions` | every row of the CSV gets a provision whose statute is in the library's list, and the rows resting on a special law are exactly the listed dates; decided by the kernel |
 | TAX-1 | `Tax.Income.tax1_quick_eq_spec` | the NTA quick formula for 所得税 equals the 89 条 sum over brackets for every amount, and the implementation's tax equals the bracket sum on the 1,000-yen-floored amount |
 | TAX-2 | `Tax.Inheritance.tax2_quick_eq_spec` | the same for the 相続税法 16 条 table |
 | TAX-3 | `Tax.Income.tax3_monotone` | the tax, the base minus the tax, and the base minus the 100-yen-floored tax are monotone in the income |
 | TAX-4 | `Tax.Income.tax4_marginal_rate` | the bracket sum grows by 5% to 45% of the increase; the implementation's tax within 999 yen of slack |
 | TAX-5 | `Tax.Income.tax5_timber` | the implementation's 山林所得 tax equals five times the bracket sum on one fifth of the amount, which has no fraction |
+| TAX-6 | `Tax.Income.tax6_compute` | the 所得税 is the sum over the three kinds of income, the total adds the two surtaxes, `Payable` is the largest multiple of 100 not above the total, and it is monotone in each income |
+| TAX-7 | `Tax.Income.tax7_surtax_split` | the 2027 total equals the 2026 total or is 1 yen less, and 143,000 yen is the smallest 課税総所得金額 at which `Payable` differs (7,300 yen in 2026, 7,200 yen in 2027) |
 | RND-1 | `Tax.rnd1_floorTo` | flooring to k yen is at most the amount, less than k below it, a multiple of k, idempotent, and monotone |
 | RND-2 | `Tax.rnd2_incidentalFinal` | the 附帯税 rounding (dropped below 1,000 or 5,000 yen) is monotone, at most the amount, and 0 or at least the minimum |
 | CON-1 | `Tax.Consumption.con1_combined_rate` | 7.8% and 6.24% plus 22/78 of themselves are 10% and 8% |
 | CON-2 | `Tax.Consumption.con2_per_rate_rounding`, `Tax.Consumption.con2_floor_per_item_le`, `Tax.Consumption.con2_ceil_per_rate_le`, `Tax.Consumption.con2_halfUp_either_direction` | rounding each of n items and rounding the total differ by at most n − 1 yen, for every rounding mode and price basis; with floor the per-item sum is never larger than the per-rate tax, with ceiling never smaller, and with half-up it can be either |
 | DEL-1 | `Tax.Delinquency.del1_special_rates_le` | the special 延滞税 rates never exceed 7.3% and 14.6%, and the 利子税 rate never exceeds 7.3% |
 | DEL-2 | `Tax.Delinquency.del2_additive_monotone` | the unfloored amount (the sum over days of tax × rate) is additive over splitting the period, monotone in the tax and the length, and equals the sum over the implementation's segments |
-| DEL-3 | `Tax.Delinquency.del3_no_accrual_by_legal_due_date` | payment on or before the statutory due date produces zero accrual days, no rate segments, and zero delinquency tax |
+| DEL-3 | `Tax.Delinquency.del3_no_accrual_by_legal_due_date` | payment on or before the statutory due date starts counting on the day after that date and produces zero accrual days, no rate segments, and zero delinquency tax |
+| DEL-4 | `Tax.Delinquency.del4_interest_tax` | the 利子税 uses the 10,000-yen-floored tax and the days from the day after the start date to the end date, is 0 when the end date is not after the start date, never exceeds 7.3% a year, and is a multiple of 100 that is 0 or at least 1,000 yen |
 | PEN-1 | `Tax.Penalty.pen1_no_return_tiers` | the 無申告加算税 tiers of 66 条 3 項 equal the 2 項 wording up to 300万円 and are monotone in the tax |
+| PEN-2 | `Tax.Penalty.pen2_compute` | every accepted 加算税 is at most half of the 10,000-yen-floored tax, and is a multiple of 100 that is 0 or at least 5,000 yen |
 | INH-1 | `Tax.Inheritance.inh1_statutory_shares` | the 民法 900 条 shares are positive and sum to 1, and a half-blood sibling gets half of a full-blood sibling |
+| INH-2 | `Tax.Inheritance.inh2_compute` | the 相続税の総額 is 0 up to the 基礎控除額, the heirs' amounts add up to at most the 課税遺産総額, the total is floored to 100 yen, and it is monotone in the 課税価格の合計額 |
+| INH-3 | `Tax.Inheritance.inh3_heir_limit` | up to 1,000 heirs the checked computation equals the unchecked one, and above that it returns no result |
+
+## Experiments
+
+Two experiments use the library's definitions on questions outside the CLI. They are in the separate Lake library `Experiments` (`Ritsuryo.Experiments.*`), which `import Ritsuryo` and the default build leave out.
+
+- The [2025 basic-deduction experiment](docs/interpretation.md#basic-deduction-experiment-2025-residents) composes income deductions with the tax calculation, searches income boundaries, and rechecks eight reversals with kernel proofs. Run it with `nix develop --command lake exe tax-cliffs`.
+- The [literal read-as experiment](docs/interpretation.md#literal-read-as-experiments) has nine kernel-checked theorems that reproduce a spelling mismatch across two Immigration Act revisions and an order-dependent substitution chain in the Fishery Industry Cooperative Act. These are claims about the encoded texts, with source fixtures and a checked encoding step.
 
 ## Holiday data
 
@@ -560,21 +601,24 @@ Ritsuryo/
     Data.lean, Data/Generated.lean   CSV tables
     Lookup.lean, Check.lean          lookup, era-aware derivation, HOL-C1
     Article2.lean, Article2Check.lean  2 条 rules by period in force, HOL-C2
+    Provision.lean, ProvisionCheck.lean  the provision behind each CSV row, HOL-C3
   Tax/
     Rounding.lean, Progressive.lean  国税通則法 118 and 119 条, bracket tables
     Income.lean, Inheritance.lean    所得税法 89 条, 相続税法 15 and 16 条, and 民法 900 条
     Consumption.lean                 消費税法 29 条, 施行令 70 条の 10
     Delinquency.lean, Penalty.lean   延滞税 and 利子税, 加算税
-    BasicDeduction2025.lean          2025 resident basic deduction experiment
     Proofs/                          TAX, RND, CON, DEL, PEN, INH proofs
-  LegalText/                         encoded statute fixtures and read-as rewrite proofs
+  Experiments/                       the Experiments library, not imported by Ritsuryo
+    BasicDeduction2025.lean          2025 resident basic deduction experiment
+    LegalText/                       encoded statute fixtures and read-as rewrite proofs
   Cli/                               JSON, argument parsing, rendering, command tables
 Main.lean                            the ritsuryo CLI
 BasisReport.lean                     lake exe basis-report
 TaxCliffs.lean                       lake exe tax-cliffs
 Tests/, TestMain.lean                lake test
+audit/                               make audit, mutation audit with leanassay
 scripts/                             CSV generator, lint, CLI tests
-  gen_read_as.py                     generate and check Ritsuryo/LegalText/Data.lean
+  gen_read_as.py                     generate and check Ritsuryo/Experiments/LegalText/Data.lean
   test_tax_cliffs.py                 verify lake exe tax-cliffs output
 data/                                the Cabinet Office CSV
   read-as-cases.json                 source fixtures for the literal read-as experiment

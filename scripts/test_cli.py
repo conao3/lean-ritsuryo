@@ -4,12 +4,13 @@
 
 CASES の各行は、名前、引数、期待する終了コード、出力の JSON のパス（Result.ExpiryDate など）と期待する値。
 そのほか file:// と file:///dev/stdin の読み込み、--debug、--no-*、--describe、--output text と table、
-help、--version を個別に確かめる。
+help、--version、使われないオプション、入力の範囲、特別の法律による休日を個別に確かめる。
 """
 
 import csv
 import io
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -425,6 +426,21 @@ def build_cases(last_year):
             {},
         ),
         (
+            "reversed interest period",
+            "interest-tax compute-tax --tax 3000000 --from-date 2026-05-31 --to-date 2026-03-16",
+            254,
+            {},
+        ),
+        (
+            "due date before the legal due date",
+            (
+                "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
+                "--due-date 2026-03-15 --payment-date 2026-07-31"
+            ),
+            254,
+            {},
+        ),
+        (
             "missing input file",
             "age compute-age --birth-date file:///nonexistent.txt --as-of 2026-01-01",
             255,
@@ -436,7 +452,7 @@ def build_cases(last_year):
 CASES = build_cases(holiday_last_year())
 
 
-def run(args, cwd=None, stdin_text=None):
+def run(args, cwd=None, stdin_text=None, env=None):
     """CLI を引数 args で実行し、標準出力、標準エラー、終了コードを返す。"""
     return subprocess.run(
         [str(BIN), *args],
@@ -445,6 +461,8 @@ def run(args, cwd=None, stdin_text=None):
         text=True,
         cwd=cwd,
         check=False,
+        timeout=60,
+        env={**os.environ, **env} if env else None,
     )
 
 
@@ -650,7 +668,7 @@ def check_input_and_describe(h: Harness, tmp: pathlib.Path) -> None:
         (
             "leading plus in nat rejected",
             ["age", "get-attainment-date", "--birth-date", "2008-02-29", "--age", "+5"],
-            ("--age", "0 以上の整数"),
+            ("--age", "1 以上の整数"),
         ),
         (
             "fullwidth digits in nat rejected",
@@ -662,7 +680,7 @@ def check_input_and_describe(h: Harness, tmp: pathlib.Path) -> None:
                 "--age",
                 "１８",
             ],
-            ("--age", "0 以上の整数"),
+            ("--age", "1 以上の整数"),
         ),
         (
             "underscore in shorthand nat field rejected",
@@ -695,11 +713,6 @@ def check_input_and_describe(h: Harness, tmp: pathlib.Path) -> None:
                 "Year=2026,Rate=2.0",
             ],
             ("--special-base-rates", "Year 2026"),
-        ),
-        (
-            "reversed interest period",
-            [*interest_args, "--from-date", "2026-05-31", "--to-date", "2026-03-16"],
-            ("--to-date", "--from-date"),
         ),
         (
             "penalty repeated error has no CLI flag leak",
@@ -984,6 +997,262 @@ def check_formats_debug_and_help(h: Harness) -> None:
         )
 
 
+def expect_error(h: Harness, name, command, code, messages=(), **kwargs) -> None:
+    """コマンドが終了コード code で失敗し、標準エラーに messages を含むことを記録する。"""
+    p = run(command.split(), **kwargs)
+    ok, detail = check_error_output(p, code)
+    if ok and not all(m in p.stderr for m in messages):
+        ok, detail = False, f"missing {messages} in stderr: {p.stderr.strip()}"
+    h.record(name, ok, detail)
+
+
+def expect_json(h: Harness, name, command, predicate) -> None:
+    """コマンドが成功し、出力の JSON が predicate を満たすことを記録する。"""
+    p = run(command.split())
+    try:
+        ok = p.returncode == 0 and p.stderr == "" and predicate(json.loads(p.stdout))
+        h.record(name, ok, f"exit {p.returncode}: {p.stderr.strip()} {p.stdout}")
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        h.record(name, False, repr(exc))
+
+
+def check_file_uri_limits(h: Harness, tmp: pathlib.Path) -> None:
+    """file:// の無効化、読める大きさの上限、通常のファイルだけを読むことを検証する。"""
+    command = "age get-attainment-date --age 1 --birth-date "
+    (tmp / "big.txt").write_text("1" * (1024 * 1024 + 1), encoding="utf-8")
+    (tmp / "limit.txt").write_text(
+        "2000-01-01" + "\n" * (1024 * 1024 - 10), encoding="utf-8"
+    )
+    kinds = ("通常のファイルではない",)
+    expect_error(h, "file:// device rejected", command + "file:///dev/zero", 255, kinds)
+    expect_error(h, "file:// directory rejected", command + f"file://{tmp}", 255, kinds)
+    size = ("1048576 バイト",)
+    expect_error(h, "file:// oversize", command + "file://big.txt", 255, size, cwd=tmp)
+    expect_error(
+        h,
+        "file:///dev/stdin oversize",
+        command + "file:///dev/stdin",
+        255,
+        size,
+        stdin_text="1" * (1024 * 1024 + 1),
+    )
+    accepted = run([*command.split(), "file://limit.txt"], cwd=tmp)
+    h.record(
+        "file:// at the size limit is read",
+        accepted.returncode == 0,
+        f"exit {accepted.returncode}: {accepted.stderr[:200]}",
+    )
+    disabled = ("RITSURYO_NO_FILE_URI",)
+    uri = command + "file://limit.txt"
+    expect_error(h, "--no-file-uri", uri + " --no-file-uri", 252, disabled, cwd=tmp)
+    expect_error(
+        h,
+        "RITSURYO_NO_FILE_URI=1",
+        uri,
+        252,
+        disabled,
+        cwd=tmp,
+        env={"RITSURYO_NO_FILE_URI": "1"},
+    )
+    for value in ["", "0"]:
+        p = run(uri.split(), cwd=tmp, env={"RITSURYO_NO_FILE_URI": value})
+        h.record(
+            f"RITSURYO_NO_FILE_URI={value!r} keeps file://",
+            p.returncode == 0,
+            f"exit {p.returncode}: {p.stderr[:200]}",
+        )
+
+
+def check_usage_conflicts(h: Harness) -> None:
+    """help の別名、単独で使う引数、--名前=値、使われないオプションの拒否を検証する。"""
+    for level in [[], ["period"], ["period", "compute-expiry"]]:
+        base = run([*level, "help"])
+        for alias in ["--help", "-h"]:
+            p = run([*level, alias])
+            h.record(
+                " ".join([*level, alias]),
+                p.returncode == 0 and p.stderr == "" and p.stdout == base.stdout,
+                f"exit {p.returncode}: {p.stderr.strip()}",
+            )
+    expiry = "period compute-expiry --event-date 2026-01-01"
+    rollover = "period compute-rollover --date 2026-01-01"
+    penalty = "penalty-tax compute-tax --tax 100000 --kind"
+    for command, message in [
+        ("help --unknown", "help"),
+        ("--help --debug", "help"),
+        ("period help --output json", "help"),
+        (f"{expiry} --days 1 --help", "help"),
+        ("--version period", "--version"),
+        ("--version --debug", "--version"),
+        ("--version --help", ""),
+        ("period compute-expiry --describe --debug", "--describe"),
+        ("period compute-expiry --describe --help", ""),
+        ("period compute-expiry --event-date=2026-01-01 --days 1", "空白で区切って"),
+        ("--output=text help", "空白で区切って"),
+        (f"{expiry} --days 0", "1 以上の整数"),
+        (f"{expiry} --weeks 0", "1 以上の整数"),
+        (f"{expiry} --months 0", "1 以上の整数"),
+        (f"{expiry} --years 0", "1 以上の整数"),
+        (
+            "age get-attainment-date --birth-date 2000-01-01 --age 0",
+            "1 以上の整数",
+        ),
+        (f"{expiry} --days 1 --assume-no-trade-custom", "civil-142"),
+        (f"{expiry} --days 1 --holiday-classes sunday", "civil-142"),
+        (f"{expiry} --days 1 --no-new-year-general-holiday", "national-tax-10"),
+        (
+            f"{rollover} --rollover-rule civil-142 --new-year-general-holiday",
+            "national-tax-10",
+        ),
+        (
+            f"{rollover} --rollover-rule civil-procedure-95 --holiday-classes sunday",
+            "civil-142",
+        ),
+        (
+            "deadline get-income-tax-return-deadline --tax-year 2025 --new-year-general-holiday",
+            "--new-year-general-holiday",
+        ),
+        (f"{penalty} no-return --timely-tax 1", "--timely-tax"),
+        (f"{penalty} non-withholding --prior-tax 1", "--prior-tax"),
+        (f"{penalty} underpayment --fraud --prior-tax 1", "--fraud が false"),
+        (
+            f"{penalty} underpayment --timing before-notice --timely-tax 1",
+            "--timing",
+        ),
+    ]:
+        expect_error(h, f"usage: {command}", command, 252, (message,))
+
+
+def check_domain_limits(h: Harness) -> None:
+    """人数、年、日付の範囲の境目と、範囲に関する Assumptions を検証する。"""
+    expiry = "period compute-expiry --event-date"
+    shares = "inheritance-tax compute-statutory-shares"
+    total = "inheritance-tax compute-total-tax --taxable-value-total 1"
+    income = "income-tax compute-tax --taxable-income 7000000 --tax-year"
+    for command, message in [
+        (f"{shares} --biological-children 1001", "1000 人"),
+        (f"{shares} --spouse --biological-children 1000", "1000 人"),
+        (f"{shares} --biological-children 100000000000", "1000 人"),
+        (f"{total} --half-siblings 1001", "1000 人"),
+        (f"{expiry} 0000-01-01 --days 1", "0001〜9999 年"),
+        (f"{expiry} 9999-12-30 --days 1", "0001〜9999 年"),
+        (f"{expiry} 2026-01-01 --days 99999999999999", "0001〜9999 年"),
+        (f"{expiry} 2026-01-01 --months 99999999999999", "0001〜9999 年"),
+        (f"{expiry} 2026-01-01 --years 99999999999999", "0001〜9999 年"),
+        ("age get-attainment-date --birth-date 2000-01-01 --age 8001", "9999 年"),
+        (f"{income} 2048", "2047 年分"),
+    ]:
+        expect_error(h, f"domain: {command}", command, 254, (message,))
+    expect_json(
+        h,
+        "1000 heirs are accepted",
+        f"{shares} --spouse --biological-children 999",
+        lambda o: len(o["Result"]["Shares"]) == 1000,
+    )
+
+    def noted(text):
+        return lambda o: any(text in a for a in o["Assumptions"])
+
+    def not_noted(text):
+        return lambda o: not any(text in a for a in o["Assumptions"])
+
+    expect_json(
+        h, "pre-1873 date note", f"{expiry} 1872-12-30 --days 1", noted("改暦ノ布告")
+    )
+    expect_json(
+        h, "1873 has no note", f"{expiry} 1873-01-01 --days 1", not_noted("改暦")
+    )
+    expect_json(h, "2028 tax year note", f"{income} 2028", noted("2028 年分"))
+    expect_json(h, "2047 is the last tax year", f"{income} 2047", noted("2047 年分"))
+    expect_json(h, "2027 has no note", f"{income} 2027", not_noted("改正されない"))
+    expect_json(
+        h,
+        "early payment note",
+        "delinquency-tax compute-tax --tax 1000000 --legal-due-date 2026-03-16 "
+        "--payment-date 2026-03-15",
+        noted("法定納期限以前"),
+    )
+
+
+def check_special_law_holidays(h: Harness) -> None:
+    """特別の法律による休日の規定名が、Article と Basis で一致することを検証する。"""
+    enthronement = "天皇の即位の日及び即位礼正殿の儀の行われる日を休日とする法律"
+    olympic = (
+        "令和三年東京オリンピック競技大会\u30fb東京パラリンピック競技大会特別措置法"
+    )
+    for date, law, article, law_id in [
+        (
+            "1959-04-10",
+            "皇太子明仁親王の結婚の儀の行われる日を休日とする法律",
+            "本則",
+            "",
+        ),
+        ("1989-02-24", "昭和天皇の大喪の礼の行われる日を休日とする法律", "本則", ""),
+        ("1990-11-12", "即位礼正殿の儀の行われる日を休日とする法律", "本則", ""),
+        (
+            "1993-06-09",
+            "皇太子徳仁親王の結婚の儀の行われる日を休日とする法律",
+            "本則",
+            "",
+        ),
+        ("2019-05-01", enthronement, "本則", "430AC0000000099"),
+        ("2019-10-22", enthronement, "本則", "430AC0000000099"),
+        ("2020-07-24", olympic, "第32条", "427AC0000000033"),
+        ("2021-08-08", olympic, "第32条", "427AC0000000033"),
+    ]:
+        basis = {"Law": law, "Article": article, "LawId": law_id}
+        expect_json(
+            h,
+            f"check-holiday {date} basis",
+            f"holiday check-holiday --date {date}",
+            lambda o, basis=basis: (
+                o["Result"]["NationalHoliday"]["Article"]
+                == f"{basis['Law']} {basis['Article']}"
+                and basis in o["Basis"]
+            ),
+        )
+        expect_json(
+            h,
+            f"list-holidays {date[:4]} basis",
+            f"holiday list-holidays --year {date[:4]}",
+            lambda o, date=date, basis=basis: (
+                basis in o["Basis"]
+                and any(
+                    x["Date"] == date
+                    and x["Article"] == f"{basis['Law']} {basis['Article']}"
+                    for x in o["Result"]["Holidays"]
+                )
+            ),
+        )
+
+
+def check_describe_metadata(h: Harness) -> None:
+    """--describe の Default、Minimum、AppliesWhen、OneOf を検証する。"""
+
+    def param(out, name):
+        return next(p for p in out["Parameters"] if p["Name"] == name)
+
+    def expiry(out):
+        return (
+            out["OneOf"] == [["days", "weeks", "months", "years"]]
+            and param(out, "days")["Minimum"] == 1
+            and "Default" not in param(out, "event-date")
+            and param(out, "rule")["Default"] == "civil"
+            and param(out, "weeks")["AppliesWhen"]
+            == [{"Parameter": "rule", "Values": ["civil"]}]
+            and param(out, "holiday-classes")["AppliesWhen"]
+            == [{"Parameter": "rollover-rule", "Values": ["civil-142"]}]
+        )
+
+    expect_json(h, "describe metadata", "period compute-expiry --describe", expiry)
+    expect_json(
+        h,
+        "describe without alternatives",
+        "age compute-age --describe",
+        lambda o: o["OneOf"] == [],
+    )
+
+
 def main():
     """すべてのケースを実行して結果を出し、失敗があれば 1 を返す。"""
     if BIN is None:
@@ -1052,6 +1321,7 @@ def main():
             h.record("file:// value", False, str(exc))
 
         check_input_and_describe(h, tmp)
+        check_file_uri_limits(h, tmp)
 
         next_year = holiday_last_year() + 1
         csv_file = tmp / "syukujitsu.csv"
@@ -1079,6 +1349,10 @@ def main():
         )
 
     check_formats_debug_and_help(h)
+    check_usage_conflicts(h)
+    check_domain_limits(h)
+    check_special_law_holidays(h)
+    check_describe_metadata(h)
 
     for f in h.failures:
         print(f"  FAIL {f}", file=sys.stderr)

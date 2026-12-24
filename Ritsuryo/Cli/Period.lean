@@ -5,7 +5,7 @@ public import Ritsuryo.Period.Impl
 public import Ritsuryo.Period.Age
 public import Ritsuryo.Period.Rollover
 public import Ritsuryo.Period.Presets
-public import Ritsuryo.Holiday.Lookup
+public import Ritsuryo.Holiday.Provision
 
 /-!
 # 期間・年齢・祝日のサブコマンド
@@ -38,28 +38,44 @@ def holidayClassValues : List String :=
 def rolloverRuleValues : List String :=
   ["none", "civil-142", "civil-procedure-95", "national-tax-10"]
 
-/-- 繰り下げに関するパラメータ。`required` のときは `--rollover-rule` を必須にし、`none` を選べなくする。 -/
+/-- `--holiday-classes` を渡さないときの休日の区分。 -/
+def defaultHolidayClasses : List HolidayClass :=
+  [.sunday, .nationalHoliday]
+
+/-- `--holiday-classes` の既定値の JSON。 -/
+def defaultHolidayClassesJson : Json :=
+  .arr (defaultHolidayClasses.toArray.map fun c => .str c.name)
+
+/-- 繰り下げに関するパラメータ。`required` のときは `--rollover-rule` を必須にし、`none` を選べなくする。
+残りの 3 つは、それを使う規則を選んだときだけ渡せる。 -/
 def rolloverParams (required : Bool) : List Param := [
   { name := "rollover-rule"
     type := .enum (if required then rolloverRuleValues.drop 1 else rolloverRuleValues)
     required
+    default := if required then none else some (.str "none")
     help := "末日が休日のときの繰り下げ。civil-142（民法第142条）、civil-procedure-95" ++
       "（民事訴訟法第95条第3項）、national-tax-10（国税通則法第10条第2項）" ++
       (if required then "" else "、none（繰り下げない。既定）") },
   { name := "holiday-classes"
     type := .enumList holidayClassValues
+    default := some defaultHolidayClassesJson
+    appliesWhen := [⟨"rollover-rule", [.str "civil-142"]⟩]
     help := "civil-142 で休日とする日の区分。既定は sunday national-holiday" },
   { name := "assume-no-trade-custom"
     type := .flag
+    default := some (.bool false)
+    appliesWhen := [⟨"rollover-rule", [.str "civil-142"]⟩]
     help := "civil-142 で、その休日に取引をしない慣習があるものとする。ないときは繰り下げない" },
   { name := "new-year-general-holiday"
     type := .flag
+    default := some (.bool true)
+    appliesWhen := [⟨"rollover-rule", [.str "national-tax-10"]⟩]
     help := "national-tax-10 で 1月2日・3日を「一般の休日」とする（既定は true。国税通則法基本通達第10条関係4）" }]
 
 /-- `Args` から `--holiday-classes` の休日の区分の並びを読む。未指定なら日曜日と国民の祝日を返す。 -/
 def holidayClassesOf (a : Args) : Except CliError (List HolidayClass) := do
   match a.get? "HolidayClasses" with
-  | none => pure [.sunday, .nationalHoliday]
+  | none => pure defaultHolidayClasses
   | some (.arr xs) =>
     if xs.isEmpty then throw (usageError "--holiday-classes に値がない")
     xs.toList.mapM fun
@@ -122,7 +138,14 @@ def applyRollover (rule : RolloverRule) (d : Date) : Except CliError (Date × Js
   let n := (r.toDays - d.toDays).toNat
   let skipped := (List.range n).map fun (i : Nat) =>
     skippedDay rule (Date.ofDays (d.toDays + (i : Int)))
-  return (r, .arr skipped.toArray)
+  return (← inYearRange "繰り下げた日" r, .arr skipped.toArray)
+
+/-- 期間の計算の結果の日付（起算日、応当日、末日）が扱う範囲にあることを確かめる。 -/
+def expiryInYearRange (e : Expiry) : Except CliError Expiry := do
+  let start ← inYearRange "起算日" e.start
+  let corresponding ← optInYearRange "応当日" e.corresponding
+  let expiry ← inYearRange "期間の末日" e.expiry
+  return { start, corresponding, expiry }
 
 /-- `--days`・`--weeks`・`--months`・`--years` のちょうど 1 つから期間の長さを読む。 -/
 def lengthOf (a : Args) : Except CliError (String × Length) := do
@@ -159,6 +182,7 @@ def computeExpiry (a : Args) : Except CliError Json := do
         [if mid then "期間が午前零時から始まるものとして初日を算入する（民法第140条ただし書）"
           else "期間は午前零時から始まらないものとして初日を算入しない（民法第140条本文）"])
     | other => throw (usageError s!"--rule {other} はない")
+  let res ← expiryInYearRange res
   let rule? ← rolloverRuleOf a ((a.str? "RolloverRule").getD "none")
   let (final, skipped, basis, assumptions, data) ← match rule? with
     | none => pure (res.expiry, Json.arr #[], basis, assumptions, Json.null)
@@ -174,7 +198,7 @@ def computeExpiry (a : Args) : Except CliError Json := do
     (.obj #[("EventDate", dateJson event), ("StartAtMidnight", .bool mid),
       ("StartDate", dateJson res.start), ("CorrespondingDate", optDateJson res.corresponding),
       ("ExpiryBeforeRollover", dateJson res.expiry), ("RolledOverDays", skipped)])
-    basis assumptions data
+    basis (assumptions ++ calendarAssumptions [event, res.start, res.expiry]) data
 
 /-- `period compute-rollover`。日付を規則で繰り下げる。 -/
 def computeRollover (a : Args) : Except CliError Json := do
@@ -187,7 +211,7 @@ def computeRollover (a : Args) : Except CliError Json := do
     (.obj #[("InputDate", dateJson d), ("RolledOverDays", skipped)])
     (ruleBasis rule)
     (ruleAssumptions rule ++ ["繰り下げた日がまた休日に当たるときは、休日でない日まで繰り下げる"] ++
-      (if uses then [nationalHolidayAssumption] else []))
+      (if uses then [nationalHolidayAssumption] else []) ++ calendarAssumptions [d])
     (if uses then holidayDataJson else .null)
 
 /-- 年齢の計算の根拠条文。年齢計算ニ関スル法律と、応当日のない月の末日を決める民法第143条第2項。 -/
@@ -201,11 +225,15 @@ def getAttainmentDate (a : Args) : Except CliError Json := do
   let ym : YearMonth := ⟨birth.year + n, birth.month⟩
   let corr : Option Date :=
     if birth.day ≤ ym.daysInMonth then some ⟨ym.year, ym.month, birth.day⟩ else none
-  return envelope (.obj #[("AttainmentDate", dateJson (Age.attainmentDate birth n))])
+  let attainment ← inYearRange s!"{n} 歳に達する日" (Age.attainmentDate birth n)
+  let corr ← optInYearRange "応当日" corr
+  return envelope (.obj #[("AttainmentDate", dateJson attainment)])
     (.obj #[("BirthDate", dateJson birth), ("Age", .num n),
       ("CorrespondingDate", optDateJson corr)])
     ageBasis
-    ["出生日を初日として算入し（年齢計算ニ関スル法律第1項）、n 年後の応当日の前日（応当日がない月はその月の末日）に n 歳に達する（同第2項、民法第143条）"]
+    (["出生日を初日として算入し（年齢計算ニ関スル法律第1項）、n 年後の応当日の前日" ++
+      "（応当日がない月はその月の末日）に n 歳に達する（同第2項、民法第143条）"] ++
+      calendarAssumptions [birth])
     .null
 
 /-- `age compute-age`。`--as-of` の日の終わりの満年齢と、その前後の年齢に達する日を出す。 -/
@@ -215,27 +243,29 @@ def computeAge (a : Args) : Except CliError Json := do
   if asOf.toDays < birth.toDays then
     throw (domainError s!"--as-of {dateText asOf} は --birth-date {dateText birth} より前")
   let n := Age.ageOn birth asOf
+  let attained ← inYearRange s!"{n} 歳に達する日" (Age.attainmentDate birth n)
+  let next ← inYearRange s!"{n + 1} 歳に達する日" (Age.attainmentDate birth (n + 1))
   return envelope (.obj #[("Age", .num n)])
     (.obj #[("BirthDate", dateJson birth), ("AsOf", dateJson asOf),
-      ("AttainmentDate", dateJson (Age.attainmentDate birth n)),
-      ("NextAttainmentDate", dateJson (Age.attainmentDate birth (n + 1)))])
+      ("AttainmentDate", dateJson attained), ("NextAttainmentDate", dateJson next)])
     ageBasis
-    ["AsOf の日の終わりの満年齢を出す。n 歳に達する日（AttainmentDate）の当日は n 歳とする"]
+    (["AsOf の日の終わりの満年齢を出す。n 歳に達する日（AttainmentDate）の当日は n 歳とする"] ++
+      calendarAssumptions [birth])
     .null
 
-/-- CSV の行の区分（`Class`）と根拠（`Article`）。「休日」の行は、その日に施行されていた第3条第2項の
-振替休日に当たるかで、振替休日と国民の休日に分ける。 -/
-def holidayClassOf (y : Int) (e : Holiday.Entry) : String × String :=
-  match e.kind with
-  | .national => ("national-holiday", "国民の祝日に関する法律 第2条")
-  | .treatedAsNational =>
-    ("special-law-holiday", "天皇の即位の日及び即位礼正殿の儀の行われる日を休日とする法律")
-  | .specialLaw => ("special-law-holiday", e.name)
-  | .rest =>
-    let H := fun z => (Holiday.nationalDays y).contains z
-    if Holiday.isSubstituteAt H (Date.toDays ⟨y, e.month, e.day⟩) then
-      ("substitute-holiday", "国民の祝日に関する法律 第3条第2項")
-    else ("citizens-holiday", "国民の祝日に関する法律 第3条第3項")
+/-- 休日の区分の、出力の `Class` に出す名前。 -/
+def holidayClassName : Holiday.HolidayBasis → String
+  | .article2 | .olympic => "national-holiday"
+  | .substitute => "substitute-holiday"
+  | .citizens => "citizens-holiday"
+  | .special _ => "special-law-holiday"
+
+/-- CSV の行の JSON（`Name`、`Class`、`Article`）と、`Basis` に入れる条文。どちらも同じ根拠から作る。 -/
+def holidayEntry (y : Int) (e : Holiday.Entry) : Array (String × Json) × (String × String) :=
+  let basis := Holiday.basisOf y e
+  let (law, article) := basis.provision
+  (#[("Name", .str e.name), ("Class", .str (holidayClassName basis)),
+    ("Article", .str s!"{law} {article}")], (law, article))
 
 /-- `holiday list-holidays`。`--year` の年の CSV の行を、区分と根拠つきで並べる。 -/
 def listHolidays (a : Args) : Except CliError Json := do
@@ -243,13 +273,15 @@ def listHolidays (a : Args) : Except CliError Json := do
   let y : Int := y
   if !(Holiday.Data.firstYear ≤ y && y ≤ Holiday.Data.lastYear) then
     throw (domainError s!"{y} 年は祝日データの範囲（{Holiday.Data.firstYear}〜{Holiday.Data.lastYear} 年）の外")
-  let items := (Holiday.entriesOf y).map fun e =>
-    let (cls, article) := holidayClassOf y e
-    Json.obj #[("Date", dateJson ⟨y, e.month, e.day⟩), ("Name", .str e.name), ("Class", .str cls),
-      ("Article", .str article)]
+  let entries := (Holiday.entriesOf y).map fun e => (e, holidayEntry y e)
+  let items := entries.map fun (e, fields, _) =>
+    Json.obj (#[("Date", dateJson ⟨y, e.month, e.day⟩)] ++ fields)
+  let common := [("国民の祝日に関する法律", "第2条"), ("国民の祝日に関する法律", "第3条第2項"),
+    ("国民の祝日に関する法律", "第3条第3項")]
+  let special := (entries.map fun (_, _, provision) => provision).eraseDups.filter
+    fun p => !common.contains p
   return envelope (.obj #[("Year", .num y), ("Holidays", .arr items.toArray)]) (.obj #[])
-    [("国民の祝日に関する法律", "第2条"), ("国民の祝日に関する法律", "第3条第2項"),
-      ("国民の祝日に関する法律", "第3条第3項")]
+    (common ++ special)
     ["休日の行は、施行日に応じた第3条第2項・第3項の規定で振替休日と国民の休日に分ける"]
     holidayDataJson
 
@@ -266,18 +298,18 @@ def checkHoliday (a : Args) : Except CliError Json := do
   let general := a.flag "NewYearGeneralHoliday" true
   let rules : List (String × RolloverRule) := [("civil-142", .civil142 civilClasses true),
     ("civil-procedure-95", .civilProcedure95), ("national-tax-10", .nationalTax10 general)]
-  let national := match Holiday.entry? d with
+  let (national, provisions) := match Holiday.entry? d with
     | some e =>
-      let (cls, article) := holidayClassOf d.year e
-      Json.obj #[("Name", .str e.name), ("Class", .str cls), ("Article", .str article)]
-    | none => .null
+      let (fields, provision) := holidayEntry d.year e
+      (Json.obj fields, [provision])
+    | none => (.null, [])
   return envelope
     (.obj #[("Date", dateJson d), ("Weekday", .str d.weekday.toString),
       ("NationalHoliday", national), ("HolidayClasses", .arr (classes.toArray.map .str)),
       ("Rules", .arr (rules.toArray.map fun (n, r) =>
         .obj #[("RolloverRule", .str n), ("IsHoliday", .bool (r.isHoliday Holiday.isHoliday d))]))])
     (.obj #[])
-    ([("国民の祝日に関する法律", "第3条")] ++ ruleBasis (.civil142 [] true) ++
+    (provisions ++ [("国民の祝日に関する法律", "第3条")] ++ ruleBasis (.civil142 [] true) ++
       ruleBasis .civilProcedure95 ++ ruleBasis (.nationalTax10 true))
     (ruleAssumptions (.civil142 civilClasses true) ++ ruleAssumptions (.nationalTax10 general) ++
       [nationalHolidayAssumption])
@@ -291,7 +323,7 @@ def rolledOverSkeleton : Json :=
 def computeCourtDeadline (p : CourtPeriod) (eventKey : String) (a : Args) :
     Except CliError Json := do
   let event ← dateArg a eventKey
-  let res := compute event false p.length
+  let res ← expiryInYearRange (compute event false p.length)
   let (final, skipped) ← applyRollover .civilProcedure95 res.expiry
   return envelope
     (.obj #[("Deadline", dateJson final), ("Period", .str p.title),
@@ -312,13 +344,14 @@ def computeCourtDeadline (p : CourtPeriod) (eventKey : String) (a : Args) :
 def getIncomeTaxReturnDeadline (a : Args) : Except CliError Json := do
   let some y := a.nat? "TaxYear" | throw (usageError "--tax-year は必須")
   let due := incomeTaxReturnDue y
-  let general := a.flag "NewYearGeneralHoliday" true
-  let (final, skipped) ← applyRollover (.nationalTax10 general) due
+  -- 3月15日とその後の繰り下げは1月2日、3日に届かないので、これらを一般の休日とするかは結果に関わらない。
+  let rule := RolloverRule.nationalTax10 true
+  let (final, skipped) ← applyRollover rule due
   return envelope (.obj #[("Deadline", dateJson final)])
     (.obj #[("TaxYear", .num y), ("StatutoryDueDate", dateJson due), ("RolledOverDays", skipped)])
-    ([("所得税法", "第120条第1項")] ++ ruleBasis (.nationalTax10 general))
-    (["その年の翌年3月15日（第三期の末日。所得税法第120条第1項）を期限とし、休日などに当たるときは繰り下げる",
-      nationalHolidayAssumption] ++ ruleAssumptions (.nationalTax10 general))
+    ([("所得税法", "第120条第1項")] ++ ruleBasis rule)
+    ["その年の翌年3月15日（第三期の末日。所得税法第120条第1項）を期限とし、休日などに当たるときは繰り下げる",
+      nationalHolidayAssumption]
     holidayDataJson
 
 /-- `deadline` の民事訴訟法の期間のサブコマンドを作る。起算の日のパラメータ名と説明だけが期間ごとに違う。 -/
@@ -351,9 +384,7 @@ def deadlineCommand : Command :=
       { name := "get-income-tax-return-deadline"
         help := "所得税の確定申告の期限（所得税法第120条第1項、国税通則法第10条第2項）"
         params := [
-          { name := "tax-year", type := .nat, required := true, help := "所得税の年分（西暦）" },
-          { name := "new-year-general-holiday", type := .flag,
-            help := "1月2日・3日を「一般の休日」とする（既定は true）" }]
+          { name := "tax-year", type := .nat, required := true, help := "所得税の年分（西暦）" }]
         outputSkeleton := envelopeSkeleton (.obj #[("Deadline", .str "")])
           (.obj #[("TaxYear", .num 0), ("StatutoryDueDate", .str ""),
             ("RolledOverDays", rolledOverSkeleton)])
@@ -370,15 +401,19 @@ def periodCommands : List Command := [
         params := [
           { name := "event-date", type := .date, required := true,
             help := "期間の起算の基準になる日（事実の発生日）" },
-          { name := "days", type := .nat, help := "日による期間の日数" },
-          { name := "weeks", type := .nat, help := "週による期間の週数（--rule civil だけ）" },
-          { name := "months", type := .nat, help := "月による期間の月数" },
-          { name := "years", type := .nat, help := "年による期間の年数" },
+          { name := "days", type := .nat, minimum := 1, help := "日による期間の日数（1 以上）" },
+          { name := "weeks", type := .nat, minimum := 1,
+            appliesWhen := [⟨"rule", [.str "civil"]⟩]
+            help := "週による期間の週数（1 以上。--rule civil だけ）" },
+          { name := "months", type := .nat, minimum := 1, help := "月による期間の月数（1 以上）" },
+          { name := "years", type := .nat, minimum := 1, help := "年による期間の年数（1 以上）" },
           { name := "rule", type := .enum ["civil", "national-tax-general"],
+            default := some (.str "civil")
             help := "civil（民法第140条〜第143条。既定）または national-tax-general（国税通則法第10条第1項）" },
-          { name := "start-at-midnight", type := .flag,
+          { name := "start-at-midnight", type := .flag, default := some (.bool false)
             help := "期間が午前零時から始まるものとして初日を算入する（既定は false）" }] ++
           rolloverParams false
+        oneOf := [["days", "weeks", "months", "years"]]
         outputSkeleton := envelopeSkeleton (.obj #[("ExpiryDate", .str "")])
           (.obj #[("EventDate", .str ""), ("StartAtMidnight", .bool false), ("StartDate", .str ""),
             ("CorrespondingDate", .str ""), ("ExpiryBeforeRollover", .str ""),
@@ -400,7 +435,8 @@ def periodCommands : List Command := [
         help := "n 歳に達する日"
         params := [
           { name := "birth-date", type := .date, required := true, help := "出生日" },
-          { name := "age", type := .nat, required := true, help := "年齢" }]
+          { name := "age", type := .nat, required := true, minimum := 1,
+            help := "年齢（1 以上）" }]
         outputSkeleton := envelopeSkeleton (.obj #[("AttainmentDate", .str "")])
           (.obj #[("BirthDate", .str ""), ("Age", .num 0), ("CorrespondingDate", .str "")])
         run := getAttainmentDate },
@@ -429,8 +465,9 @@ def periodCommands : List Command := [
         params := [
           { name := "date", type := .date, required := true, help := "調べる日" },
           { name := "holiday-classes", type := .enumList holidayClassValues,
+            default := some defaultHolidayClassesJson
             help := "civil-142 で休日とする日の区分。既定は sunday national-holiday" },
-          { name := "new-year-general-holiday", type := .flag,
+          { name := "new-year-general-holiday", type := .flag, default := some (.bool true)
             help := "national-tax-10 で 1月2日・3日を「一般の休日」とする（既定は true）" }]
         outputSkeleton := envelopeSkeleton (.obj #[("Date", .str ""), ("Weekday", .str ""),
           ("NationalHoliday", .obj #[("Name", .str ""), ("Class", .str ""), ("Article", .str "")]),

@@ -6,7 +6,7 @@ Statute texts are quoted from e-Gov 法令検索. The revision IDs are in the mo
 
 ## Literal read-as experiments
 
-`LegalText.Rewrite` checks literal substitutions over Unicode code point lists. The source nodes,
+`Experiments.LegalText.Rewrite` checks literal substitutions over Unicode code point lists. The source nodes,
 complete paragraph texts, revision IDs, retrieval URLs and document hashes are in
 `data/read-as-cases.json`. `scripts/gen_read_as.py --check` checks node-to-text consistency and
 regenerates the Lean strings and code point lists. The encoding step is checked by Python;
@@ -32,7 +32,7 @@ chain, not an ambiguity in the law.
 
 ## Basic deduction experiment (2025 residents)
 
-`Tax.BasicDeduction2025` combines 所得税法86条 with 租税特別措置法41条の16の2第1項第1号.
+`Experiments.BasicDeduction2025` combines 所得税法86条 with 租税特別措置法41条の16の2第1項第1号.
 The revisions are `340AC0000000033_20251201_507AC0000000013` and
 `332AC0000000026_20251201_507AC0000000013`. `spec` adds the statutory base and supplement;
 `spec_eq_table` proves equality with the 2025 column of [NTA No.1199](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1199.htm)
@@ -57,6 +57,16 @@ proves that every positive detector result implies a reversal, for any input inc
 income after ordinary tax. `first_cliff_recovered` proves equality at an increase of 3,650 yen.
 These are known deduction discontinuities; interpreting a discontinuity as a drafting defect
 requires a separate legal and policy assessment.
+
+## Dates
+
+- The CLI accepts and prints dates in the years 0001 to 9999. A date outside that range, whether passed or computed (a 応当日, an expiry, a rolled-over day), ends with exit code 254, so that every printed date can be passed back.
+- Dates are proleptic Gregorian. Japan used a lunisolar calendar until 明治5年12月2日 (1872-12-31), and the Gregorian calendar applies from 1873-01-01 (改暦ノ布告, 明治5年太政官布告第337号). When a passed or computed date is earlier than 1873-01-01, `Assumptions` says that it is not the calendar date of the time.
+- Period lengths and the age passed to `get-attainment-date` are at least 1. The provisions define the last day by counting from the first day, and a period of 0 has no last day.
+
+## Inputs a computation doesn't use
+
+A parameter that affects only some choices of another parameter (`AppliesWhen` in `--describe`) is rejected with exit code 252 when the computation wouldn't use it. An ignored input would otherwise look as if it had been taken into account.
 
 ## 民法 第140条〜第143条
 
@@ -118,6 +128,7 @@ The three provisions say the period ends on "the next day" (その翌日) and do
   > ２　本則及び前項の規定により休日となる日は、他の法令（国民の祝日に関する法律を除く。）の規定の適用については、同法に規定する休日とする。
 
   The special laws of 1959, 1989, 1990, and 1993 are not on e-Gov; they are treated the same way.
+- `Article` and `Basis` name the provision that makes the day a holiday: 第2条 or 第3条 of 祝日法, the 本則 of the special law, or 第32条 of the special measures law for the Tokyo Games (`427AC0000000033`) for the days of 2020 and 2021 it moved. The moved days are 国民の祝日, so their class is `national-holiday`. The laws not on e-Gov have an empty `LawId`. HOL-C3 checks that the dates in `Ritsuryo/Holiday/Provision.lean` match the special-law rows of the CSV.
 - 第3条第2項 and 第3項 changed over time. The derivation applies the version in force on each day:
 
   | Period | 第3条第2項 | 第3条第3項 |
@@ -127,7 +138,7 @@ The three provisions say the period ends on "the next day" (その翌日) and do
   | 1985-12-27 (昭和60年法律第103号) to 2006-12-31 | as above | a day between two 国民の祝日, except a Sunday or a 振替休日 |
   | from 2007-01-01 (平成17年法律第43号) | the nearest day after a Sunday 国民の祝日 that is not a 国民の祝日 | a day between two 国民の祝日 that is not itself a 国民の祝日 |
 
-  HOL-1 proves the current-version functions equal the wording of 第3条第2項 and 第3項. HOL-C1 is a check on the data: for every year in the CSV, applying the derivation to the non-"休日" rows yields exactly the "休日" rows. The derivation can only produce a day that follows a 国民の祝日, so the check evaluates those days (`isRestDayAt_pred`), which keeps it within a few seconds under `decide`.
+  HOL-1 proves the current-version functions equal the wording of 第3条第2項 and 第3項. HOL-C1 is a check on the data: for every year in the CSV, applying the derivation to the non-"休日" rows of that year and of the years before and after it yields exactly the "休日" rows. The derivation can only produce a day that follows a 国民の祝日, so the check evaluates those days (`isRestDayAt_pred`), which keeps it within a few seconds under `decide`.
 - Dates outside the CSV (before 1955 or after its last year) end with exit code 254 whenever a rule needs the national-holiday set.
 
 ## 期間のプリセット（民事訴訟法 第285条, 第313条, 第332条、所得税法 第120条）
@@ -148,11 +159,14 @@ The three provisions say the period ends on "the next day" (その翌日) and do
 - 課税山林所得金額: one fifth of the amount is taxed by the table and the result multiplied by five (TAX-5). A 1,000-yen-floored amount is divisible by five, so the fifth has no fraction.
 - 基準所得税額 is taken to be the 第89条 tax: tax credits (配当控除, 外国税額控除) and the 特定の基準所得金額の課税の特例 (租税特別措置法 第41条の19) are outside the library.
 - 復興特別所得税 is 2.1% for 2013〜2026 (復興財源確保法 第9条 and 第13条) and 1.1% for 2027〜2047 (the same law as amended by 令和8年法律第12号, whose 附則第88条第1項 applies the new rate from 令和9年分). 防衛特別所得税 is 1% from 2027 (防衛財源確保法 第5条の5 and 第5条の9). Each is floored to 1 yen.
+- The split of 2.1% into 1.1% and 1% keeps the rate but floors twice, so the 2027 total is the 2026 total or 1 yen less. TAX-7 proves this, and that 143,000 yen is the smallest 課税総所得金額 whose 100-yen-floored total differs (7,300 yen and 7,200 yen).
+- 2047 is the last tax year accepted, because 復興特別所得税 ends with it. For 2028〜2047 the CLI computes with the rates that apply to 2027 and says in `Assumptions` that it takes them as not amended.
 
 ## 相続税法 第15条, 第16条、民法 第900条
 
 - The 相続人の数 counts heirs as if no one renounced, and counts at most one adopted child when there is a biological child and two otherwise (第15条第2項). Persons treated as biological children (特別養子, a spouse's child adopted by the deceased, 代襲相続人; 第15条第3項) go in `--biological-children`.
 - 第16条 distributes the 課税遺産総額 among "the heirs according to the number in 第15条第2項", so the shares in `compute-total-tax` use the limited count. `compute-statutory-shares` gives the 民法 shares and counts every adopted child as a child (民法 第809条).
+- `compute-total-tax` and `compute-statutory-shares` accept up to 1,000 persons in total, counted before the limit on adopted children, and exit with 254 above that. The output has one element per heir, and the limit bounds its size. It is a limit of this tool, not of the statute.
 - Each heir's 取得金額 is floored to 1,000 yen and the 相続税の総額 to 100 yen (相続税法基本通達16-3; NTA タックスアンサー No.4152).
 - 民法 第900条: spouse with children 1/2, with ascendants 2/3, with siblings 3/4; the rest is shared equally, a half-blood sibling getting half of a full-blood sibling's share (第4号). INH-1 proves the shares are positive and sum to 1. 代襲相続 (第901条), 欠格, and 廃除 are outside the library.
 
@@ -164,6 +178,7 @@ The three provisions say the period ends on "the next day" (その翌日) and do
 ## 延滞税, 利子税（国税通則法 第60条第2項, 第64条、租税特別措置法 第93条, 第94条, 第96条）
 
 - The period runs from the day after the 法定納期限 to the day of full payment. "納期限の翌日から二月を経過する日" is computed as a two-month period whose first day is the day after the 納期限 (`Period.compute` with the 初日 not counted), and the lower rate applies up to and including that day.
+- A payment on or before the 法定納期限 gives zero days and 0 yen (DEL-3). It is accepted because an early payment is an ordinary fact with a definite answer, and `Assumptions` states it. A 納期限 before the 法定納期限, or an end date of 利子税 before its start date, is a contradiction in the input and exits with 254.
 - Rates by year: the 延滞税特例基準割合 (from 2021) and 特例基準割合 (2014〜2020) are recovered from the NTA's published rates (タックスアンサー No.9205) as the within-two-months rate minus 1%. Years before 2014 are outside the library (rejected even with `--special-base-rates`), and years from 2027 onward must be given with `--special-base-rates`. DEL-1 proves the special rates never exceed 7.3% and 14.6%.
 - 利子税: 利子税特例基準割合 is 平均貸付割合 + 0.5% (租税特別措置法 第93条第2項), i.e. the 延滞税特例基準割合 − 0.5%, from 2021; for 2020 and earlier it is the 特例基準割合 itself. The 相続税 延納 adjustment (第93条第3項) is outside the library.
 - 措置法 第96条第2項 floors every amount in the course of the computation to 1 yen. The library splits the period wherever the rate changes (a new year with a different rate, or the end of the two months) and floors each part. 年利建て移行法 第25条 makes every year 365 days for the rate, leap years included. DEL-2 proves the unfloored amount equals the sum over days of tax × rate, which is additive over splitting the period.
