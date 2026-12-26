@@ -13,8 +13,9 @@ open Ritsuryo.Experiments.BasicDeduction2025
 
 def main : IO Unit := do
   IO.println "income,deduction,tax_before,tax_after,net_loss"
+  let mut before := tax 0 0
   for income in [0:25000001] do
-    if largeJump income then
-      let before := tax income 0
-      let after := tax (income + 1) 0
+    let after := tax (income + 1) 0
+    if after ≥ before + 1000 then
       IO.println s!"{income},{spec income},{before},{after},{after - before - 1}"
+    before := after

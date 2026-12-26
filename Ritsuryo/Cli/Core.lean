@@ -299,7 +299,7 @@ def parseTenths (s : String) : Option Nat :=
     | [i, f] => do
       let a ← i.toNat?
       let b ← f.toNat?
-      if f.length == 1 then some (a * 10 + b) else none
+      some (a * 10 + b)
     | _ => none
 
 /-- 構造体の 1 つのフィールドの値を確かめる。shorthand 構文の値は文字列で来るので、整数のフィールドは数に直す。 -/

@@ -762,15 +762,20 @@ def check_input_and_describe(h: Harness, tmp: pathlib.Path) -> None:
             continue
         try:
             out = json.loads(p.stdout)
-            assert out["SchemaVersion"] == "1"
-            assert all(lookup(out, path) == value for path, value in expect.items())
+            if out["SchemaVersion"] != "1":
+                raise AssertionError("SchemaVersion")
+            for path, value in expect.items():
+                if lookup(out, path) != value:
+                    raise AssertionError(path)
             if name == "effective override":
                 rows = lookup(out, "Data.SpecialBaseRates.Years")
-                assert [r["Rate"] for r in rows if r["Year"] == 2026] == ["2.0%"]
+                if [r["Rate"] for r in rows if r["Year"] == 2026] != ["2.0%"]:
+                    raise AssertionError("2026 rate")
             if name == "describe consumption-tax Data is empty":
                 param = next(x for x in out["Parameters"] if x["Name"] == "items")
-                assert param["Key"] == "Items" and param["Required"] is True
-                assert param["Type"] == {
+                if param["Key"] != "Items" or param["Required"] is not True:
+                    raise AssertionError("items metadata")
+                if param["Type"] != {
                     "Kind": "structure-list",
                     "Fields": [
                         {"Name": "Price", "Type": {"Kind": "natural"}},
@@ -779,10 +784,12 @@ def check_input_and_describe(h: Harness, tmp: pathlib.Path) -> None:
                             "Type": {"Kind": "enum", "Values": ["standard", "reduced"]},
                         },
                     ],
-                }
+                }:
+                    raise AssertionError("items type")
             h.record(name, True)
+        except AssertionError as e:
+            h.record(name, False, f"unexpected {e} in {p.stdout.strip()!r}")
         except (
-            AssertionError,
             ValueError,
             KeyError,
             IndexError,

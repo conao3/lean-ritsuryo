@@ -79,8 +79,7 @@ def lean_doc_exempt_lines(lines: list[str]) -> set[int]:
                 continue
 
             if line[j : j + 2] == "--":
-                if any(not ch.isspace() for ch in line[j:]):
-                    saw_non_doc = True
+                saw_non_doc = True
                 break
 
             if line[j : j + 2] == "/-":
