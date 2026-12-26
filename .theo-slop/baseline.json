@@ -1,0 +1,154 @@
+{
+  "base": "d4a84a673429071ed0142ef3591284b8376cf794",
+  "environment": "Codex Cloud Linux x86_64, LEAN_NUM_THREADS=4",
+  "lean": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "timing": "perf_counter_ns wall seconds, after build, sequential fresh processes; tax cliff repetitions 2-10 follow the paired benchmarks",
+  "checks": [
+    {
+      "command": "python3 scripts/lint.py",
+      "seconds": [
+        0.171376739
+      ],
+      "exit_codes": [
+        0
+      ],
+      "median_seconds": 0.171376739,
+      "distinct_stdout": 1,
+      "stdout": []
+    },
+    {
+      "command": "python3 scripts/gen_holidays.py --check",
+      "seconds": [
+        0.068221885
+      ],
+      "exit_codes": [
+        0
+      ],
+      "median_seconds": 0.068221885,
+      "distinct_stdout": 1,
+      "stdout": []
+    },
+    {
+      "command": "python3 scripts/gen_read_as.py --check",
+      "seconds": [
+        0.042730884
+      ],
+      "exit_codes": [
+        0
+      ],
+      "median_seconds": 0.042730884,
+      "distinct_stdout": 1,
+      "stdout": []
+    },
+    {
+      "command": "lake test",
+      "seconds": [
+        0.334461031,
+        0.392341668,
+        0.417212534,
+        0.312046624,
+        0.321769451,
+        0.293936216,
+        0.2952795,
+        0.296238555,
+        0.29665066,
+        0.379547058
+      ],
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "median_seconds": 0.316908037,
+      "distinct_stdout": 1,
+      "stdout": [
+        "calendar examples: 23 passed, 0 failed",
+        "calendar vs Std.Time: 1 passed, 0 failed",
+        "\u6c11\u6cd5 examples: 10 passed, 0 failed",
+        "\u5e74\u9f62\u8a08\u7b97 examples: 9 passed, 0 failed",
+        "\u7e70\u308a\u4e0b\u3052 examples: 9 passed, 0 failed",
+        "\u795d\u65e5 examples: 9 passed, 0 failed",
+        "\u6240\u5f97\u7a0e examples: 16 passed, 0 failed",
+        "\u76f8\u7d9a\u7a0e examples: 12 passed, 0 failed",
+        "\u6d88\u8cbb\u7a0e examples: 5 passed, 0 failed",
+        "\u5ef6\u6ede\u7a0e\u306e\u5272\u5408: 29 passed, 0 failed",
+        "\u5ef6\u6ede\u7a0e examples: 14 passed, 0 failed",
+        "\u52a0\u7b97\u7a0e examples: 12 passed, 0 failed",
+        "\u671f\u9593\u306e\u30d7\u30ea\u30bb\u30c3\u30c8: 5 passed, 0 failed",
+        "CLI \u5883\u754c: 14 passed, 0 failed",
+        "CLI \u306e\u30e1\u30bf\u30c7\u30fc\u30bf: 95 passed, 0 failed"
+      ]
+    },
+    {
+      "command": "python3 scripts/test_cli.py .lake/build/bin/ritsuryo",
+      "seconds": [
+        0.76061446,
+        0.672524384,
+        0.774014578,
+        0.791901349,
+        0.735564815,
+        0.938968249,
+        0.727482157,
+        0.738789112,
+        0.937205475,
+        1.341112282
+      ],
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "median_seconds": 0.767314519,
+      "distinct_stdout": 1,
+      "stdout": [
+        "cli: 190 passed, 0 failed"
+      ]
+    },
+    {
+      "command": "python3 scripts/test_tax_cliffs.py .lake/build/bin/tax-cliffs",
+      "seconds": [
+        1.05337177,
+        0.676927938,
+        0.672024735,
+        0.690540754,
+        0.661220372,
+        0.649143059,
+        0.813037007,
+        0.778195144,
+        0.653312417,
+        0.737171733
+      ],
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "median_seconds": 0.683734346,
+      "distinct_stdout": 1,
+      "stdout": [
+        "Tax cliff search: 25,000,001 adjacent pairs checked, 8 certified witnesses matched"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1074 @@
+Lean 4.35.0
+Ritsuryo.BasisEntry : Type
+Ritsuryo.BasisEntry.mk : Name → String → String → Ritsuryo.BasisEntry
+Ritsuryo.BasisEntry.mk.inj : ∀ {decl : Name} {law article : String} {decl_1 : Name} {law_1 article_1 : String}, { decl := decl, law := law, article := article } = { decl := decl_1, law := law_1, article := article_1 } → decl = decl_1 ∧ law = law_1 ∧ article = article_1
+Ritsuryo.BasisEntry.mk.injEq : ∀ (decl : Name) (law article : String) (decl_1 : Name) (law_1 article_1 : String), ({ decl := decl, law := law, article := article } = { decl := decl_1, law := law_1, article := article_1 }) = (decl = decl_1 ∧ law = law_1 ∧ article = article_1)
+Ritsuryo.BasisEntry.mk.sizeOf_spec : ∀ (decl : Name) (law article : String), sizeOf { decl := decl, law := law, article := article } = 1 + sizeOf decl + sizeOf law + sizeOf article
+Ritsuryo.Cli.Args : Type
+Ritsuryo.Cli.Args.flag : Ritsuryo.Cli.Args → String → Bool → Bool
+Ritsuryo.Cli.Args.get? : Ritsuryo.Cli.Args → String → Option Ritsuryo.Cli.Json
+Ritsuryo.Cli.Args.mk : Array (String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Args
+Ritsuryo.Cli.Args.mk.inj : ∀ {values values_1 : Array (String × Ritsuryo.Cli.Json)}, { values := values } = { values := values_1 } → values = values_1
+Ritsuryo.Cli.Args.mk.injEq : ∀ (values values_1 : Array (String × Ritsuryo.Cli.Json)), ({ values := values } = { values := values_1 }) = (values = values_1)
+Ritsuryo.Cli.Args.mk.sizeOf_spec : ∀ (values : Array (String × Ritsuryo.Cli.Json)), sizeOf { values := values } = 1 + sizeOf values
+Ritsuryo.Cli.Args.nat? : Ritsuryo.Cli.Args → String → Option Nat
+Ritsuryo.Cli.Args.str? : Ritsuryo.Cli.Args → String → Option String
+Ritsuryo.Cli.Args.strs? : Ritsuryo.Cli.Args → String → Option (List String)
+Ritsuryo.Cli.CliError : Type
+Ritsuryo.Cli.CliError.mk : UInt32 → String → Ritsuryo.Cli.CliError
+Ritsuryo.Cli.CliError.mk.inj : ∀ {code : UInt32} {message : String} {code_1 : UInt32} {message_1 : String}, { code := code, message := message } = { code := code_1, message := message_1 } → code = code_1 ∧ message = message_1
+Ritsuryo.Cli.CliError.mk.injEq : ∀ (code : UInt32) (message : String) (code_1 : UInt32) (message_1 : String), ({ code := code, message := message } = { code := code_1, message := message_1 }) = (code = code_1 ∧ message = message_1)
+Ritsuryo.Cli.CliError.mk.sizeOf_spec : ∀ (code : UInt32) (message : String), sizeOf { code := code, message := message } = 1 + sizeOf code + sizeOf message
+Ritsuryo.Cli.Command : Type
+Ritsuryo.Cli.Command.mk : String → String → List Ritsuryo.Cli.Subcommand → Ritsuryo.Cli.Command
+Ritsuryo.Cli.Command.mk.inj : ∀ {name help : String} {subcommands : List Ritsuryo.Cli.Subcommand} {name_1 help_1 : String} {subcommands_1 : List Ritsuryo.Cli.Subcommand}, { name := name, help := help, subcommands := subcommands } = { name := name_1, help := help_1, subcommands := subcommands_1 } → name = name_1 ∧ help = help_1 ∧ subcommands = subcommands_1
+Ritsuryo.Cli.Command.mk.injEq : ∀ (name help : String) (subcommands : List Ritsuryo.Cli.Subcommand) (name_1 help_1 : String) (subcommands_1 : List Ritsuryo.Cli.Subcommand), ({ name := name, help := help, subcommands := subcommands } = { name := name_1, help := help_1, subcommands := subcommands_1 }) = (name = name_1 ∧ help = help_1 ∧ subcommands = subcommands_1)
+Ritsuryo.Cli.Command.mk.sizeOf_spec : ∀ (name help : String) (subcommands : List Ritsuryo.Cli.Subcommand), sizeOf { name := name, help := help, subcommands := subcommands } = 1 + sizeOf name + sizeOf help + sizeOf subcommands
+Ritsuryo.Cli.Condition : Type
+Ritsuryo.Cli.Condition.holds : Ritsuryo.Cli.Condition → Ritsuryo.Cli.Subcommand → Ritsuryo.Cli.Args → Bool
+Ritsuryo.Cli.Condition.mk : String → List Ritsuryo.Cli.Json → Ritsuryo.Cli.Condition
+Ritsuryo.Cli.Condition.mk.inj : ∀ {param : String} {values : List Ritsuryo.Cli.Json} {param_1 : String} {values_1 : List Ritsuryo.Cli.Json}, { param := param, values := values } = { param := param_1, values := values_1 } → param = param_1 ∧ values = values_1
+Ritsuryo.Cli.Condition.mk.injEq : ∀ (param : String) (values : List Ritsuryo.Cli.Json) (param_1 : String) (values_1 : List Ritsuryo.Cli.Json), ({ param := param, values := values } = { param := param_1, values := values_1 }) = (param = param_1 ∧ values = values_1)
+Ritsuryo.Cli.Condition.mk.sizeOf_spec : ∀ (param : String) (values : List Ritsuryo.Cli.Json), sizeOf { param := param, values := values } = 1 + sizeOf param + sizeOf values
+Ritsuryo.Cli.Globals : Type
+Ritsuryo.Cli.Globals.mk : Ritsuryo.Cli.OutputFormat → Bool → Bool → Bool → Bool → Bool → Bool → Ritsuryo.Cli.Globals
+Ritsuryo.Cli.Globals.mk.inj : ∀ {output : Ritsuryo.Cli.OutputFormat} {outputGiven help noFileUri debug version describe : Bool} {output_1 : Ritsuryo.Cli.OutputFormat} {outputGiven_1 help_1 noFileUri_1 debug_1 version_1 describe_1 : Bool}, { output := output, outputGiven := outputGiven, help := help, noFileUri := noFileUri, debug := debug, version := version, describe := describe } = { output := output_1, outputGiven := outputGiven_1, help := help_1, noFileUri := noFileUri_1, debug := debug_1, version := version_1, describe := describe_1 } → output = output_1 ∧ outputGiven = outputGiven_1 ∧ help = help_1 ∧ noFileUri = noFileUri_1 ∧ debug = debug_1 ∧ version = version_1 ∧ describe = describe_1
+Ritsuryo.Cli.Globals.mk.injEq : ∀ (output : Ritsuryo.Cli.OutputFormat) (outputGiven help noFileUri debug version describe : Bool) (output_1 : Ritsuryo.Cli.OutputFormat) (outputGiven_1 help_1 noFileUri_1 debug_1 version_1 describe_1 : Bool), ({ output := output, outputGiven := outputGiven, help := help, noFileUri := noFileUri, debug := debug, version := version, describe := describe } = { output := output_1, outputGiven := outputGiven_1, help := help_1, noFileUri := noFileUri_1, debug := debug_1, version := version_1, describe := describe_1 }) = (output = output_1 ∧ outputGiven = outputGiven_1 ∧ help = help_1 ∧ noFileUri = noFileUri_1 ∧ debug = debug_1 ∧ version = version_1 ∧ describe = describe_1)
+Ritsuryo.Cli.Globals.mk.sizeOf_spec : ∀ (output : Ritsuryo.Cli.OutputFormat) (outputGiven help noFileUri debug version describe : Bool), sizeOf { output := output, outputGiven := outputGiven, help := help, noFileUri := noFileUri, debug := debug, version := version, describe := describe } = 1 + sizeOf output + sizeOf outputGiven + sizeOf help + sizeOf noFileUri + sizeOf debug + sizeOf version + sizeOf describe
+Ritsuryo.Cli.Invocation : Type
+Ritsuryo.Cli.Invocation.describe : Ritsuryo.Cli.Command → Ritsuryo.Cli.Subcommand → Ritsuryo.Cli.Invocation
+Ritsuryo.Cli.Invocation.describe.inj : ∀ {cmd : Ritsuryo.Cli.Command} {sub : Ritsuryo.Cli.Subcommand} {cmd_1 : Ritsuryo.Cli.Command} {sub_1 : Ritsuryo.Cli.Subcommand}, Ritsuryo.Cli.Invocation.describe cmd sub = Ritsuryo.Cli.Invocation.describe cmd_1 sub_1 → cmd = cmd_1 ∧ sub = sub_1
+Ritsuryo.Cli.Invocation.describe.injEq : ∀ (cmd : Ritsuryo.Cli.Command) (sub : Ritsuryo.Cli.Subcommand) (cmd_1 : Ritsuryo.Cli.Command) (sub_1 : Ritsuryo.Cli.Subcommand), (Ritsuryo.Cli.Invocation.describe cmd sub = Ritsuryo.Cli.Invocation.describe cmd_1 sub_1) = (cmd = cmd_1 ∧ sub = sub_1)
+Ritsuryo.Cli.Invocation.describe.sizeOf_spec : ∀ (cmd : Ritsuryo.Cli.Command) (sub : Ritsuryo.Cli.Subcommand), sizeOf (Ritsuryo.Cli.Invocation.describe cmd sub) = 1 + sizeOf cmd + sizeOf sub
+Ritsuryo.Cli.Invocation.help : List String → Ritsuryo.Cli.Invocation
+Ritsuryo.Cli.Invocation.help.inj : ∀ {path path_1 : List String}, Ritsuryo.Cli.Invocation.help path = Ritsuryo.Cli.Invocation.help path_1 → path = path_1
+Ritsuryo.Cli.Invocation.help.injEq : ∀ (path path_1 : List String), (Ritsuryo.Cli.Invocation.help path = Ritsuryo.Cli.Invocation.help path_1) = (path = path_1)
+Ritsuryo.Cli.Invocation.help.sizeOf_spec : ∀ (path : List String), sizeOf (Ritsuryo.Cli.Invocation.help path) = 1 + sizeOf path
+Ritsuryo.Cli.Invocation.run : Ritsuryo.Cli.Command → Ritsuryo.Cli.Subcommand → Ritsuryo.Cli.Args → Ritsuryo.Cli.Invocation
+Ritsuryo.Cli.Invocation.run.inj : ∀ {cmd : Ritsuryo.Cli.Command} {sub : Ritsuryo.Cli.Subcommand} {args : Ritsuryo.Cli.Args} {cmd_1 : Ritsuryo.Cli.Command} {sub_1 : Ritsuryo.Cli.Subcommand} {args_1 : Ritsuryo.Cli.Args}, Ritsuryo.Cli.Invocation.run cmd sub args = Ritsuryo.Cli.Invocation.run cmd_1 sub_1 args_1 → cmd = cmd_1 ∧ sub = sub_1 ∧ args = args_1
+Ritsuryo.Cli.Invocation.run.injEq : ∀ (cmd : Ritsuryo.Cli.Command) (sub : Ritsuryo.Cli.Subcommand) (args : Ritsuryo.Cli.Args) (cmd_1 : Ritsuryo.Cli.Command) (sub_1 : Ritsuryo.Cli.Subcommand) (args_1 : Ritsuryo.Cli.Args), (Ritsuryo.Cli.Invocation.run cmd sub args = Ritsuryo.Cli.Invocation.run cmd_1 sub_1 args_1) = (cmd = cmd_1 ∧ sub = sub_1 ∧ args = args_1)
+Ritsuryo.Cli.Invocation.run.sizeOf_spec : ∀ (cmd : Ritsuryo.Cli.Command) (sub : Ritsuryo.Cli.Subcommand) (args : Ritsuryo.Cli.Args), sizeOf (Ritsuryo.Cli.Invocation.run cmd sub args) = 1 + sizeOf cmd + sizeOf sub + sizeOf args
+Ritsuryo.Cli.Invocation.version : Ritsuryo.Cli.Invocation
+Ritsuryo.Cli.Invocation.version.sizeOf_spec : sizeOf Ritsuryo.Cli.Invocation.version = 1
+Ritsuryo.Cli.Json : Type
+Ritsuryo.Cli.Json.ParseM : Type → Type
+Ritsuryo.Cli.Json.Parser : Type
+Ritsuryo.Cli.Json.Parser.mk : Array Char → Nat → Ritsuryo.Cli.Json.Parser
+Ritsuryo.Cli.Json.Parser.mk.inj : ∀ {chars : Array Char} {pos : Nat} {chars_1 : Array Char} {pos_1 : Nat}, { chars := chars, pos := pos } = { chars := chars_1, pos := pos_1 } → chars = chars_1 ∧ pos = pos_1
+Ritsuryo.Cli.Json.Parser.mk.injEq : ∀ (chars : Array Char) (pos : Nat) (chars_1 : Array Char) (pos_1 : Nat), ({ chars := chars, pos := pos } = { chars := chars_1, pos := pos_1 }) = (chars = chars_1 ∧ pos = pos_1)
+Ritsuryo.Cli.Json.Parser.mk.sizeOf_spec : ∀ (chars : Array Char) (pos : Nat), sizeOf { chars := chars, pos := pos } = 1 + sizeOf chars + sizeOf pos
+Ritsuryo.Cli.Json.advance : Ritsuryo.Cli.Json.ParseM Unit
+Ritsuryo.Cli.Json.arr : Array Ritsuryo.Cli.Json → Ritsuryo.Cli.Json
+Ritsuryo.Cli.Json.arr.inj : ∀ {xs xs_1 : Array Ritsuryo.Cli.Json}, Ritsuryo.Cli.Json.arr xs = Ritsuryo.Cli.Json.arr xs_1 → xs = xs_1
+Ritsuryo.Cli.Json.arr.injEq : ∀ (xs xs_1 : Array Ritsuryo.Cli.Json), (Ritsuryo.Cli.Json.arr xs = Ritsuryo.Cli.Json.arr xs_1) = (xs = xs_1)
+Ritsuryo.Cli.Json.arr.sizeOf_spec : ∀ (xs : Array Ritsuryo.Cli.Json), sizeOf (Ritsuryo.Cli.Json.arr xs) = 1 + sizeOf xs
+Ritsuryo.Cli.Json.bool : Bool → Ritsuryo.Cli.Json
+Ritsuryo.Cli.Json.bool.inj : ∀ {b b_1 : Bool}, Ritsuryo.Cli.Json.bool b = Ritsuryo.Cli.Json.bool b_1 → b = b_1
+Ritsuryo.Cli.Json.bool.injEq : ∀ (b b_1 : Bool), (Ritsuryo.Cli.Json.bool b = Ritsuryo.Cli.Json.bool b_1) = (b = b_1)
+Ritsuryo.Cli.Json.bool.sizeOf_spec : ∀ (b : Bool), sizeOf (Ritsuryo.Cli.Json.bool b) = 1 + sizeOf b
+Ritsuryo.Cli.Json.brecOn.eq : ∀ {motive_1 : Ritsuryo.Cli.Json → Sort u} {motive_2 : Array Ritsuryo.Cli.Json → Sort u} {motive_3 : Array (String × Ritsuryo.Cli.Json) → Sort u} {motive_4 : List Ritsuryo.Cli.Json → Sort u} {motive_5 : List (String × Ritsuryo.Cli.Json) → Sort u} {motive_6 : String × Ritsuryo.Cli.Json → Sort u} (t : Ritsuryo.Cli.Json) (F_1 : (t : Ritsuryo.Cli.Json) → t.below → motive_1 t) (F_2 : (t : Array Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_1 t → motive_2 t) (F_3 : (t : Array (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_2 t → motive_3 t) (F_4 : (t : List Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_3 t → motive_4 t) (F_5 : (t : List (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_4 t → motive_5 t) (F_6 : (t : String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_5 t → motive_6 t), t.brecOn F_1 F_2 F_3 F_4 F_5 F_6 = F_1 t (Ritsuryo.Cli.Json.brecOn.go t F_1 F_2 F_3 F_4 F_5 F_6).2
+Ritsuryo.Cli.Json.brecOn.go : {motive_1 : Ritsuryo.Cli.Json → Sort u} → {motive_2 : Array Ritsuryo.Cli.Json → Sort u} → {motive_3 : Array (String × Ritsuryo.Cli.Json) → Sort u} → {motive_4 : List Ritsuryo.Cli.Json → Sort u} → {motive_5 : List (String × Ritsuryo.Cli.Json) → Sort u} → {motive_6 : String × Ritsuryo.Cli.Json → Sort u} → (t : Ritsuryo.Cli.Json) → ((t : Ritsuryo.Cli.Json) → t.below → motive_1 t) → ((t : Array Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_1 t → motive_2 t) → ((t : Array (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_2 t → motive_3 t) → ((t : List Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_3 t → motive_4 t) → ((t : List (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_4 t → motive_5 t) → ((t : String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_5 t → motive_6 t) → motive_1 t ×' t.below
+Ritsuryo.Cli.Json.brecOn_1.eq : ∀ {motive_1 : Ritsuryo.Cli.Json → Sort u} {motive_2 : Array Ritsuryo.Cli.Json → Sort u} {motive_3 : Array (String × Ritsuryo.Cli.Json) → Sort u} {motive_4 : List Ritsuryo.Cli.Json → Sort u} {motive_5 : List (String × Ritsuryo.Cli.Json) → Sort u} {motive_6 : String × Ritsuryo.Cli.Json → Sort u} (t : Array Ritsuryo.Cli.Json) (F_1 : (t : Ritsuryo.Cli.Json) → t.below → motive_1 t) (F_2 : (t : Array Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_1 t → motive_2 t) (F_3 : (t : Array (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_2 t → motive_3 t) (F_4 : (t : List Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_3 t → motive_4 t) (F_5 : (t : List (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_4 t → motive_5 t) (F_6 : (t : String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_5 t → motive_6 t), Ritsuryo.Cli.Json.brecOn_1 t F_1 F_2 F_3 F_4 F_5 F_6 = F_2 t (Ritsuryo.Cli.Json.brecOn_1.go t F_1 F_2 F_3 F_4 F_5 F_6).2
+Ritsuryo.Cli.Json.brecOn_1.go : {motive_1 : Ritsuryo.Cli.Json → Sort u} → {motive_2 : Array Ritsuryo.Cli.Json → Sort u} → {motive_3 : Array (String × Ritsuryo.Cli.Json) → Sort u} → {motive_4 : List Ritsuryo.Cli.Json → Sort u} → {motive_5 : List (String × Ritsuryo.Cli.Json) → Sort u} → {motive_6 : String × Ritsuryo.Cli.Json → Sort u} → (t : Array Ritsuryo.Cli.Json) → ((t : Ritsuryo.Cli.Json) → t.below → motive_1 t) → ((t : Array Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_1 t → motive_2 t) → ((t : Array (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_2 t → motive_3 t) → ((t : List Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_3 t → motive_4 t) → ((t : List (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_4 t → motive_5 t) → ((t : String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_5 t → motive_6 t) → motive_2 t ×' Ritsuryo.Cli.Json.below_1 t
+Ritsuryo.Cli.Json.brecOn_2.eq : ∀ {motive_1 : Ritsuryo.Cli.Json → Sort u} {motive_2 : Array Ritsuryo.Cli.Json → Sort u} {motive_3 : Array (String × Ritsuryo.Cli.Json) → Sort u} {motive_4 : List Ritsuryo.Cli.Json → Sort u} {motive_5 : List (String × Ritsuryo.Cli.Json) → Sort u} {motive_6 : String × Ritsuryo.Cli.Json → Sort u} (t : Array (String × Ritsuryo.Cli.Json)) (F_1 : (t : Ritsuryo.Cli.Json) → t.below → motive_1 t) (F_2 : (t : Array Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_1 t → motive_2 t) (F_3 : (t : Array (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_2 t → motive_3 t) (F_4 : (t : List Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_3 t → motive_4 t) (F_5 : (t : List (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_4 t → motive_5 t) (F_6 : (t : String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_5 t → motive_6 t), Ritsuryo.Cli.Json.brecOn_2 t F_1 F_2 F_3 F_4 F_5 F_6 = F_3 t (Ritsuryo.Cli.Json.brecOn_2.go t F_1 F_2 F_3 F_4 F_5 F_6).2
+Ritsuryo.Cli.Json.brecOn_2.go : {motive_1 : Ritsuryo.Cli.Json → Sort u} → {motive_2 : Array Ritsuryo.Cli.Json → Sort u} → {motive_3 : Array (String × Ritsuryo.Cli.Json) → Sort u} → {motive_4 : List Ritsuryo.Cli.Json → Sort u} → {motive_5 : List (String × Ritsuryo.Cli.Json) → Sort u} → {motive_6 : String × Ritsuryo.Cli.Json → Sort u} → (t : Array (String × Ritsuryo.Cli.Json)) → ((t : Ritsuryo.Cli.Json) → t.below → motive_1 t) → ((t : Array Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_1 t → motive_2 t) → ((t : Array (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_2 t → motive_3 t) → ((t : List Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_3 t → motive_4 t) → ((t : List (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_4 t → motive_5 t) → ((t : String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_5 t → motive_6 t) → motive_3 t ×' Ritsuryo.Cli.Json.below_2 t
+Ritsuryo.Cli.Json.brecOn_3.eq : ∀ {motive_1 : Ritsuryo.Cli.Json → Sort u} {motive_2 : Array Ritsuryo.Cli.Json → Sort u} {motive_3 : Array (String × Ritsuryo.Cli.Json) → Sort u} {motive_4 : List Ritsuryo.Cli.Json → Sort u} {motive_5 : List (String × Ritsuryo.Cli.Json) → Sort u} {motive_6 : String × Ritsuryo.Cli.Json → Sort u} (t : List Ritsuryo.Cli.Json) (F_1 : (t : Ritsuryo.Cli.Json) → t.below → motive_1 t) (F_2 : (t : Array Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_1 t → motive_2 t) (F_3 : (t : Array (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_2 t → motive_3 t) (F_4 : (t : List Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_3 t → motive_4 t) (F_5 : (t : List (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_4 t → motive_5 t) (F_6 : (t : String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_5 t → motive_6 t), Ritsuryo.Cli.Json.brecOn_3 t F_1 F_2 F_3 F_4 F_5 F_6 = F_4 t (Ritsuryo.Cli.Json.brecOn_3.go t F_1 F_2 F_3 F_4 F_5 F_6).2
+Ritsuryo.Cli.Json.brecOn_3.go : {motive_1 : Ritsuryo.Cli.Json → Sort u} → {motive_2 : Array Ritsuryo.Cli.Json → Sort u} → {motive_3 : Array (String × Ritsuryo.Cli.Json) → Sort u} → {motive_4 : List Ritsuryo.Cli.Json → Sort u} → {motive_5 : List (String × Ritsuryo.Cli.Json) → Sort u} → {motive_6 : String × Ritsuryo.Cli.Json → Sort u} → (t : List Ritsuryo.Cli.Json) → ((t : Ritsuryo.Cli.Json) → t.below → motive_1 t) → ((t : Array Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_1 t → motive_2 t) → ((t : Array (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_2 t → motive_3 t) → ((t : List Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_3 t → motive_4 t) → ((t : List (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_4 t → motive_5 t) → ((t : String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_5 t → motive_6 t) → motive_4 t ×' Ritsuryo.Cli.Json.below_3 t
+Ritsuryo.Cli.Json.brecOn_4.eq : ∀ {motive_1 : Ritsuryo.Cli.Json → Sort u} {motive_2 : Array Ritsuryo.Cli.Json → Sort u} {motive_3 : Array (String × Ritsuryo.Cli.Json) → Sort u} {motive_4 : List Ritsuryo.Cli.Json → Sort u} {motive_5 : List (String × Ritsuryo.Cli.Json) → Sort u} {motive_6 : String × Ritsuryo.Cli.Json → Sort u} (t : List (String × Ritsuryo.Cli.Json)) (F_1 : (t : Ritsuryo.Cli.Json) → t.below → motive_1 t) (F_2 : (t : Array Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_1 t → motive_2 t) (F_3 : (t : Array (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_2 t → motive_3 t) (F_4 : (t : List Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_3 t → motive_4 t) (F_5 : (t : List (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_4 t → motive_5 t) (F_6 : (t : String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_5 t → motive_6 t), Ritsuryo.Cli.Json.brecOn_4 t F_1 F_2 F_3 F_4 F_5 F_6 = F_5 t (Ritsuryo.Cli.Json.brecOn_4.go t F_1 F_2 F_3 F_4 F_5 F_6).2
+Ritsuryo.Cli.Json.brecOn_4.go : {motive_1 : Ritsuryo.Cli.Json → Sort u} → {motive_2 : Array Ritsuryo.Cli.Json → Sort u} → {motive_3 : Array (String × Ritsuryo.Cli.Json) → Sort u} → {motive_4 : List Ritsuryo.Cli.Json → Sort u} → {motive_5 : List (String × Ritsuryo.Cli.Json) → Sort u} → {motive_6 : String × Ritsuryo.Cli.Json → Sort u} → (t : List (String × Ritsuryo.Cli.Json)) → ((t : Ritsuryo.Cli.Json) → t.below → motive_1 t) → ((t : Array Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_1 t → motive_2 t) → ((t : Array (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_2 t → motive_3 t) → ((t : List Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_3 t → motive_4 t) → ((t : List (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_4 t → motive_5 t) → ((t : String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_5 t → motive_6 t) → motive_5 t ×' Ritsuryo.Cli.Json.below_4 t
+Ritsuryo.Cli.Json.brecOn_5.eq : ∀ {motive_1 : Ritsuryo.Cli.Json → Sort u} {motive_2 : Array Ritsuryo.Cli.Json → Sort u} {motive_3 : Array (String × Ritsuryo.Cli.Json) → Sort u} {motive_4 : List Ritsuryo.Cli.Json → Sort u} {motive_5 : List (String × Ritsuryo.Cli.Json) → Sort u} {motive_6 : String × Ritsuryo.Cli.Json → Sort u} (t : String × Ritsuryo.Cli.Json) (F_1 : (t : Ritsuryo.Cli.Json) → t.below → motive_1 t) (F_2 : (t : Array Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_1 t → motive_2 t) (F_3 : (t : Array (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_2 t → motive_3 t) (F_4 : (t : List Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_3 t → motive_4 t) (F_5 : (t : List (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_4 t → motive_5 t) (F_6 : (t : String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_5 t → motive_6 t), Ritsuryo.Cli.Json.brecOn_5 t F_1 F_2 F_3 F_4 F_5 F_6 = F_6 t (Ritsuryo.Cli.Json.brecOn_5.go t F_1 F_2 F_3 F_4 F_5 F_6).2
+Ritsuryo.Cli.Json.brecOn_5.go : {motive_1 : Ritsuryo.Cli.Json → Sort u} → {motive_2 : Array Ritsuryo.Cli.Json → Sort u} → {motive_3 : Array (String × Ritsuryo.Cli.Json) → Sort u} → {motive_4 : List Ritsuryo.Cli.Json → Sort u} → {motive_5 : List (String × Ritsuryo.Cli.Json) → Sort u} → {motive_6 : String × Ritsuryo.Cli.Json → Sort u} → (t : String × Ritsuryo.Cli.Json) → ((t : Ritsuryo.Cli.Json) → t.below → motive_1 t) → ((t : Array Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_1 t → motive_2 t) → ((t : Array (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_2 t → motive_3 t) → ((t : List Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_3 t → motive_4 t) → ((t : List (String × Ritsuryo.Cli.Json)) → Ritsuryo.Cli.Json.below_4 t → motive_5 t) → ((t : String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.below_5 t → motive_6 t) → motive_6 t ×' Ritsuryo.Cli.Json.below_5 t
+Ritsuryo.Cli.Json.escape : String → String
+Ritsuryo.Cli.Json.expect : Char → Ritsuryo.Cli.Json.ParseM Unit
+Ritsuryo.Cli.Json.expectWord : String → Ritsuryo.Cli.Json.ParseM Unit
+Ritsuryo.Cli.Json.get? : Ritsuryo.Cli.Json → String → Option Ritsuryo.Cli.Json
+Ritsuryo.Cli.Json.hex4 : Ritsuryo.Cli.Json.ParseM Nat
+Ritsuryo.Cli.Json.hexDigit : Nat → Char
+Ritsuryo.Cli.Json.hexValue : Char → Option Nat
+Ritsuryo.Cli.Json.isScalar : Ritsuryo.Cli.Json → Bool
+Ritsuryo.Cli.Json.maxDepth : Nat
+Ritsuryo.Cli.Json.null : Ritsuryo.Cli.Json
+Ritsuryo.Cli.Json.null.sizeOf_spec : sizeOf Ritsuryo.Cli.Json.null = 1
+Ritsuryo.Cli.Json.num : Int → Ritsuryo.Cli.Json
+Ritsuryo.Cli.Json.num.inj : ∀ {n n_1 : Int}, Ritsuryo.Cli.Json.num n = Ritsuryo.Cli.Json.num n_1 → n = n_1
+Ritsuryo.Cli.Json.num.injEq : ∀ (n n_1 : Int), (Ritsuryo.Cli.Json.num n = Ritsuryo.Cli.Json.num n_1) = (n = n_1)
+Ritsuryo.Cli.Json.num.sizeOf_spec : ∀ (n : Int), sizeOf (Ritsuryo.Cli.Json.num n) = 1 + sizeOf n
+Ritsuryo.Cli.Json.obj : Array (String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json
+Ritsuryo.Cli.Json.obj.inj : ∀ {fields fields_1 : Array (String × Ritsuryo.Cli.Json)}, Ritsuryo.Cli.Json.obj fields = Ritsuryo.Cli.Json.obj fields_1 → fields = fields_1
+Ritsuryo.Cli.Json.obj.injEq : ∀ (fields fields_1 : Array (String × Ritsuryo.Cli.Json)), (Ritsuryo.Cli.Json.obj fields = Ritsuryo.Cli.Json.obj fields_1) = (fields = fields_1)
+Ritsuryo.Cli.Json.obj.sizeOf_spec : ∀ (fields : Array (String × Ritsuryo.Cli.Json)), sizeOf (Ritsuryo.Cli.Json.obj fields) = 1 + sizeOf fields
+Ritsuryo.Cli.Json.parse : String → Except String Ritsuryo.Cli.Json
+Ritsuryo.Cli.Json.parseNumber : Ritsuryo.Cli.Json.ParseM Int
+Ritsuryo.Cli.Json.parseNumber.digits : Nat → Nat → Ritsuryo.Cli.Json.ParseM (Nat × Nat)
+Ritsuryo.Cli.Json.parseString : Ritsuryo.Cli.Json.ParseM String
+Ritsuryo.Cli.Json.parseString.loop : String → Ritsuryo.Cli.Json.ParseM String
+Ritsuryo.Cli.Json.parseValue : optParam Nat 0 → Ritsuryo.Cli.Json.ParseM Ritsuryo.Cli.Json
+Ritsuryo.Cli.Json.parseValue.fields : Nat → Array (String × Ritsuryo.Cli.Json) → Ritsuryo.Cli.Json.ParseM (Array (String × Ritsuryo.Cli.Json))
+Ritsuryo.Cli.Json.parseValue.items : Nat → Array Ritsuryo.Cli.Json → Ritsuryo.Cli.Json.ParseM (Array Ritsuryo.Cli.Json)
+Ritsuryo.Cli.Json.peek? : Ritsuryo.Cli.Json.ParseM (Option Char)
+Ritsuryo.Cli.Json.pretty : Ritsuryo.Cli.Json → optParam Nat 0 → String
+Ritsuryo.Cli.Json.scalarText : Ritsuryo.Cli.Json → String
+Ritsuryo.Cli.Json.skipWs : Ritsuryo.Cli.Json.ParseM Unit
+Ritsuryo.Cli.Json.str : String → Ritsuryo.Cli.Json
+Ritsuryo.Cli.Json.str.inj : ∀ {s s_1 : String}, Ritsuryo.Cli.Json.str s = Ritsuryo.Cli.Json.str s_1 → s = s_1
+Ritsuryo.Cli.Json.str.injEq : ∀ (s s_1 : String), (Ritsuryo.Cli.Json.str s = Ritsuryo.Cli.Json.str s_1) = (s = s_1)
+Ritsuryo.Cli.Json.str.sizeOf_spec : ∀ (s : String), sizeOf (Ritsuryo.Cli.Json.str s) = 1 + sizeOf s
+Ritsuryo.Cli.OutputFormat : Type
+Ritsuryo.Cli.OutputFormat.json : Ritsuryo.Cli.OutputFormat
+Ritsuryo.Cli.OutputFormat.json.sizeOf_spec : sizeOf Ritsuryo.Cli.OutputFormat.json = 1
+Ritsuryo.Cli.OutputFormat.table : Ritsuryo.Cli.OutputFormat
+Ritsuryo.Cli.OutputFormat.table.sizeOf_spec : sizeOf Ritsuryo.Cli.OutputFormat.table = 1
+Ritsuryo.Cli.OutputFormat.text : Ritsuryo.Cli.OutputFormat
+Ritsuryo.Cli.OutputFormat.text.sizeOf_spec : sizeOf Ritsuryo.Cli.OutputFormat.text = 1
+Ritsuryo.Cli.Param : Type
+Ritsuryo.Cli.Param.key : Ritsuryo.Cli.Param → String
+Ritsuryo.Cli.Param.mk : String → Ritsuryo.Cli.ParamType → String → Bool → Option Ritsuryo.Cli.Json → Nat → List Ritsuryo.Cli.Condition → Ritsuryo.Cli.Param
+Ritsuryo.Cli.Param.mk.inj : ∀ {name : String} {type : Ritsuryo.Cli.ParamType} {help : String} {required : Bool} {default : Option Ritsuryo.Cli.Json} {minimum : Nat} {appliesWhen : List Ritsuryo.Cli.Condition} {name_1 : String} {type_1 : Ritsuryo.Cli.ParamType} {help_1 : String} {required_1 : Bool} {default_1 : Option Ritsuryo.Cli.Json} {minimum_1 : Nat} {appliesWhen_1 : List Ritsuryo.Cli.Condition}, { name := name, type := type, help := help, required := required, default := default, minimum := minimum, appliesWhen := appliesWhen } = { name := name_1, type := type_1, help := help_1, required := required_1, default := default_1, minimum := minimum_1, appliesWhen := appliesWhen_1 } → name = name_1 ∧ type = type_1 ∧ help = help_1 ∧ required = required_1 ∧ default = default_1 ∧ minimum = minimum_1 ∧ appliesWhen = appliesWhen_1
+Ritsuryo.Cli.Param.mk.injEq : ∀ (name : String) (type : Ritsuryo.Cli.ParamType) (help : String) (required : Bool) (default : Option Ritsuryo.Cli.Json) (minimum : Nat) (appliesWhen : List Ritsuryo.Cli.Condition) (name_1 : String) (type_1 : Ritsuryo.Cli.ParamType) (help_1 : String) (required_1 : Bool) (default_1 : Option Ritsuryo.Cli.Json) (minimum_1 : Nat) (appliesWhen_1 : List Ritsuryo.Cli.Condition), ({ name := name, type := type, help := help, required := required, default := default, minimum := minimum, appliesWhen := appliesWhen } = { name := name_1, type := type_1, help := help_1, required := required_1, default := default_1, minimum := minimum_1, appliesWhen := appliesWhen_1 }) = (name = name_1 ∧ type = type_1 ∧ help = help_1 ∧ required = required_1 ∧ default = default_1 ∧ minimum = minimum_1 ∧ appliesWhen = appliesWhen_1)
+Ritsuryo.Cli.Param.mk.sizeOf_spec : ∀ (name : String) (type : Ritsuryo.Cli.ParamType) (help : String) (required : Bool) (default : Option Ritsuryo.Cli.Json) (minimum : Nat) (appliesWhen : List Ritsuryo.Cli.Condition), sizeOf { name := name, type := type, help := help, required := required, default := default, minimum := minimum, appliesWhen := appliesWhen } = 1 + sizeOf name + sizeOf type + sizeOf help + sizeOf required + sizeOf default + sizeOf minimum + sizeOf appliesWhen
+Ritsuryo.Cli.ParamType : Type
+Ritsuryo.Cli.ParamType.brecOn.eq : ∀ {motive_1 : Ritsuryo.Cli.ParamType → Sort u} {motive_2 : List (String × Ritsuryo.Cli.ParamType) → Sort u} {motive_3 : String × Ritsuryo.Cli.ParamType → Sort u} (t : Ritsuryo.Cli.ParamType) (F_1 : (t : Ritsuryo.Cli.ParamType) → t.below → motive_1 t) (F_2 : (t : List (String × Ritsuryo.Cli.ParamType)) → Ritsuryo.Cli.ParamType.below_1 t → motive_2 t) (F_3 : (t : String × Ritsuryo.Cli.ParamType) → Ritsuryo.Cli.ParamType.below_2 t → motive_3 t), t.brecOn F_1 F_2 F_3 = F_1 t (Ritsuryo.Cli.ParamType.brecOn.go t F_1 F_2 F_3).2
+Ritsuryo.Cli.ParamType.brecOn.go : {motive_1 : Ritsuryo.Cli.ParamType → Sort u} → {motive_2 : List (String × Ritsuryo.Cli.ParamType) → Sort u} → {motive_3 : String × Ritsuryo.Cli.ParamType → Sort u} → (t : Ritsuryo.Cli.ParamType) → ((t : Ritsuryo.Cli.ParamType) → t.below → motive_1 t) → ((t : List (String × Ritsuryo.Cli.ParamType)) → Ritsuryo.Cli.ParamType.below_1 t → motive_2 t) → ((t : String × Ritsuryo.Cli.ParamType) → Ritsuryo.Cli.ParamType.below_2 t → motive_3 t) → motive_1 t ×' t.below
+Ritsuryo.Cli.ParamType.brecOn_1.eq : ∀ {motive_1 : Ritsuryo.Cli.ParamType → Sort u} {motive_2 : List (String × Ritsuryo.Cli.ParamType) → Sort u} {motive_3 : String × Ritsuryo.Cli.ParamType → Sort u} (t : List (String × Ritsuryo.Cli.ParamType)) (F_1 : (t : Ritsuryo.Cli.ParamType) → t.below → motive_1 t) (F_2 : (t : List (String × Ritsuryo.Cli.ParamType)) → Ritsuryo.Cli.ParamType.below_1 t → motive_2 t) (F_3 : (t : String × Ritsuryo.Cli.ParamType) → Ritsuryo.Cli.ParamType.below_2 t → motive_3 t), Ritsuryo.Cli.ParamType.brecOn_1 t F_1 F_2 F_3 = F_2 t (Ritsuryo.Cli.ParamType.brecOn_1.go t F_1 F_2 F_3).2
+Ritsuryo.Cli.ParamType.brecOn_1.go : {motive_1 : Ritsuryo.Cli.ParamType → Sort u} → {motive_2 : List (String × Ritsuryo.Cli.ParamType) → Sort u} → {motive_3 : String × Ritsuryo.Cli.ParamType → Sort u} → (t : List (String × Ritsuryo.Cli.ParamType)) → ((t : Ritsuryo.Cli.ParamType) → t.below → motive_1 t) → ((t : List (String × Ritsuryo.Cli.ParamType)) → Ritsuryo.Cli.ParamType.below_1 t → motive_2 t) → ((t : String × Ritsuryo.Cli.ParamType) → Ritsuryo.Cli.ParamType.below_2 t → motive_3 t) → motive_2 t ×' Ritsuryo.Cli.ParamType.below_1 t
+Ritsuryo.Cli.ParamType.brecOn_2.eq : ∀ {motive_1 : Ritsuryo.Cli.ParamType → Sort u} {motive_2 : List (String × Ritsuryo.Cli.ParamType) → Sort u} {motive_3 : String × Ritsuryo.Cli.ParamType → Sort u} (t : String × Ritsuryo.Cli.ParamType) (F_1 : (t : Ritsuryo.Cli.ParamType) → t.below → motive_1 t) (F_2 : (t : List (String × Ritsuryo.Cli.ParamType)) → Ritsuryo.Cli.ParamType.below_1 t → motive_2 t) (F_3 : (t : String × Ritsuryo.Cli.ParamType) → Ritsuryo.Cli.ParamType.below_2 t → motive_3 t), Ritsuryo.Cli.ParamType.brecOn_2 t F_1 F_2 F_3 = F_3 t (Ritsuryo.Cli.ParamType.brecOn_2.go t F_1 F_2 F_3).2
+Ritsuryo.Cli.ParamType.brecOn_2.go : {motive_1 : Ritsuryo.Cli.ParamType → Sort u} → {motive_2 : List (String × Ritsuryo.Cli.ParamType) → Sort u} → {motive_3 : String × Ritsuryo.Cli.ParamType → Sort u} → (t : String × Ritsuryo.Cli.ParamType) → ((t : Ritsuryo.Cli.ParamType) → t.below → motive_1 t) → ((t : List (String × Ritsuryo.Cli.ParamType)) → Ritsuryo.Cli.ParamType.below_1 t → motive_2 t) → ((t : String × Ritsuryo.Cli.ParamType) → Ritsuryo.Cli.ParamType.below_2 t → motive_3 t) → motive_3 t ×' Ritsuryo.Cli.ParamType.below_2 t
+Ritsuryo.Cli.ParamType.date : Ritsuryo.Cli.ParamType
+Ritsuryo.Cli.ParamType.date.sizeOf_spec : sizeOf Ritsuryo.Cli.ParamType.date = 1
+Ritsuryo.Cli.ParamType.decimal : Ritsuryo.Cli.ParamType
+Ritsuryo.Cli.ParamType.decimal.sizeOf_spec : sizeOf Ritsuryo.Cli.ParamType.decimal = 1
+Ritsuryo.Cli.ParamType.enum : List String → Ritsuryo.Cli.ParamType
+Ritsuryo.Cli.ParamType.enum.inj : ∀ {values values_1 : List String}, Ritsuryo.Cli.ParamType.enum values = Ritsuryo.Cli.ParamType.enum values_1 → values = values_1
+Ritsuryo.Cli.ParamType.enum.injEq : ∀ (values values_1 : List String), (Ritsuryo.Cli.ParamType.enum values = Ritsuryo.Cli.ParamType.enum values_1) = (values = values_1)
+Ritsuryo.Cli.ParamType.enum.sizeOf_spec : ∀ (values : List String), sizeOf (Ritsuryo.Cli.ParamType.enum values) = 1 + sizeOf values
+Ritsuryo.Cli.ParamType.enumList : List String → Ritsuryo.Cli.ParamType
+Ritsuryo.Cli.ParamType.enumList.inj : ∀ {values values_1 : List String}, Ritsuryo.Cli.ParamType.enumList values = Ritsuryo.Cli.ParamType.enumList values_1 → values = values_1
+Ritsuryo.Cli.ParamType.enumList.injEq : ∀ (values values_1 : List String), (Ritsuryo.Cli.ParamType.enumList values = Ritsuryo.Cli.ParamType.enumList values_1) = (values = values_1)
+Ritsuryo.Cli.ParamType.enumList.sizeOf_spec : ∀ (values : List String), sizeOf (Ritsuryo.Cli.ParamType.enumList values) = 1 + sizeOf values
+Ritsuryo.Cli.ParamType.flag : Ritsuryo.Cli.ParamType
+Ritsuryo.Cli.ParamType.flag.sizeOf_spec : sizeOf Ritsuryo.Cli.ParamType.flag = 1
+Ritsuryo.Cli.ParamType.nat : Ritsuryo.Cli.ParamType
+Ritsuryo.Cli.ParamType.nat.sizeOf_spec : sizeOf Ritsuryo.Cli.ParamType.nat = 1
+Ritsuryo.Cli.ParamType.structList : List (String × Ritsuryo.Cli.ParamType) → Ritsuryo.Cli.ParamType
+Ritsuryo.Cli.ParamType.structList.inj : ∀ {fields fields_1 : List (String × Ritsuryo.Cli.ParamType)}, Ritsuryo.Cli.ParamType.structList fields = Ritsuryo.Cli.ParamType.structList fields_1 → fields = fields_1
+Ritsuryo.Cli.ParamType.structList.injEq : ∀ (fields fields_1 : List (String × Ritsuryo.Cli.ParamType)), (Ritsuryo.Cli.ParamType.structList fields = Ritsuryo.Cli.ParamType.structList fields_1) = (fields = fields_1)
+Ritsuryo.Cli.ParamType.structList.sizeOf_spec : ∀ (fields : List (String × Ritsuryo.Cli.ParamType)), sizeOf (Ritsuryo.Cli.ParamType.structList fields) = 1 + sizeOf fields
+Ritsuryo.Cli.RawArgs : Type
+Ritsuryo.Cli.RawArgs.mk : Ritsuryo.Cli.Globals → Array String → Array (String × List String) → Ritsuryo.Cli.RawArgs
+Ritsuryo.Cli.RawArgs.mk.inj : ∀ {globals : Ritsuryo.Cli.Globals} {positionals : Array String} {params : Array (String × List String)} {globals_1 : Ritsuryo.Cli.Globals} {positionals_1 : Array String} {params_1 : Array (String × List String)}, { globals := globals, positionals := positionals, params := params } = { globals := globals_1, positionals := positionals_1, params := params_1 } → globals = globals_1 ∧ positionals = positionals_1 ∧ params = params_1
+Ritsuryo.Cli.RawArgs.mk.injEq : ∀ (globals : Ritsuryo.Cli.Globals) (positionals : Array String) (params : Array (String × List String)) (globals_1 : Ritsuryo.Cli.Globals) (positionals_1 : Array String) (params_1 : Array (String × List String)), ({ globals := globals, positionals := positionals, params := params } = { globals := globals_1, positionals := positionals_1, params := params_1 }) = (globals = globals_1 ∧ positionals = positionals_1 ∧ params = params_1)
+Ritsuryo.Cli.RawArgs.mk.sizeOf_spec : ∀ (globals : Ritsuryo.Cli.Globals) (positionals : Array String) (params : Array (String × List String)), sizeOf { globals := globals, positionals := positionals, params := params } = 1 + sizeOf globals + sizeOf positionals + sizeOf params
+Ritsuryo.Cli.ReadContext : Type
+Ritsuryo.Cli.ReadContext.mk : Option (IO.Ref Bool) → Bool → Ritsuryo.Cli.ReadContext
+Ritsuryo.Cli.ReadContext.mk.inj : ∀ {stdinUsed : Option (IO.Ref Bool)} {noFileUri : Bool} {stdinUsed_1 : Option (IO.Ref Bool)} {noFileUri_1 : Bool}, { stdinUsed := stdinUsed, noFileUri := noFileUri } = { stdinUsed := stdinUsed_1, noFileUri := noFileUri_1 } → stdinUsed = stdinUsed_1 ∧ noFileUri = noFileUri_1
+Ritsuryo.Cli.ReadContext.mk.injEq : ∀ (stdinUsed : Option (IO.Ref Bool)) (noFileUri : Bool) (stdinUsed_1 : Option (IO.Ref Bool)) (noFileUri_1 : Bool), ({ stdinUsed := stdinUsed, noFileUri := noFileUri } = { stdinUsed := stdinUsed_1, noFileUri := noFileUri_1 }) = (stdinUsed = stdinUsed_1 ∧ noFileUri = noFileUri_1)
+Ritsuryo.Cli.ReadContext.mk.sizeOf_spec : ∀ (stdinUsed : Option (IO.Ref Bool)) (noFileUri : Bool), sizeOf { stdinUsed := stdinUsed, noFileUri := noFileUri } = 1 + sizeOf stdinUsed + sizeOf noFileUri
+Ritsuryo.Cli.Subcommand : Type
+Ritsuryo.Cli.Subcommand.mk : String → String → List Ritsuryo.Cli.Param → List (List String) → Ritsuryo.Cli.Json → (Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json) → Ritsuryo.Cli.Subcommand
+Ritsuryo.Cli.Subcommand.mk.inj : ∀ {name help : String} {params : List Ritsuryo.Cli.Param} {oneOf : List (List String)} {outputSkeleton : Ritsuryo.Cli.Json} {run : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json} {name_1 help_1 : String} {params_1 : List Ritsuryo.Cli.Param} {oneOf_1 : List (List String)} {outputSkeleton_1 : Ritsuryo.Cli.Json} {run_1 : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json}, { name := name, help := help, params := params, oneOf := oneOf, outputSkeleton := outputSkeleton, run := run } = { name := name_1, help := help_1, params := params_1, oneOf := oneOf_1, outputSkeleton := outputSkeleton_1, run := run_1 } → name = name_1 ∧ help = help_1 ∧ params = params_1 ∧ oneOf = oneOf_1 ∧ outputSkeleton = outputSkeleton_1 ∧ run = run_1
+Ritsuryo.Cli.Subcommand.mk.injEq : ∀ (name help : String) (params : List Ritsuryo.Cli.Param) (oneOf : List (List String)) (outputSkeleton : Ritsuryo.Cli.Json) (run : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json) (name_1 help_1 : String) (params_1 : List Ritsuryo.Cli.Param) (oneOf_1 : List (List String)) (outputSkeleton_1 : Ritsuryo.Cli.Json) (run_1 : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json), ({ name := name, help := help, params := params, oneOf := oneOf, outputSkeleton := outputSkeleton, run := run } = { name := name_1, help := help_1, params := params_1, oneOf := oneOf_1, outputSkeleton := outputSkeleton_1, run := run_1 }) = (name = name_1 ∧ help = help_1 ∧ params = params_1 ∧ oneOf = oneOf_1 ∧ outputSkeleton = outputSkeleton_1 ∧ run = run_1)
+Ritsuryo.Cli.Subcommand.mk.sizeOf_spec : ∀ (name help : String) (params : List Ritsuryo.Cli.Param) (oneOf : List (List String)) (outputSkeleton : Ritsuryo.Cli.Json) (run : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json), sizeOf { name := name, help := help, params := params, oneOf := oneOf, outputSkeleton := outputSkeleton, run := run } = 1 + sizeOf name + sizeOf help + sizeOf params + sizeOf oneOf + sizeOf outputSkeleton
+Ritsuryo.Cli.ageBasis : List (String × String)
+Ritsuryo.Cli.applyRollover : Ritsuryo.Period.RolloverRule → Ritsuryo.Date → Except Ritsuryo.Cli.CliError (Ritsuryo.Date × Ritsuryo.Cli.Json)
+Ritsuryo.Cli.basisJson : List (String × String) → Ritsuryo.Cli.Json
+Ritsuryo.Cli.bindParams : Ritsuryo.Cli.Subcommand → Ritsuryo.Cli.RawArgs → IO (Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Args)
+Ritsuryo.Cli.calendarAssumptions : List Ritsuryo.Date → List String
+Ritsuryo.Cli.center : String → Nat → String
+Ritsuryo.Cli.charWidth : Char → Nat
+Ritsuryo.Cli.checkApplies : Ritsuryo.Cli.Subcommand → Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Unit
+Ritsuryo.Cli.checkField : Ritsuryo.Cli.ParamType → Ritsuryo.Cli.Json → Option Ritsuryo.Cli.Json
+Ritsuryo.Cli.checkHoliday : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.checkValue : Ritsuryo.Cli.Param → Ritsuryo.Cli.Json → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.columnsOf : Array Ritsuryo.Cli.Json → Option (List String)
+Ritsuryo.Cli.commandHelp : Ritsuryo.Cli.Command → String
+Ritsuryo.Cli.commands : List Ritsuryo.Cli.Command
+Ritsuryo.Cli.computeAge : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.computeCourtDeadline : Ritsuryo.Period.CourtPeriod → String → Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.computeDelinquencyTax : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.computeExpiry : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.computeIncomeTax : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.computeInheritanceTax : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.computeInterestTax : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.computeInvoiceTax : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.computePenaltyTax : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.computeRollover : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.computeStatutoryShares : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.consumptionTaxCommand : Ritsuryo.Cli.Command
+Ritsuryo.Cli.courtDeadlineSubcommand : Ritsuryo.Period.CourtPeriod → String → String → String → String → Ritsuryo.Cli.Subcommand
+Ritsuryo.Cli.dateArg : Ritsuryo.Cli.Args → String → Except Ritsuryo.Cli.CliError Ritsuryo.Date
+Ritsuryo.Cli.dateJson : Ritsuryo.Date → Ritsuryo.Cli.Json
+Ritsuryo.Cli.dateText : Ritsuryo.Date → String
+Ritsuryo.Cli.deadlineCommand : Ritsuryo.Cli.Command
+Ritsuryo.Cli.defaultHolidayClasses : List Ritsuryo.Period.HolidayClass
+Ritsuryo.Cli.defaultHolidayClassesJson : Ritsuryo.Cli.Json
+Ritsuryo.Cli.defenseLaw : String
+Ritsuryo.Cli.delinquencyTaxCommand : Ritsuryo.Cli.Command
+Ritsuryo.Cli.describeParam : Ritsuryo.Cli.Param → Ritsuryo.Cli.Json
+Ritsuryo.Cli.describeParamType : Ritsuryo.Cli.ParamType → Ritsuryo.Cli.Json
+Ritsuryo.Cli.describeParamType.eq_def : ∀ (x : Ritsuryo.Cli.ParamType), Ritsuryo.Cli.describeParamType x = match x with | Ritsuryo.Cli.ParamType.date => Ritsuryo.Cli.Json.obj #[("Kind", Ritsuryo.Cli.Json.str "date"), ("Format", Ritsuryo.Cli.Json.str "YYYY-MM-DD")] | Ritsuryo.Cli.ParamType.nat => Ritsuryo.Cli.Json.obj #[("Kind", Ritsuryo.Cli.Json.str "natural")] | Ritsuryo.Cli.ParamType.flag => Ritsuryo.Cli.Json.obj #[("Kind", Ritsuryo.Cli.Json.str "boolean")] | Ritsuryo.Cli.ParamType.decimal => Ritsuryo.Cli.Json.obj #[("Kind", Ritsuryo.Cli.Json.str "decimal"), ("MaxFractionalDigits", Ritsuryo.Cli.Json.num 1)] | Ritsuryo.Cli.ParamType.enum vs => Ritsuryo.Cli.Json.obj #[("Kind", Ritsuryo.Cli.Json.str "enum"), ("Values", Ritsuryo.Cli.Json.arr (Array.map Ritsuryo.Cli.Json.str vs.toArray))] | Ritsuryo.Cli.ParamType.enumList vs => Ritsuryo.Cli.Json.obj #[("Kind", Ritsuryo.Cli.Json.str "enum-list"), ("Values", Ritsuryo.Cli.Json.arr (Array.map Ritsuryo.Cli.Json.str vs.toArray))] | Ritsuryo.Cli.ParamType.structList fields => Ritsuryo.Cli.Json.obj #[("Kind", Ritsuryo.Cli.Json.str "structure-list"), ("Fields", Ritsuryo.Cli.Json.arr (Array.map (fun f => Ritsuryo.Cli.Json.obj #[("Name", Ritsuryo.Cli.Json.str f.val.fst), ("Type", Ritsuryo.Cli.describeParamType f.val.snd)]) fields.attach.toArray))]
+Ritsuryo.Cli.describeSubcommand : Ritsuryo.Cli.Command → Ritsuryo.Cli.Subcommand → Ritsuryo.Cli.Json
+Ritsuryo.Cli.displayWidth : String → Nat
+Ritsuryo.Cli.domainError : String → Ritsuryo.Cli.CliError
+Ritsuryo.Cli.envelope : Ritsuryo.Cli.Json → Ritsuryo.Cli.Json → List (String × String) → List String → Ritsuryo.Cli.Json → Ritsuryo.Cli.Json
+Ritsuryo.Cli.envelopeSkeleton : Ritsuryo.Cli.Json → Ritsuryo.Cli.Json → optParam Ritsuryo.Cli.Json (Ritsuryo.Cli.Json.obj #[]) → Ritsuryo.Cli.Json
+Ritsuryo.Cli.expiryInYearRange : Ritsuryo.Period.Expiry → Except Ritsuryo.Cli.CliError Ritsuryo.Period.Expiry
+Ritsuryo.Cli.fileSizeLimit : Nat
+Ritsuryo.Cli.fractionText : Nat → Nat → String
+Ritsuryo.Cli.frame : String → List String → Nat → List String
+Ritsuryo.Cli.fromCli : Ritsuryo.Cli.Param → List String → optParam Ritsuryo.Cli.ReadContext { } → IO (Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json)
+Ritsuryo.Cli.getAttainmentDate : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.getIncomeTaxReturnDeadline : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.gregorianStart : Ritsuryo.Date
+Ritsuryo.Cli.heirAssumptions : List String
+Ritsuryo.Cli.heirKindName : Ritsuryo.Tax.Inheritance.HeirKind → String
+Ritsuryo.Cli.heirParams : List Ritsuryo.Cli.Param
+Ritsuryo.Cli.heirsOf : Ritsuryo.Cli.Args → Ritsuryo.Tax.Inheritance.Heirs
+Ritsuryo.Cli.helpTarget : List Ritsuryo.Cli.Command → List String → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Invocation
+Ritsuryo.Cli.holidayClassName : Ritsuryo.Holiday.HolidayBasis → String
+Ritsuryo.Cli.holidayClassValues : List String
+Ritsuryo.Cli.holidayClassesOf : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError (List Ritsuryo.Period.HolidayClass)
+Ritsuryo.Cli.holidayDataJson : Ritsuryo.Cli.Json
+Ritsuryo.Cli.holidayDataSkeleton : Ritsuryo.Cli.Json
+Ritsuryo.Cli.holidayEntry : Int → Ritsuryo.Holiday.Entry → Array (String × Ritsuryo.Cli.Json) × String × String
+Ritsuryo.Cli.inYearRange : String → Ritsuryo.Date → Except Ritsuryo.Cli.CliError Ritsuryo.Date
+Ritsuryo.Cli.incomeLine : Nat → Nat → Nat → Ritsuryo.Cli.Json
+Ritsuryo.Cli.incomeLineSkeleton : Ritsuryo.Cli.Json
+Ritsuryo.Cli.incomeTaxCommand : Ritsuryo.Cli.Command
+Ritsuryo.Cli.inheritanceTaxCommand : Ritsuryo.Cli.Command
+Ritsuryo.Cli.interestTaxCommand : Ritsuryo.Cli.Command
+Ritsuryo.Cli.isDigits : String → Bool
+Ritsuryo.Cli.isOption : String → Bool
+Ritsuryo.Cli.itemsArg : Ritsuryo.Cli.Args → String → Array Ritsuryo.Cli.Json
+Ritsuryo.Cli.lengthOf : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError (String × Ritsuryo.Period.Length)
+Ritsuryo.Cli.listHolidays : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.Json
+Ritsuryo.Cli.maxYear : Int
+Ritsuryo.Cli.minYear : Int
+Ritsuryo.Cli.natArg : Ritsuryo.Cli.Args → String → Nat
+Ritsuryo.Cli.nationalHolidayAssumption : String
+Ritsuryo.Cli.optDateJson : Option Ritsuryo.Date → Ritsuryo.Cli.Json
+Ritsuryo.Cli.optInYearRange : String → Option Ritsuryo.Date → Except Ritsuryo.Cli.CliError (Option Ritsuryo.Date)
+Ritsuryo.Cli.otherError : String → Ritsuryo.Cli.CliError
+Ritsuryo.Cli.pad2 : Nat → String
+Ritsuryo.Cli.padRight : String → Nat → String
+Ritsuryo.Cli.parse : List Ritsuryo.Cli.Command → List String → IO (Except Ritsuryo.Cli.CliError (Ritsuryo.Cli.Globals × Ritsuryo.Cli.Invocation))
+Ritsuryo.Cli.parseDate : String → Option Ritsuryo.Date
+Ritsuryo.Cli.parseShorthand : String → Option Ritsuryo.Cli.Json
+Ritsuryo.Cli.parseTenths : String → Option Nat
+Ritsuryo.Cli.pascalCase : String → String
+Ritsuryo.Cli.penaltyTaxCommand : Ritsuryo.Cli.Command
+Ritsuryo.Cli.periodCommands : List Ritsuryo.Cli.Command
+Ritsuryo.Cli.rateName : Ritsuryo.Tax.Consumption.Rate → String
+Ritsuryo.Cli.ratesDataJson : List (Int × Nat) → Ritsuryo.Cli.Json
+Ritsuryo.Cli.ratesDataSkeleton : Ritsuryo.Cli.Json
+Ritsuryo.Cli.ratesFor : List (Int × Nat) → Int → Nat → Except Ritsuryo.Cli.CliError (Int → Nat)
+Ritsuryo.Cli.ratesParam : Ritsuryo.Cli.Param
+Ritsuryo.Cli.ratesSource : String
+Ritsuryo.Cli.ratesTable : Ritsuryo.Cli.Args → Except Ritsuryo.Cli.CliError (List (Int × Nat))
+Ritsuryo.Cli.readBounded : IO.FS.Stream → optParam ByteArray ByteArray.empty → IO ByteArray
+Ritsuryo.Cli.readText : String → IO.FS.Stream → IO String
+Ritsuryo.Cli.readValue : String → optParam Ritsuryo.Cli.ReadContext { } → IO (Except Ritsuryo.Cli.CliError String)
+Ritsuryo.Cli.reconstructionLaw : String
+Ritsuryo.Cli.renderTable : String → Ritsuryo.Cli.Json → String
+Ritsuryo.Cli.renderText : Ritsuryo.Cli.Json → String
+Ritsuryo.Cli.rolledOverSkeleton : Ritsuryo.Cli.Json
+Ritsuryo.Cli.rolloverParams : Bool → List Ritsuryo.Cli.Param
+Ritsuryo.Cli.rolloverRuleOf : Ritsuryo.Cli.Args → String → Except Ritsuryo.Cli.CliError (Option Ritsuryo.Period.RolloverRule)
+Ritsuryo.Cli.rolloverRuleValues : List String
+Ritsuryo.Cli.ruleAssumptions : Ritsuryo.Period.RolloverRule → List String
+Ritsuryo.Cli.ruleBasis : Ritsuryo.Period.RolloverRule → List (String × String)
+Ritsuryo.Cli.sameScalar : Ritsuryo.Cli.Json → Ritsuryo.Cli.Json → Bool
+Ritsuryo.Cli.scan : List String → Ritsuryo.Cli.RawArgs → Except Ritsuryo.Cli.CliError Ritsuryo.Cli.RawArgs
+Ritsuryo.Cli.schemaVersion : String
+Ritsuryo.Cli.segmentSkeleton : Ritsuryo.Cli.Json
+Ritsuryo.Cli.segmentsJson : Ritsuryo.Tax.Delinquency.Result → Ritsuryo.Cli.Json
+Ritsuryo.Cli.skippedDay : Ritsuryo.Period.RolloverRule → Ritsuryo.Date → Ritsuryo.Cli.Json
+Ritsuryo.Cli.splitProvision : String → String × String
+Ritsuryo.Cli.subcommandHelp : Ritsuryo.Cli.Command → Ritsuryo.Cli.Subcommand → String
+Ritsuryo.Cli.synopsisOf : Ritsuryo.Cli.Param → String
+Ritsuryo.Cli.tableLines : String → Ritsuryo.Cli.Json → optParam Nat 0 → List String
+Ritsuryo.Cli.taxCommands : List Ritsuryo.Cli.Command
+Ritsuryo.Cli.taxLengthOf : Ritsuryo.Period.Length → Option Ritsuryo.Period.TaxLength
+Ritsuryo.Cli.tenthsPercent : Nat → String
+Ritsuryo.Cli.textLines : Option String → Ritsuryo.Cli.Json → List String
+Ritsuryo.Cli.topHelp : List Ritsuryo.Cli.Command → String
+Ritsuryo.Cli.typeName : Ritsuryo.Cli.ParamType → String
+Ritsuryo.Cli.usageError : String → Ritsuryo.Cli.CliError
+Ritsuryo.Cli.validDateFormat : String → Bool
+Ritsuryo.Cli.validDecimal : String → Bool
+Ritsuryo.Cli.yearText : Int → String
+Ritsuryo.Date : Type
+Ritsuryo.Date.IsLeapYearSpec : Int → Prop
+Ritsuryo.Date.Lt : Ritsuryo.Date → Ritsuryo.Date → Prop
+Ritsuryo.Date.Valid : Ritsuryo.Date → Prop
+Ritsuryo.Date.addDaysNaive : Ritsuryo.Date → Nat → Ritsuryo.Date
+Ritsuryo.Date.addDaysNaive.eq_def : ∀ (d : Ritsuryo.Date) (x : Nat), d.addDaysNaive x = match x with | 0 => d | n.succ => d.nextDate.addDaysNaive n
+Ritsuryo.Date.addDaysNaive_eq_ofDays : ∀ (d : Ritsuryo.Date), d.Valid → ∀ (n : Nat), d.addDaysNaive n = Ritsuryo.Date.ofDays (d.toDays + ↑n)
+Ritsuryo.Date.addDaysNaive_toDays : ∀ (d : Ritsuryo.Date), d.Valid → ∀ (n : Nat), (d.addDaysNaive n).toDays = d.toDays + ↑n ∧ (d.addDaysNaive n).Valid
+Ritsuryo.Date.cal1_ofDays_toDays : ∀ (d : Ritsuryo.Date), d.Valid → Ritsuryo.Date.ofDays d.toDays = d
+Ritsuryo.Date.cal2_toDays_ofDays : ∀ (z : Int), (Ritsuryo.Date.ofDays z).toDays = z ∧ (Ritsuryo.Date.ofDays z).Valid
+Ritsuryo.Date.cal3_lt_iff : ∀ (a b : Ritsuryo.Date), a.Valid → b.Valid → (a < b ↔ a.toDays < b.toDays)
+Ritsuryo.Date.cal4_nextDate : ∀ (d : Ritsuryo.Date), d.Valid → d.nextDate = Ritsuryo.Date.ofDays (d.toDays + 1) ∧ d.nextDate.Valid
+Ritsuryo.Date.cal5_weekday : ∀ (d : Ritsuryo.Date), d.Valid → d.weekday = Ritsuryo.Weekday.ofIndex ((d.toDays + 4) % 7).toNat ∧ d.nextDate.weekday = d.weekday.next
+Ritsuryo.Date.cal6_daysInMonth : ∀ (ym : Ritsuryo.YearMonth), 1 ≤ ym.month → ym.month ≤ 12 → ym.next.firstDay.toDays - ym.firstDay.toDays = ↑ym.daysInMonth ∧ (ym.month = 2 → (ym.daysInMonth = 29 ↔ Ritsuryo.Date.IsLeapYearSpec ym.year))
+Ritsuryo.Date.centOf : Int → Int
+Ritsuryo.Date.daysInMonth : Int → Nat → Nat
+Ritsuryo.Date.daysInMonth_ge : ∀ (y : Int) (m : Nat), 1 ≤ m → m ≤ 12 → 28 ≤ Ritsuryo.Date.daysInMonth y m ∧ Ritsuryo.Date.daysInMonth y m ≤ 31
+Ritsuryo.Date.decomp_bounds : ∀ (doe : Int), 0 ≤ doe → doe ≤ 146096 → (0 ≤ Ritsuryo.Date.centOf doe ∧ Ritsuryo.Date.centOf doe ≤ 3) ∧ (0 ≤ Ritsuryo.Date.quadOf doe ∧ Ritsuryo.Date.quadOf doe ≤ 24) ∧ (0 ≤ Ritsuryo.Date.yrOf doe ∧ Ritsuryo.Date.yrOf doe ≤ 3) ∧ 0 ≤ doe - (36524 * Ritsuryo.Date.centOf doe + 1461 * Ritsuryo.Date.quadOf doe + 365 * Ritsuryo.Date.yrOf doe) ∧ (doe - (36524 * Ritsuryo.Date.centOf doe + 1461 * Ritsuryo.Date.quadOf doe + 365 * Ritsuryo.Date.yrOf doe) ≤ 364 ∨ doe - (36524 * Ritsuryo.Date.centOf doe + 1461 * Ritsuryo.Date.quadOf doe + 365 * Ritsuryo.Date.yrOf doe) = 365 ∧ Ritsuryo.Date.yrOf doe = 3 ∧ (Ritsuryo.Date.quadOf doe ≠ 24 ∨ Ritsuryo.Date.centOf doe = 3))
+Ritsuryo.Date.firstDay_ofIndex_add : ∀ (k : Int) (n : Nat), (Ritsuryo.YearMonth.ofIndex k).firstDay.toDays + 28 * ↑n ≤ (Ritsuryo.YearMonth.ofIndex (k + ↑n)).firstDay.toDays
+Ritsuryo.Date.firstDay_ofIndex_lt : ∀ (i j : Int), i < j → (Ritsuryo.YearMonth.ofIndex i).firstDay.toDays + ↑(Ritsuryo.YearMonth.ofIndex i).daysInMonth ≤ (Ritsuryo.YearMonth.ofIndex j).firstDay.toDays
+Ritsuryo.Date.firstDay_ofIndex_succ : ∀ (k : Int), (Ritsuryo.YearMonth.ofIndex (k + 1)).firstDay.toDays = (Ritsuryo.YearMonth.ofIndex k).firstDay.toDays + ↑(Ritsuryo.YearMonth.ofIndex k).daysInMonth
+Ritsuryo.Date.isLeapYear : Int → Bool
+Ritsuryo.Date.isLeapYear_iff : ∀ (y : Int), Ritsuryo.Date.isLeapYear y = true ↔ y % 4 = 0 ∧ (y % 100 ≠ 0 ∨ y % 400 = 0)
+Ritsuryo.Date.isLeapYear_iff_spec : ∀ (y : Int), Ritsuryo.Date.isLeapYear y = true ↔ Ritsuryo.Date.IsLeapYearSpec y
+Ritsuryo.Date.lastDay_valid : ∀ (ym : Ritsuryo.YearMonth), 1 ≤ ym.month → ym.month ≤ 12 → ym.lastDay.Valid
+Ritsuryo.Date.lt_of_toDays_lt : ∀ (a b : Ritsuryo.Date), a.Valid → b.Valid → a < b → a.toDays < b.toDays
+Ritsuryo.Date.marchMonth : Nat → Int
+Ritsuryo.Date.marchMonth_inv : ∀ (y mp : Int), 0 ≤ mp → mp ≤ 11 → (1 ≤ if mp < 10 then mp + 3 else mp - 9) ∧ (if mp < 10 then mp + 3 else mp - 9) ≤ 12 ∧ Ritsuryo.Date.marchMonth (if mp < 10 then mp + 3 else mp - 9).toNat = mp ∧ ((if mp < 10 then mp + 3 else mp - 9).toNat ≤ 2 ↔ ¬mp < 10) ∧ (mp ≠ 11 → Ritsuryo.Date.monthStart (mp + 1) - Ritsuryo.Date.monthStart mp = ↑(Ritsuryo.Date.daysInMonth y (if mp < 10 then mp + 3 else mp - 9).toNat)) ∧ (mp = 11 → Ritsuryo.Date.monthStart mp = 337 ∧ Ritsuryo.Date.daysInMonth y (if mp < 10 then mp + 3 else mp - 9).toNat = if Ritsuryo.Date.isLeapYear y = true then 29 else 28) ∧ Ritsuryo.Date.monthStart mp = (153 * mp + 2) / 5
+Ritsuryo.Date.marchYear : Ritsuryo.Date → Int
+Ritsuryo.Date.marchYearStart : Int → Int
+Ritsuryo.Date.marchYearStart_succ : ∀ (y : Int), Ritsuryo.Date.marchYearStart (y + 1) = Ritsuryo.Date.marchYearStart y + 365 + if Ritsuryo.Date.isLeapYear (y + 1) = true then 1 else 0
+Ritsuryo.Date.mk : Int → Nat → Nat → Ritsuryo.Date
+Ritsuryo.Date.mk.inj : ∀ {year : Int} {month day : Nat} {year_1 : Int} {month_1 day_1 : Nat}, { year := year, month := month, day := day } = { year := year_1, month := month_1, day := day_1 } → year = year_1 ∧ month = month_1 ∧ day = day_1
+Ritsuryo.Date.mk.injEq : ∀ (year : Int) (month day : Nat) (year_1 : Int) (month_1 day_1 : Nat), ({ year := year, month := month, day := day } = { year := year_1, month := month_1, day := day_1 }) = (year = year_1 ∧ month = month_1 ∧ day = day_1)
+Ritsuryo.Date.mk.sizeOf_spec : ∀ (year : Int) (month day : Nat), sizeOf { year := year, month := month, day := day } = 1 + sizeOf year + sizeOf month + sizeOf day
+Ritsuryo.Date.monthOf : Int → Int
+Ritsuryo.Date.monthOf_monthStart : ∀ (mp k : Int), 0 ≤ k → k < Ritsuryo.Date.monthStart (mp + 1) - Ritsuryo.Date.monthStart mp → Ritsuryo.Date.monthOf (Ritsuryo.Date.monthStart mp + k) = mp
+Ritsuryo.Date.monthOf_spec : ∀ (doy : Int), 0 ≤ doy → doy ≤ 365 → 0 ≤ Ritsuryo.Date.monthOf doy ∧ Ritsuryo.Date.monthOf doy ≤ 11 ∧ Ritsuryo.Date.monthStart (Ritsuryo.Date.monthOf doy) ≤ doy ∧ doy < Ritsuryo.Date.monthStart (Ritsuryo.Date.monthOf doy + 1)
+Ritsuryo.Date.monthStart : Int → Int
+Ritsuryo.Date.nextDate : Ritsuryo.Date → Ritsuryo.Date
+Ritsuryo.Date.nextDate_eq_ofDays : ∀ (d : Ritsuryo.Date), d.Valid → d.nextDate = Ritsuryo.Date.ofDays (d.toDays + 1)
+Ritsuryo.Date.ofDays : Int → Ritsuryo.Date
+Ritsuryo.Date.ofDays_eq : ∀ (z era yoe doy : Int), (z + 719468) / 146097 = era → (z + 719468) % 146097 = Ritsuryo.Date.yearStart yoe + doy → Ritsuryo.Date.yoeOf (Ritsuryo.Date.yearStart yoe + doy) = yoe → Ritsuryo.Date.ofDays z = { year := era * 400 + yoe + if Ritsuryo.Date.monthOf doy < 10 then 0 else 1, month := (if Ritsuryo.Date.monthOf doy < 10 then Ritsuryo.Date.monthOf doy + 3 else Ritsuryo.Date.monthOf doy - 9).toNat, day := (doy - Ritsuryo.Date.monthStart (Ritsuryo.Date.monthOf doy) + 1).toNat }
+Ritsuryo.Date.ofDays_toDays : ∀ (d : Ritsuryo.Date), d.Valid → Ritsuryo.Date.ofDays d.toDays = d
+Ritsuryo.Date.prevDate : Ritsuryo.Date → Ritsuryo.Date
+Ritsuryo.Date.prevDate_eq_ofDays : ∀ (d : Ritsuryo.Date), d.Valid → d.prevDate = Ritsuryo.Date.ofDays (d.toDays - 1)
+Ritsuryo.Date.quadOf : Int → Int
+Ritsuryo.Date.toDays : Ritsuryo.Date → Int
+Ritsuryo.Date.toDays_day : ∀ (d : Ritsuryo.Date), d.toDays = { year := d.year, month := d.month, day := 1 }.toDays + ↑d.day - 1
+Ritsuryo.Date.toDays_firstDay_next : ∀ (ym : Ritsuryo.YearMonth), 1 ≤ ym.month → ym.month ≤ 12 → ym.next.firstDay.toDays = ym.firstDay.toDays + ↑ym.daysInMonth
+Ritsuryo.Date.toDays_inj : ∀ (a b : Ritsuryo.Date), a.Valid → b.Valid → a.toDays = b.toDays → a = b
+Ritsuryo.Date.toDays_lastDay : ∀ (ym : Ritsuryo.YearMonth), ym.lastDay.toDays = ym.firstDay.toDays + ↑ym.daysInMonth - 1
+Ritsuryo.Date.toDays_lastDay_next : ∀ (ym : Ritsuryo.YearMonth), 1 ≤ ym.month → ym.month ≤ 12 → ym.lastDay.toDays + 1 = ym.next.firstDay.toDays
+Ritsuryo.Date.toDays_lt_iff : ∀ (a b : Ritsuryo.Date), a.Valid → b.Valid → (a < b ↔ a.toDays < b.toDays)
+Ritsuryo.Date.toDays_newYear_succ : ∀ (y : Int), { year := y + 1, month := 1, day := 1 }.toDays - { year := y, month := 1, day := 1 }.toDays = if Ritsuryo.Date.isLeapYear y = true then 366 else 365
+Ritsuryo.Date.toDays_nextDate : ∀ (d : Ritsuryo.Date), d.Valid → d.nextDate.toDays = d.toDays + 1 ∧ d.nextDate.Valid
+Ritsuryo.Date.toDays_ofDays : ∀ (z : Int), (Ritsuryo.Date.ofDays z).toDays = z ∧ (Ritsuryo.Date.ofDays z).Valid
+Ritsuryo.Date.toDays_prevDate : ∀ (d : Ritsuryo.Date), d.Valid → d.prevDate.toDays = d.toDays - 1 ∧ d.prevDate.Valid
+Ritsuryo.Date.valid_month : ∀ (d : Ritsuryo.Date), d.Valid → 0 ≤ Ritsuryo.Date.marchMonth d.month ∧ Ritsuryo.Date.marchMonth d.month ≤ 11 ∧ (if Ritsuryo.Date.marchMonth d.month < 10 then Ritsuryo.Date.marchMonth d.month + 3 else Ritsuryo.Date.marchMonth d.month - 9) = ↑d.month ∧ (Ritsuryo.Date.marchMonth d.month < 10 ↔ 3 ≤ d.month) ∧ Ritsuryo.Date.monthOf (Ritsuryo.Date.monthStart (Ritsuryo.Date.marchMonth d.month) + ↑d.day - 1) = Ritsuryo.Date.marchMonth d.month ∧ 0 ≤ Ritsuryo.Date.monthStart (Ritsuryo.Date.marchMonth d.month) + ↑d.day - 1 ∧ (Ritsuryo.Date.monthStart (Ritsuryo.Date.marchMonth d.month) + ↑d.day - 1 ≤ 364 ∨ Ritsuryo.Date.monthStart (Ritsuryo.Date.marchMonth d.month) + ↑d.day - 1 = 365 ∧ d.month = 2 ∧ Ritsuryo.Date.isLeapYear d.year = true)
+Ritsuryo.Date.valid_of_le : ∀ (ym : Ritsuryo.YearMonth), 1 ≤ ym.month → ym.month ≤ 12 → ∀ (day : Nat), 1 ≤ day → day ≤ ym.daysInMonth → { year := ym.year, month := ym.month, day := day }.Valid
+Ritsuryo.Date.weekday : Ritsuryo.Date → Ritsuryo.Weekday
+Ritsuryo.Date.weekday_eq : ∀ (d : Ritsuryo.Date), d.weekday = Ritsuryo.Weekday.ofIndex ((d.toDays + 4) % 7).toNat
+Ritsuryo.Date.weekday_nextDate : ∀ (d : Ritsuryo.Date), d.Valid → d.nextDate.weekday = d.weekday.next
+Ritsuryo.Date.yearMonth : Ritsuryo.Date → Ritsuryo.YearMonth
+Ritsuryo.Date.yearStart : Int → Int
+Ritsuryo.Date.yearStart_decomp : ∀ (c q r : Int), 0 ≤ q ∧ q ≤ 24 → 0 ≤ r ∧ r ≤ 3 → Ritsuryo.Date.yearStart (100 * c + 4 * q + r) = 36524 * c + 1461 * q + 365 * r
+Ritsuryo.Date.yoeOf : Int → Int
+Ritsuryo.Date.yoeOf_spec : ∀ (doe : Int), 0 ≤ doe → doe ≤ 146096 → 0 ≤ Ritsuryo.Date.yoeOf doe ∧ Ritsuryo.Date.yoeOf doe ≤ 399 ∧ Ritsuryo.Date.yearStart (Ritsuryo.Date.yoeOf doe) ≤ doe ∧ (doe - Ritsuryo.Date.yearStart (Ritsuryo.Date.yoeOf doe) ≤ 364 ∨ doe - Ritsuryo.Date.yearStart (Ritsuryo.Date.yoeOf doe) = 365 ∧ Ritsuryo.Date.yoeOf doe % 4 = 3 ∧ (Ritsuryo.Date.yoeOf doe % 100 ≠ 99 ∨ Ritsuryo.Date.yoeOf doe = 399))
+Ritsuryo.Date.yoeOf_yearStart : ∀ (yoe doy : Int), 0 ≤ yoe → yoe ≤ 399 → 0 ≤ doy → doy ≤ 364 ∨ doy = 365 ∧ yoe % 4 = 3 ∧ (yoe % 100 ≠ 99 ∨ yoe = 399) → Ritsuryo.Date.yoeOf (Ritsuryo.Date.yearStart yoe + doy) = yoe
+Ritsuryo.Date.yrOf : Int → Int
+Ritsuryo.Experiments.BasicDeduction2025.addition : Nat → Nat
+Ritsuryo.Experiments.BasicDeduction2025.certified_jumps : List.map (fun x => (Ritsuryo.Experiments.BasicDeduction2025.tax x 0, Ritsuryo.Experiments.BasicDeduction2025.tax (x + 1) 0)) [1320000, 3360000, 4890000, 6550000, 23500000, 24000000, 24500000, 25000000] = [(18500, 22000), (150500, 170500), (414500, 424500), (756500, 766500), (6372000, 6412000), (6612000, 6676000), (6876000, 6940000), (7140000, 7204000)]
+Ritsuryo.Experiments.BasicDeduction2025.certified_reversals : ∀ (x : Nat), x ∈ [1320000, 3360000, 4890000, 6550000, 23500000, 24000000, 24500000, 25000000] → Ritsuryo.Experiments.BasicDeduction2025.net (x + 1) 0 < Ritsuryo.Experiments.BasicDeduction2025.net x 0
+Ritsuryo.Experiments.BasicDeduction2025.first_cliff_recovered : Ritsuryo.Experiments.BasicDeduction2025.net 1323650 0 = Ritsuryo.Experiments.BasicDeduction2025.net 1320000 0
+Ritsuryo.Experiments.BasicDeduction2025.first_cliff_recovery : ∀ (delta : Nat), 1 ≤ delta → delta < 3650 → Ritsuryo.Experiments.BasicDeduction2025.net (1320000 + delta) 0 < Ritsuryo.Experiments.BasicDeduction2025.net 1320000 0
+Ritsuryo.Experiments.BasicDeduction2025.largeJump : Nat → Bool
+Ritsuryo.Experiments.BasicDeduction2025.largeJump_sound : ∀ (income : Nat), Ritsuryo.Experiments.BasicDeduction2025.largeJump income = true → Ritsuryo.Experiments.BasicDeduction2025.net (income + 1) 0 < Ritsuryo.Experiments.BasicDeduction2025.net income 0
+Ritsuryo.Experiments.BasicDeduction2025.net : Nat → Nat → Int
+Ritsuryo.Experiments.BasicDeduction2025.ordinary : Nat → Nat
+Ritsuryo.Experiments.BasicDeduction2025.spec : Nat → Nat
+Ritsuryo.Experiments.BasicDeduction2025.spec_eq_table : ∀ (income : Nat), Ritsuryo.Experiments.BasicDeduction2025.spec income = Ritsuryo.Experiments.BasicDeduction2025.table income
+Ritsuryo.Experiments.BasicDeduction2025.table : Nat → Nat
+Ritsuryo.Experiments.BasicDeduction2025.tax : Nat → Nat → Nat
+Ritsuryo.Experiments.BasicDeduction2025.tax_eq_table : ∀ (income otherDeductions : Nat), Ritsuryo.Experiments.BasicDeduction2025.tax income otherDeductions = Ritsuryo.Tax.Income.taxOn (income - (Ritsuryo.Experiments.BasicDeduction2025.table income + otherDeductions))
+Ritsuryo.Experiments.LegalText.containsText : List Nat → List Nat → Bool
+Ritsuryo.Experiments.LegalText.fishBase : String
+Ritsuryo.Experiments.LegalText.fishBaseTokens : List Nat
+Ritsuryo.Experiments.LegalText.fishExpectedTokens : List Nat
+Ritsuryo.Experiments.LegalText.fishInner : String
+Ritsuryo.Experiments.LegalText.fishInnerNeedleTokens : List Nat
+Ritsuryo.Experiments.LegalText.fishInnerQuoteTokens : List Nat
+Ritsuryo.Experiments.LegalText.fishInnerReplacementTokens : List Nat
+Ritsuryo.Experiments.LegalText.fishInnerTokens : List Nat
+Ritsuryo.Experiments.LegalText.fishIntermediate : List Nat
+Ritsuryo.Experiments.LegalText.fishOuter105 : String
+Ritsuryo.Experiments.LegalText.fishOuter105Tokens : List Nat
+Ritsuryo.Experiments.LegalText.fishOuter92 : String
+Ritsuryo.Experiments.LegalText.fishOuter92Tokens : List Nat
+Ritsuryo.Experiments.LegalText.fishOuterNeedleTokens : List Nat
+Ritsuryo.Experiments.LegalText.fishOuterQuoteTokens : List Nat
+Ritsuryo.Experiments.LegalText.fishOuterReplacementTokens : List Nat
+Ritsuryo.Experiments.LegalText.fish_final_text : Ritsuryo.Experiments.LegalText.replaceOrKeep Ritsuryo.Experiments.LegalText.fishIntermediate Ritsuryo.Experiments.LegalText.fishOuterNeedleTokens Ritsuryo.Experiments.LegalText.fishOuterReplacementTokens = Ritsuryo.Experiments.LegalText.fishExpectedTokens
+Ritsuryo.Experiments.LegalText.fish_intermediate_required : Ritsuryo.Experiments.LegalText.replaceChecked Ritsuryo.Experiments.LegalText.fishBaseTokens Ritsuryo.Experiments.LegalText.fishOuterNeedleTokens Ritsuryo.Experiments.LegalText.fishOuterReplacementTokens = none ∧ (Ritsuryo.Experiments.LegalText.replaceChecked Ritsuryo.Experiments.LegalText.fishIntermediate Ritsuryo.Experiments.LegalText.fishOuterNeedleTokens Ritsuryo.Experiments.LegalText.fishOuterReplacementTokens).isSome = true
+Ritsuryo.Experiments.LegalText.fish_outer_quotes_verified : Ritsuryo.Experiments.LegalText.containsText Ritsuryo.Experiments.LegalText.fishOuter92Tokens Ritsuryo.Experiments.LegalText.fishOuterQuoteTokens = true ∧ Ritsuryo.Experiments.LegalText.containsText Ritsuryo.Experiments.LegalText.fishOuter105Tokens Ritsuryo.Experiments.LegalText.fishOuterQuoteTokens = true ∧ Ritsuryo.Experiments.LegalText.containsText Ritsuryo.Experiments.LegalText.fishInnerTokens Ritsuryo.Experiments.LegalText.fishInnerQuoteTokens = true
+Ritsuryo.Experiments.LegalText.fish_rewrites_do_not_commute : Ritsuryo.Experiments.LegalText.replaceOrKeep (Ritsuryo.Experiments.LegalText.replaceOrKeep Ritsuryo.Experiments.LegalText.fishBaseTokens Ritsuryo.Experiments.LegalText.fishInnerNeedleTokens Ritsuryo.Experiments.LegalText.fishInnerReplacementTokens) Ritsuryo.Experiments.LegalText.fishOuterNeedleTokens Ritsuryo.Experiments.LegalText.fishOuterReplacementTokens ≠ Ritsuryo.Experiments.LegalText.replaceOrKeep (Ritsuryo.Experiments.LegalText.replaceOrKeep Ritsuryo.Experiments.LegalText.fishBaseTokens Ritsuryo.Experiments.LegalText.fishOuterNeedleTokens Ritsuryo.Experiments.LegalText.fishOuterReplacementTokens) Ritsuryo.Experiments.LegalText.fishInnerNeedleTokens Ritsuryo.Experiments.LegalText.fishInnerReplacementTokens
+Ritsuryo.Experiments.LegalText.immigrationAfter : String
+Ritsuryo.Experiments.LegalText.immigrationAfterTokens : List Nat
+Ritsuryo.Experiments.LegalText.immigrationBefore : String
+Ritsuryo.Experiments.LegalText.immigrationBeforeTokens : List Nat
+Ritsuryo.Experiments.LegalText.immigrationNeedleTokens : List Nat
+Ritsuryo.Experiments.LegalText.immigrationQuoteTokens : List Nat
+Ritsuryo.Experiments.LegalText.immigrationReadAs : String
+Ritsuryo.Experiments.LegalText.immigrationReadAsTokens : List Nat
+Ritsuryo.Experiments.LegalText.immigrationReplacementTokens : List Nat
+Ritsuryo.Experiments.LegalText.immigration_after_missing : Ritsuryo.Experiments.LegalText.replaceChecked Ritsuryo.Experiments.LegalText.immigrationAfterTokens Ritsuryo.Experiments.LegalText.immigrationNeedleTokens Ritsuryo.Experiments.LegalText.immigrationReplacementTokens = none
+Ritsuryo.Experiments.LegalText.immigration_before_matches : (Ritsuryo.Experiments.LegalText.replaceChecked Ritsuryo.Experiments.LegalText.immigrationBeforeTokens Ritsuryo.Experiments.LegalText.immigrationNeedleTokens Ritsuryo.Experiments.LegalText.immigrationReplacementTokens).isSome = true
+Ritsuryo.Experiments.LegalText.immigration_change_is_spelling : Ritsuryo.Experiments.LegalText.replaceOrKeep Ritsuryo.Experiments.LegalText.immigrationBeforeTokens Ritsuryo.Experiments.LegalText.kanjiButTokens Ritsuryo.Experiments.LegalText.kanaButTokens = Ritsuryo.Experiments.LegalText.immigrationAfterTokens
+Ritsuryo.Experiments.LegalText.immigration_normalized_matches : (Ritsuryo.Experiments.LegalText.replaceChecked Ritsuryo.Experiments.LegalText.immigrationAfterTokens (Ritsuryo.Experiments.LegalText.replaceOrKeep Ritsuryo.Experiments.LegalText.immigrationNeedleTokens Ritsuryo.Experiments.LegalText.kanjiButTokens Ritsuryo.Experiments.LegalText.kanaButTokens) Ritsuryo.Experiments.LegalText.immigrationReplacementTokens).isSome = true
+Ritsuryo.Experiments.LegalText.immigration_quote_verified : Ritsuryo.Experiments.LegalText.containsText Ritsuryo.Experiments.LegalText.immigrationReadAsTokens Ritsuryo.Experiments.LegalText.immigrationQuoteTokens = true
+Ritsuryo.Experiments.LegalText.kanaButTokens : List Nat
+Ritsuryo.Experiments.LegalText.kanjiButTokens : List Nat
+Ritsuryo.Experiments.LegalText.replaceChecked : List Nat → List Nat → List Nat → Option (List Nat)
+Ritsuryo.Experiments.LegalText.replaceOrKeep : List Nat → List Nat → List Nat → List Nat
+Ritsuryo.Holiday.CitizensSpec : (Int → Bool) → Int → Prop
+Ritsuryo.Holiday.Data.byYear : List (List Ritsuryo.Holiday.Entry)
+Ritsuryo.Holiday.Data.firstYear : Int
+Ritsuryo.Holiday.Data.lastModified : String
+Ritsuryo.Holiday.Data.lastYear : Int
+Ritsuryo.Holiday.Data.rowCount : Nat
+Ritsuryo.Holiday.Data.sha256 : String
+Ritsuryo.Holiday.Data.source : String
+Ritsuryo.Holiday.Data.y1955 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1956 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1957 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1958 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1959 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1960 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1961 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1962 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1963 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1964 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1965 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1966 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1967 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1968 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1969 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1970 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1971 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1972 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1973 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1974 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1975 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1976 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1977 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1978 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1979 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1980 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1981 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1982 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1983 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1984 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1985 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1986 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1987 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1988 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1989 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1990 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1991 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1992 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1993 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1994 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1995 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1996 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1997 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1998 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y1999 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2000 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2001 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2002 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2003 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2004 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2005 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2006 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2007 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2008 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2009 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2010 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2011 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2012 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2013 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2014 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2015 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2016 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2017 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2018 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2019 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2020 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2021 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2022 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2023 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2024 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2025 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2026 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Data.y2027 : List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.DayRule : Type
+Ritsuryo.Holiday.DayRule.equinox : Nat → Ritsuryo.Holiday.DayRule
+Ritsuryo.Holiday.DayRule.equinox.inj : ∀ {month month_1 : Nat}, Ritsuryo.Holiday.DayRule.equinox month = Ritsuryo.Holiday.DayRule.equinox month_1 → month = month_1
+Ritsuryo.Holiday.DayRule.equinox.injEq : ∀ (month month_1 : Nat), (Ritsuryo.Holiday.DayRule.equinox month = Ritsuryo.Holiday.DayRule.equinox month_1) = (month = month_1)
+Ritsuryo.Holiday.DayRule.equinox.sizeOf_spec : ∀ (month : Nat), sizeOf (Ritsuryo.Holiday.DayRule.equinox month) = 1 + sizeOf month
+Ritsuryo.Holiday.DayRule.fixed : Nat → Nat → Ritsuryo.Holiday.DayRule
+Ritsuryo.Holiday.DayRule.fixed.inj : ∀ {month day month_1 day_1 : Nat}, Ritsuryo.Holiday.DayRule.fixed month day = Ritsuryo.Holiday.DayRule.fixed month_1 day_1 → month = month_1 ∧ day = day_1
+Ritsuryo.Holiday.DayRule.fixed.injEq : ∀ (month day month_1 day_1 : Nat), (Ritsuryo.Holiday.DayRule.fixed month day = Ritsuryo.Holiday.DayRule.fixed month_1 day_1) = (month = month_1 ∧ day = day_1)
+Ritsuryo.Holiday.DayRule.fixed.sizeOf_spec : ∀ (month day : Nat), sizeOf (Ritsuryo.Holiday.DayRule.fixed month day) = 1 + sizeOf month + sizeOf day
+Ritsuryo.Holiday.DayRule.nthMonday : Nat → Nat → Ritsuryo.Holiday.DayRule
+Ritsuryo.Holiday.DayRule.nthMonday.inj : ∀ {month n month_1 n_1 : Nat}, Ritsuryo.Holiday.DayRule.nthMonday month n = Ritsuryo.Holiday.DayRule.nthMonday month_1 n_1 → month = month_1 ∧ n = n_1
+Ritsuryo.Holiday.DayRule.nthMonday.injEq : ∀ (month n month_1 n_1 : Nat), (Ritsuryo.Holiday.DayRule.nthMonday month n = Ritsuryo.Holiday.DayRule.nthMonday month_1 n_1) = (month = month_1 ∧ n = n_1)
+Ritsuryo.Holiday.DayRule.nthMonday.sizeOf_spec : ∀ (month n : Nat), sizeOf (Ritsuryo.Holiday.DayRule.nthMonday month n) = 1 + sizeOf month + sizeOf n
+Ritsuryo.Holiday.Entry : Type
+Ritsuryo.Holiday.Entry.mk : Nat → Nat → String → Ritsuryo.Holiday.EntryKind → Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.Entry.mk.inj : ∀ {month day : Nat} {name : String} {kind : Ritsuryo.Holiday.EntryKind} {month_1 day_1 : Nat} {name_1 : String} {kind_1 : Ritsuryo.Holiday.EntryKind}, { month := month, day := day, name := name, kind := kind } = { month := month_1, day := day_1, name := name_1, kind := kind_1 } → month = month_1 ∧ day = day_1 ∧ name = name_1 ∧ kind = kind_1
+Ritsuryo.Holiday.Entry.mk.injEq : ∀ (month day : Nat) (name : String) (kind : Ritsuryo.Holiday.EntryKind) (month_1 day_1 : Nat) (name_1 : String) (kind_1 : Ritsuryo.Holiday.EntryKind), ({ month := month, day := day, name := name, kind := kind } = { month := month_1, day := day_1, name := name_1, kind := kind_1 }) = (month = month_1 ∧ day = day_1 ∧ name = name_1 ∧ kind = kind_1)
+Ritsuryo.Holiday.Entry.mk.sizeOf_spec : ∀ (month day : Nat) (name : String) (kind : Ritsuryo.Holiday.EntryKind), sizeOf { month := month, day := day, name := name, kind := kind } = 1 + sizeOf month + sizeOf day + sizeOf name + sizeOf kind
+Ritsuryo.Holiday.EntryKind : Type
+Ritsuryo.Holiday.EntryKind.national : Ritsuryo.Holiday.EntryKind
+Ritsuryo.Holiday.EntryKind.national.sizeOf_spec : sizeOf Ritsuryo.Holiday.EntryKind.national = 1
+Ritsuryo.Holiday.EntryKind.ofNat_ctorIdx : ∀ (x : Ritsuryo.Holiday.EntryKind), Ritsuryo.Holiday.EntryKind.ofNat x.ctorIdx = x
+Ritsuryo.Holiday.EntryKind.rest : Ritsuryo.Holiday.EntryKind
+Ritsuryo.Holiday.EntryKind.rest.sizeOf_spec : sizeOf Ritsuryo.Holiday.EntryKind.rest = 1
+Ritsuryo.Holiday.EntryKind.specialLaw : Ritsuryo.Holiday.EntryKind
+Ritsuryo.Holiday.EntryKind.specialLaw.sizeOf_spec : sizeOf Ritsuryo.Holiday.EntryKind.specialLaw = 1
+Ritsuryo.Holiday.EntryKind.treatedAsNational : Ritsuryo.Holiday.EntryKind
+Ritsuryo.Holiday.EntryKind.treatedAsNational.sizeOf_spec : sizeOf Ritsuryo.Holiday.EntryKind.treatedAsNational = 1
+Ritsuryo.Holiday.HolidayBasis : Type
+Ritsuryo.Holiday.HolidayBasis.article2 : Ritsuryo.Holiday.HolidayBasis
+Ritsuryo.Holiday.HolidayBasis.article2.sizeOf_spec : sizeOf Ritsuryo.Holiday.HolidayBasis.article2 = 1
+Ritsuryo.Holiday.HolidayBasis.citizens : Ritsuryo.Holiday.HolidayBasis
+Ritsuryo.Holiday.HolidayBasis.citizens.sizeOf_spec : sizeOf Ritsuryo.Holiday.HolidayBasis.citizens = 1
+Ritsuryo.Holiday.HolidayBasis.olympic : Ritsuryo.Holiday.HolidayBasis
+Ritsuryo.Holiday.HolidayBasis.olympic.sizeOf_spec : sizeOf Ritsuryo.Holiday.HolidayBasis.olympic = 1
+Ritsuryo.Holiday.HolidayBasis.provision : Ritsuryo.Holiday.HolidayBasis → String × String
+Ritsuryo.Holiday.HolidayBasis.special : String → Ritsuryo.Holiday.HolidayBasis
+Ritsuryo.Holiday.HolidayBasis.special.inj : ∀ {law law_1 : String}, Ritsuryo.Holiday.HolidayBasis.special law = Ritsuryo.Holiday.HolidayBasis.special law_1 → law = law_1
+Ritsuryo.Holiday.HolidayBasis.special.injEq : ∀ (law law_1 : String), (Ritsuryo.Holiday.HolidayBasis.special law = Ritsuryo.Holiday.HolidayBasis.special law_1) = (law = law_1)
+Ritsuryo.Holiday.HolidayBasis.special.sizeOf_spec : ∀ (law : String), sizeOf (Ritsuryo.Holiday.HolidayBasis.special law) = 1 + sizeOf law
+Ritsuryo.Holiday.HolidayBasis.substitute : Ritsuryo.Holiday.HolidayBasis
+Ritsuryo.Holiday.HolidayBasis.substitute.sizeOf_spec : sizeOf Ritsuryo.Holiday.HolidayBasis.substitute = 1
+Ritsuryo.Holiday.Rule : Type
+Ritsuryo.Holiday.Rule.mk : String → Int → Int → Ritsuryo.Holiday.DayRule → Ritsuryo.Holiday.Rule
+Ritsuryo.Holiday.Rule.mk.inj : ∀ {name : String} {firstYear lastYear : Int} {day : Ritsuryo.Holiday.DayRule} {name_1 : String} {firstYear_1 lastYear_1 : Int} {day_1 : Ritsuryo.Holiday.DayRule}, { name := name, firstYear := firstYear, lastYear := lastYear, day := day } = { name := name_1, firstYear := firstYear_1, lastYear := lastYear_1, day := day_1 } → name = name_1 ∧ firstYear = firstYear_1 ∧ lastYear = lastYear_1 ∧ day = day_1
+Ritsuryo.Holiday.Rule.mk.injEq : ∀ (name : String) (firstYear lastYear : Int) (day : Ritsuryo.Holiday.DayRule) (name_1 : String) (firstYear_1 lastYear_1 : Int) (day_1 : Ritsuryo.Holiday.DayRule), ({ name := name, firstYear := firstYear, lastYear := lastYear, day := day } = { name := name_1, firstYear := firstYear_1, lastYear := lastYear_1, day := day_1 }) = (name = name_1 ∧ firstYear = firstYear_1 ∧ lastYear = lastYear_1 ∧ day = day_1)
+Ritsuryo.Holiday.Rule.mk.sizeOf_spec : ∀ (name : String) (firstYear lastYear : Int) (day : Ritsuryo.Holiday.DayRule), sizeOf { name := name, firstYear := firstYear, lastYear := lastYear, day := day } = 1 + sizeOf name + sizeOf firstYear + sizeOf lastYear + sizeOf day
+Ritsuryo.Holiday.SubstituteSpec : (Int → Bool) → Int → Prop
+Ritsuryo.Holiday.article2Days : Int → List (Nat × Nat)
+Ritsuryo.Holiday.basisOf : Int → Ritsuryo.Holiday.Entry → Ritsuryo.Holiday.HolidayBasis
+Ritsuryo.Holiday.checkAll : ((List.range (Ritsuryo.Holiday.Data.lastYear - Ritsuryo.Holiday.Data.firstYear + 1).toNat).all fun i => Ritsuryo.Holiday.checkYear (Ritsuryo.Holiday.Data.firstYear + ↑i)) = true
+Ritsuryo.Holiday.checkArticle2All : ((List.range (Ritsuryo.Holiday.Data.lastYear - Ritsuryo.Holiday.Data.firstYear + 1).toNat).all fun i => Ritsuryo.Holiday.checkArticle2Year (Ritsuryo.Holiday.Data.firstYear + ↑i)) = true
+Ritsuryo.Holiday.checkArticle2Year : Int → Bool
+Ritsuryo.Holiday.checkProvisionAll : ((List.range (Ritsuryo.Holiday.Data.lastYear - Ritsuryo.Holiday.Data.firstYear + 1).toNat).all fun i => Ritsuryo.Holiday.checkProvisionYear (Ritsuryo.Holiday.Data.firstYear + ↑i)) = true
+Ritsuryo.Holiday.checkProvisionYear : Int → Bool
+Ritsuryo.Holiday.checkYear : Int → Bool
+Ritsuryo.Holiday.citizensEffective : Int
+Ritsuryo.Holiday.csvNationalDays : Int → List (Nat × Nat)
+Ritsuryo.Holiday.currentEffective : Int
+Ritsuryo.Holiday.entriesOf : Int → List Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.entry? : Ritsuryo.Date → Option Ritsuryo.Holiday.Entry
+Ritsuryo.Holiday.equinoxDays : Int → Nat → List Nat
+Ritsuryo.Holiday.hol1_derivation : ∀ (H : Int → Bool) (z : Int), (Ritsuryo.Holiday.isSubstitute H z = true ↔ Ritsuryo.Holiday.SubstituteSpec H z) ∧ (Ritsuryo.Holiday.isCitizens H z = true ↔ Ritsuryo.Holiday.CitizensSpec H z)
+Ritsuryo.Holiday.hol2_nthMonday : ∀ (y : Int) (m n : Nat), 1 ≤ m → m ≤ 12 → 1 ≤ n → n ≤ 4 → (Ritsuryo.Holiday.nthMonday y m n).Valid ∧ (Ritsuryo.Holiday.nthMonday y m n).weekday = Ritsuryo.Weekday.monday ∧ 7 * (n - 1) < (Ritsuryo.Holiday.nthMonday y m n).day ∧ (Ritsuryo.Holiday.nthMonday y m n).day ≤ 7 * n
+Ritsuryo.Holiday.holc1_csv_rest_days : ∀ (y : Int), Ritsuryo.Holiday.Data.firstYear ≤ y → y ≤ Ritsuryo.Holiday.Data.lastYear → ∀ (z : Int), Ritsuryo.Holiday.inYear y z = true ∧ Ritsuryo.Holiday.isRestDayAt (fun x => (Ritsuryo.Holiday.nationalDaysAround y).contains x) z = true ↔ z ∈ Ritsuryo.Holiday.restDays y
+Ritsuryo.Holiday.holc2_csv_article2 : ∀ (y : Int), Ritsuryo.Holiday.Data.firstYear ≤ y → y ≤ Ritsuryo.Holiday.Data.lastYear → (∀ (md : Nat × Nat), md ∈ Ritsuryo.Holiday.article2Days y → md ∈ Ritsuryo.Holiday.csvNationalDays y) ∧ (∀ (md : Nat × Nat), md ∈ Ritsuryo.Holiday.csvNationalDays y → md ∈ Ritsuryo.Holiday.article2Days y) ∧ (Ritsuryo.Holiday.equinoxDays y 3).length = 1 ∧ (Ritsuryo.Holiday.equinoxDays y 9).length = 1
+Ritsuryo.Holiday.holc3_csv_provisions : ∀ (y : Int), Ritsuryo.Holiday.Data.firstYear ≤ y → y ≤ Ritsuryo.Holiday.Data.lastYear → List.map (fun e => (y, e.month, e.day)) (List.filter (fun e => e.kind == Ritsuryo.Holiday.EntryKind.specialLaw || e.kind == Ritsuryo.Holiday.EntryKind.treatedAsNational) (Ritsuryo.Holiday.entriesOf y)) = List.map (fun d => d.fst) (List.filter (fun d => d.fst.fst == y) Ritsuryo.Holiday.specialDays) ∧ ∀ (e : Ritsuryo.Holiday.Entry), e ∈ Ritsuryo.Holiday.entriesOf y → (Ritsuryo.Law.find? (Ritsuryo.Holiday.basisOf y e).provision.fst).isSome = true
+Ritsuryo.Holiday.inRange : Ritsuryo.Date → Bool
+Ritsuryo.Holiday.inYear : Int → Int → Bool
+Ritsuryo.Holiday.isCitizens : (Int → Bool) → Int → Bool
+Ritsuryo.Holiday.isCitizensAt : (Int → Bool) → Int → Bool
+Ritsuryo.Holiday.isHoliday : Ritsuryo.Date → Bool
+Ritsuryo.Holiday.isRestDayAt : (Int → Bool) → Int → Bool
+Ritsuryo.Holiday.isRestDayAt_pred : ∀ (H : Int → Bool) (z : Int), Ritsuryo.Holiday.isRestDayAt H z = true → H (z - 1) = true
+Ritsuryo.Holiday.isSubstitute : (Int → Bool) → Int → Bool
+Ritsuryo.Holiday.isSubstituteAt : (Int → Bool) → Int → Bool
+Ritsuryo.Holiday.nationalDays : Int → List Int
+Ritsuryo.Holiday.nationalDaysAround : Int → List Int
+Ritsuryo.Holiday.nthMonday : Int → Nat → Nat → Ritsuryo.Date
+Ritsuryo.Holiday.ofDays_sunday_iff : ∀ (x : Int), Ritsuryo.Weekday.ofDays x = Ritsuryo.Weekday.sunday ↔ (x + 4) % 7 = 0
+Ritsuryo.Holiday.olympicOverrides : List (Int × List (String × Nat × Nat))
+Ritsuryo.Holiday.restDays : Int → List Int
+Ritsuryo.Holiday.rules : List Ritsuryo.Holiday.Rule
+Ritsuryo.Holiday.specialDays : List ((Int × Nat × Nat) × String)
+Ritsuryo.Holiday.substituteEffective : Int
+Ritsuryo.Holiday.sundayRun : (Int → Bool) → Nat → Int → Bool
+Ritsuryo.Holiday.sundayRun.eq_def : ∀ (H : Int → Bool) (x : Nat) (x_1 : Int), Ritsuryo.Holiday.sundayRun H x x_1 = match x, x_1 with | 0, x => false | k.succ, x => H x && (Ritsuryo.Weekday.ofDays x == Ritsuryo.Weekday.sunday || Ritsuryo.Holiday.sundayRun H k (x - 1))
+Ritsuryo.Holiday.sundayRun_iff : ∀ (H : Int → Bool) (k : Nat) (x : Int), Ritsuryo.Holiday.sundayRun H k x = true ↔ ∃ j, j < k ∧ Ritsuryo.Weekday.ofDays (x - ↑j) = Ritsuryo.Weekday.sunday ∧ ∀ (i : Nat), i ≤ j → H (x - ↑i) = true
+Ritsuryo.Law : Type
+Ritsuryo.Law.find? : String → Option Ritsuryo.Law
+Ritsuryo.Law.mk : String → String → String → Ritsuryo.Law
+Ritsuryo.Law.mk.inj : ∀ {name lawId lawNum name_1 lawId_1 lawNum_1 : String}, { name := name, lawId := lawId, lawNum := lawNum } = { name := name_1, lawId := lawId_1, lawNum := lawNum_1 } → name = name_1 ∧ lawId = lawId_1 ∧ lawNum = lawNum_1
+Ritsuryo.Law.mk.injEq : ∀ (name lawId lawNum name_1 lawId_1 lawNum_1 : String), ({ name := name, lawId := lawId, lawNum := lawNum } = { name := name_1, lawId := lawId_1, lawNum := lawNum_1 }) = (name = name_1 ∧ lawId = lawId_1 ∧ lawNum = lawNum_1)
+Ritsuryo.Law.mk.sizeOf_spec : ∀ (name lawId lawNum : String), sizeOf { name := name, lawId := lawId, lawNum := lawNum } = 1 + sizeOf name + sizeOf lawId + sizeOf lawNum
+Ritsuryo.Period.Age.age1_attainment : ∀ (birth : Ritsuryo.Date), birth.Valid → ∀ (n : Nat), Ritsuryo.Period.Age.attainmentDate birth n = Ritsuryo.Period.Age.attainmentSpec birth n ∧ (Ritsuryo.Period.Age.attainmentDate birth n = if birth.day ≤ Ritsuryo.Date.daysInMonth (birth.year + ↑n) birth.month then { year := birth.year + ↑n, month := birth.month, day := birth.day }.prevDate else { year := birth.year + ↑n, month := birth.month }.lastDay) ∧ (birth.month = 2 → birth.day = 29 → Ritsuryo.Period.Age.attainmentDate birth n = { year := birth.year + ↑n, month := 2, day := 28 })
+Ritsuryo.Period.Age.age2_monotone_and_steps : ∀ (birth : Ritsuryo.Date), birth.Valid → (∀ (asOf : Ritsuryo.Date), asOf.Valid → birth.toDays ≤ asOf.toDays → (Ritsuryo.Period.Age.attainmentDate birth (Ritsuryo.Period.Age.ageOn birth asOf)).toDays ≤ asOf.toDays ∧ asOf.toDays < (Ritsuryo.Period.Age.attainmentDate birth (Ritsuryo.Period.Age.ageOn birth asOf + 1)).toDays) ∧ (∀ (d1 d2 : Ritsuryo.Date), d1.Valid → d2.Valid → birth.toDays ≤ d1.toDays → d1.toDays ≤ d2.toDays → Ritsuryo.Period.Age.ageOn birth d1 ≤ Ritsuryo.Period.Age.ageOn birth d2) ∧ ∀ (n : Nat), 1 ≤ n → Ritsuryo.Period.Age.ageOn birth (Ritsuryo.Period.Age.attainmentDate birth n) = n ∧ Ritsuryo.Period.Age.ageOn birth (Ritsuryo.Period.Age.attainmentDate birth n).prevDate = n - 1
+Ritsuryo.Period.Age.ageOn : Ritsuryo.Date → Ritsuryo.Date → Nat
+Ritsuryo.Period.Age.ageOn_spec : ∀ (birth asOf : Ritsuryo.Date), birth.Valid → asOf.Valid → birth.toDays ≤ asOf.toDays → Ritsuryo.Period.Age.attainmentDays birth (Ritsuryo.Period.Age.ageOn birth asOf) ≤ asOf.toDays ∧ asOf.toDays < Ritsuryo.Period.Age.attainmentDays birth (Ritsuryo.Period.Age.ageOn birth asOf + 1)
+Ritsuryo.Period.Age.ageOn_unique : ∀ (birth asOf : Ritsuryo.Date), birth.Valid → asOf.Valid → birth.toDays ≤ asOf.toDays → ∀ (n : Nat), Ritsuryo.Period.Age.attainmentDays birth n ≤ asOf.toDays → asOf.toDays < Ritsuryo.Period.Age.attainmentDays birth (n + 1) → Ritsuryo.Period.Age.ageOn birth asOf = n
+Ritsuryo.Period.Age.attainmentDate : Ritsuryo.Date → Nat → Ritsuryo.Date
+Ritsuryo.Period.Age.attainmentDate_eq : ∀ (birth : Ritsuryo.Date), birth.Valid → ∀ (n : Nat), Ritsuryo.Period.Age.attainmentDate birth n = Ritsuryo.Period.Age.attainmentSpec birth n
+Ritsuryo.Period.Age.attainmentDays : Ritsuryo.Date → Nat → Int
+Ritsuryo.Period.Age.attainmentDays_eq : ∀ (birth : Ritsuryo.Date), birth.Valid → ∀ (n : Nat), Ritsuryo.Period.Age.attainmentDays birth n = (Ritsuryo.Period.Age.attainmentSpec birth n).toDays
+Ritsuryo.Period.Age.attainmentSpec : Ritsuryo.Date → Nat → Ritsuryo.Date
+Ritsuryo.Period.Age.attainment_formula : ∀ (birth : Ritsuryo.Date) (n : Nat), Ritsuryo.Period.Age.attainmentSpec birth n = if birth.day ≤ Ritsuryo.Date.daysInMonth (birth.year + ↑n) birth.month then { year := birth.year + ↑n, month := birth.month, day := birth.day }.prevDate else { year := birth.year + ↑n, month := birth.month }.lastDay
+Ritsuryo.Period.Age.attainment_mono : ∀ (birth : Ritsuryo.Date), birth.Valid → ∀ (a b : Nat), a ≤ b → Ritsuryo.Period.Age.attainmentDays birth a ≤ Ritsuryo.Period.Age.attainmentDays birth b
+Ritsuryo.Period.Age.attainment_strict : ∀ (birth : Ritsuryo.Date), birth.Valid → ∀ (n : Nat), Ritsuryo.Period.Age.attainmentDays birth n < Ritsuryo.Period.Age.attainmentDays birth (n + 1)
+Ritsuryo.Period.Age.attainment_strict_mono : ∀ (birth : Ritsuryo.Date), birth.Valid → ∀ (a b : Nat), a < b → Ritsuryo.Period.Age.attainmentDays birth a < Ritsuryo.Period.Age.attainmentDays birth b
+Ritsuryo.Period.Age.attainment_valid : ∀ (birth : Ritsuryo.Date), birth.Valid → ∀ (n : Nat), (Ritsuryo.Period.Age.attainmentSpec birth n).Valid
+Ritsuryo.Period.Age.attainment_year : ∀ (birth : Ritsuryo.Date), birth.Valid → ∀ (n : Nat), (Ritsuryo.Period.Age.attainmentSpec birth n).year = birth.year + ↑n - if birth.month = 1 ∧ birth.day = 1 then 1 else 0
+Ritsuryo.Period.Age.attainment_zero : ∀ (birth : Ritsuryo.Date), birth.Valid → Ritsuryo.Period.Age.attainmentDays birth 0 = birth.toDays - 1
+Ritsuryo.Period.Age.birth_lt_attainment_one : ∀ (birth : Ritsuryo.Date), birth.Valid → birth.toDays < Ritsuryo.Period.Age.attainmentDays birth 1
+Ritsuryo.Period.Age.toDays_lt_of_year_lt : ∀ (a b : Ritsuryo.Date), a.Valid → b.Valid → a.year < b.year → a.toDays < b.toDays
+Ritsuryo.Period.Civil.correspondingDaySpec : Ritsuryo.Date → Ritsuryo.Period.Length → Option Ritsuryo.Date
+Ritsuryo.Period.Civil.expiryFromStartSpec : Ritsuryo.Date → Ritsuryo.Period.Length → Ritsuryo.Date
+Ritsuryo.Period.Civil.expirySpec : Ritsuryo.Date → Bool → Ritsuryo.Period.Length → Ritsuryo.Date
+Ritsuryo.Period.Civil.isHolidaySpec : (Ritsuryo.Date → Bool) → List Ritsuryo.Period.HolidayClass → Bool → Ritsuryo.Date → Bool
+Ritsuryo.Period.Civil.lastMonthSpec : Ritsuryo.Date → Ritsuryo.Period.Length → Ritsuryo.YearMonth
+Ritsuryo.Period.Civil.sameWeekdayAfterSpec : Ritsuryo.Date → Nat → Ritsuryo.Date → Ritsuryo.Date
+Ritsuryo.Period.Civil.sameWeekdayAfterSpec.eq_def : ∀ (origin : Ritsuryo.Date) (x : Nat) (x_1 : Ritsuryo.Date), Ritsuryo.Period.Civil.sameWeekdayAfterSpec origin x x_1 = match x, x_1 with | 0, x => x | fuel.succ, x => if x.weekday = origin.weekday then x else Ritsuryo.Period.Civil.sameWeekdayAfterSpec origin fuel x.nextDate
+Ritsuryo.Period.Civil.startDateSpec : Ritsuryo.Date → Bool → Ritsuryo.Date
+Ritsuryo.Period.Civil.weekCorrespondingSpec : Ritsuryo.Date → Nat → Ritsuryo.Date
+Ritsuryo.Period.Civil.weekCorrespondingSpec.eq_def : ∀ (start : Ritsuryo.Date) (x : Nat), Ritsuryo.Period.Civil.weekCorrespondingSpec start x = match x with | 0 => start | n.succ => have prev := Ritsuryo.Period.Civil.weekCorrespondingSpec start n; Ritsuryo.Period.Civil.sameWeekdayAfterSpec prev 7 prev.nextDate
+Ritsuryo.Period.CivilProcedure.isHolidaySpec : (Ritsuryo.Date → Bool) → Ritsuryo.Date → Bool
+Ritsuryo.Period.CourtPeriod : Type
+Ritsuryo.Period.CourtPeriod.mk : String → String → List (String × String) → String → Ritsuryo.Period.Length → Bool → Ritsuryo.Period.CourtPeriod
+Ritsuryo.Period.CourtPeriod.mk.inj : ∀ {name title : String} {provisions : List (String × String)} {event : String} {length : Ritsuryo.Period.Length} {invariable : Bool} {name_1 title_1 : String} {provisions_1 : List (String × String)} {event_1 : String} {length_1 : Ritsuryo.Period.Length} {invariable_1 : Bool}, { name := name, title := title, provisions := provisions, event := event, length := length, invariable := invariable } = { name := name_1, title := title_1, provisions := provisions_1, event := event_1, length := length_1, invariable := invariable_1 } → name = name_1 ∧ title = title_1 ∧ provisions = provisions_1 ∧ event = event_1 ∧ length = length_1 ∧ invariable = invariable_1
+Ritsuryo.Period.CourtPeriod.mk.injEq : ∀ (name title : String) (provisions : List (String × String)) (event : String) (length : Ritsuryo.Period.Length) (invariable : Bool) (name_1 title_1 : String) (provisions_1 : List (String × String)) (event_1 : String) (length_1 : Ritsuryo.Period.Length) (invariable_1 : Bool), ({ name := name, title := title, provisions := provisions, event := event, length := length, invariable := invariable } = { name := name_1, title := title_1, provisions := provisions_1, event := event_1, length := length_1, invariable := invariable_1 }) = (name = name_1 ∧ title = title_1 ∧ provisions = provisions_1 ∧ event = event_1 ∧ length = length_1 ∧ invariable = invariable_1)
+Ritsuryo.Period.CourtPeriod.mk.sizeOf_spec : ∀ (name title : String) (provisions : List (String × String)) (event : String) (length : Ritsuryo.Period.Length) (invariable : Bool), sizeOf { name := name, title := title, provisions := provisions, event := event, length := length, invariable := invariable } = 1 + sizeOf name + sizeOf title + sizeOf provisions + sizeOf event + sizeOf length + sizeOf invariable
+Ritsuryo.Period.Expiry : Type
+Ritsuryo.Period.Expiry.mk : Ritsuryo.Date → Option Ritsuryo.Date → Ritsuryo.Date → Ritsuryo.Period.Expiry
+Ritsuryo.Period.Expiry.mk.inj : ∀ {start : Ritsuryo.Date} {corresponding : Option Ritsuryo.Date} {expiry start_1 : Ritsuryo.Date} {corresponding_1 : Option Ritsuryo.Date} {expiry_1 : Ritsuryo.Date}, { start := start, corresponding := corresponding, expiry := expiry } = { start := start_1, corresponding := corresponding_1, expiry := expiry_1 } → start = start_1 ∧ corresponding = corresponding_1 ∧ expiry = expiry_1
+Ritsuryo.Period.Expiry.mk.injEq : ∀ (start : Ritsuryo.Date) (corresponding : Option Ritsuryo.Date) (expiry start_1 : Ritsuryo.Date) (corresponding_1 : Option Ritsuryo.Date) (expiry_1 : Ritsuryo.Date), ({ start := start, corresponding := corresponding, expiry := expiry } = { start := start_1, corresponding := corresponding_1, expiry := expiry_1 }) = (start = start_1 ∧ corresponding = corresponding_1 ∧ expiry = expiry_1)
+Ritsuryo.Period.Expiry.mk.sizeOf_spec : ∀ (start : Ritsuryo.Date) (corresponding : Option Ritsuryo.Date) (expiry : Ritsuryo.Date), sizeOf { start := start, corresponding := corresponding, expiry := expiry } = 1 + sizeOf start + sizeOf corresponding + sizeOf expiry
+Ritsuryo.Period.HolidayClass : Type
+Ritsuryo.Period.HolidayClass.all : List Ritsuryo.Period.HolidayClass
+Ritsuryo.Period.HolidayClass.holds : (Ritsuryo.Date → Bool) → Ritsuryo.Date → Ritsuryo.Period.HolidayClass → Bool
+Ritsuryo.Period.HolidayClass.name : Ritsuryo.Period.HolidayClass → String
+Ritsuryo.Period.HolidayClass.nationalHoliday : Ritsuryo.Period.HolidayClass
+Ritsuryo.Period.HolidayClass.nationalHoliday.sizeOf_spec : sizeOf Ritsuryo.Period.HolidayClass.nationalHoliday = 1
+Ritsuryo.Period.HolidayClass.newYear : Ritsuryo.Period.HolidayClass
+Ritsuryo.Period.HolidayClass.newYear.sizeOf_spec : sizeOf Ritsuryo.Period.HolidayClass.newYear = 1
+Ritsuryo.Period.HolidayClass.ofName? : String → Option Ritsuryo.Period.HolidayClass
+Ritsuryo.Period.HolidayClass.ofNat_ctorIdx : ∀ (x : Ritsuryo.Period.HolidayClass), Ritsuryo.Period.HolidayClass.ofNat x.ctorIdx = x
+Ritsuryo.Period.HolidayClass.saturday : Ritsuryo.Period.HolidayClass
+Ritsuryo.Period.HolidayClass.saturday.sizeOf_spec : sizeOf Ritsuryo.Period.HolidayClass.saturday = 1
+Ritsuryo.Period.HolidayClass.sunday : Ritsuryo.Period.HolidayClass
+Ritsuryo.Period.HolidayClass.sunday.sizeOf_spec : sizeOf Ritsuryo.Period.HolidayClass.sunday = 1
+Ritsuryo.Period.HolidayClass.yearEnd : Ritsuryo.Period.HolidayClass
+Ritsuryo.Period.HolidayClass.yearEnd.sizeOf_spec : sizeOf Ritsuryo.Period.HolidayClass.yearEnd = 1
+Ritsuryo.Period.Length : Type
+Ritsuryo.Period.Length.days : Nat → Ritsuryo.Period.Length
+Ritsuryo.Period.Length.days.inj : ∀ {n n_1 : Nat}, Ritsuryo.Period.Length.days n = Ritsuryo.Period.Length.days n_1 → n = n_1
+Ritsuryo.Period.Length.days.injEq : ∀ (n n_1 : Nat), (Ritsuryo.Period.Length.days n = Ritsuryo.Period.Length.days n_1) = (n = n_1)
+Ritsuryo.Period.Length.days.sizeOf_spec : ∀ (n : Nat), sizeOf (Ritsuryo.Period.Length.days n) = 1 + sizeOf n
+Ritsuryo.Period.Length.months : Nat → Ritsuryo.Period.Length
+Ritsuryo.Period.Length.months.inj : ∀ {n n_1 : Nat}, Ritsuryo.Period.Length.months n = Ritsuryo.Period.Length.months n_1 → n = n_1
+Ritsuryo.Period.Length.months.injEq : ∀ (n n_1 : Nat), (Ritsuryo.Period.Length.months n = Ritsuryo.Period.Length.months n_1) = (n = n_1)
+Ritsuryo.Period.Length.months.sizeOf_spec : ∀ (n : Nat), sizeOf (Ritsuryo.Period.Length.months n) = 1 + sizeOf n
+Ritsuryo.Period.Length.weeks : Nat → Ritsuryo.Period.Length
+Ritsuryo.Period.Length.weeks.inj : ∀ {n n_1 : Nat}, Ritsuryo.Period.Length.weeks n = Ritsuryo.Period.Length.weeks n_1 → n = n_1
+Ritsuryo.Period.Length.weeks.injEq : ∀ (n n_1 : Nat), (Ritsuryo.Period.Length.weeks n = Ritsuryo.Period.Length.weeks n_1) = (n = n_1)
+Ritsuryo.Period.Length.weeks.sizeOf_spec : ∀ (n : Nat), sizeOf (Ritsuryo.Period.Length.weeks n) = 1 + sizeOf n
+Ritsuryo.Period.Length.years : Nat → Ritsuryo.Period.Length
+Ritsuryo.Period.Length.years.inj : ∀ {n n_1 : Nat}, Ritsuryo.Period.Length.years n = Ritsuryo.Period.Length.years n_1 → n = n_1
+Ritsuryo.Period.Length.years.injEq : ∀ (n n_1 : Nat), (Ritsuryo.Period.Length.years n = Ritsuryo.Period.Length.years n_1) = (n = n_1)
+Ritsuryo.Period.Length.years.sizeOf_spec : ∀ (n : Nat), sizeOf (Ritsuryo.Period.Length.years n) = 1 + sizeOf n
+Ritsuryo.Period.RolloverRule : Type
+Ritsuryo.Period.RolloverRule.civil142 : List Ritsuryo.Period.HolidayClass → Bool → Ritsuryo.Period.RolloverRule
+Ritsuryo.Period.RolloverRule.civil142.inj : ∀ {classes : List Ritsuryo.Period.HolidayClass} {noTradeCustom : Bool} {classes_1 : List Ritsuryo.Period.HolidayClass} {noTradeCustom_1 : Bool}, Ritsuryo.Period.RolloverRule.civil142 classes noTradeCustom = Ritsuryo.Period.RolloverRule.civil142 classes_1 noTradeCustom_1 → classes = classes_1 ∧ noTradeCustom = noTradeCustom_1
+Ritsuryo.Period.RolloverRule.civil142.injEq : ∀ (classes : List Ritsuryo.Period.HolidayClass) (noTradeCustom : Bool) (classes_1 : List Ritsuryo.Period.HolidayClass) (noTradeCustom_1 : Bool), (Ritsuryo.Period.RolloverRule.civil142 classes noTradeCustom = Ritsuryo.Period.RolloverRule.civil142 classes_1 noTradeCustom_1) = (classes = classes_1 ∧ noTradeCustom = noTradeCustom_1)
+Ritsuryo.Period.RolloverRule.civil142.sizeOf_spec : ∀ (classes : List Ritsuryo.Period.HolidayClass) (noTradeCustom : Bool), sizeOf (Ritsuryo.Period.RolloverRule.civil142 classes noTradeCustom) = 1 + sizeOf classes + sizeOf noTradeCustom
+Ritsuryo.Period.RolloverRule.civilProcedure95 : Ritsuryo.Period.RolloverRule
+Ritsuryo.Period.RolloverRule.civilProcedure95.sizeOf_spec : sizeOf Ritsuryo.Period.RolloverRule.civilProcedure95 = 1
+Ritsuryo.Period.RolloverRule.classesOf : Ritsuryo.Period.RolloverRule → List Ritsuryo.Period.HolidayClass
+Ritsuryo.Period.RolloverRule.isHoliday : (Ritsuryo.Date → Bool) → Ritsuryo.Period.RolloverRule → Ritsuryo.Date → Bool
+Ritsuryo.Period.RolloverRule.nationalTax10 : Bool → Ritsuryo.Period.RolloverRule
+Ritsuryo.Period.RolloverRule.nationalTax10.inj : ∀ {newYearIsGeneralHoliday newYearIsGeneralHoliday_1 : Bool}, Ritsuryo.Period.RolloverRule.nationalTax10 newYearIsGeneralHoliday = Ritsuryo.Period.RolloverRule.nationalTax10 newYearIsGeneralHoliday_1 → newYearIsGeneralHoliday = newYearIsGeneralHoliday_1
+Ritsuryo.Period.RolloverRule.nationalTax10.injEq : ∀ (newYearIsGeneralHoliday newYearIsGeneralHoliday_1 : Bool), (Ritsuryo.Period.RolloverRule.nationalTax10 newYearIsGeneralHoliday = Ritsuryo.Period.RolloverRule.nationalTax10 newYearIsGeneralHoliday_1) = (newYearIsGeneralHoliday = newYearIsGeneralHoliday_1)
+Ritsuryo.Period.RolloverRule.nationalTax10.sizeOf_spec : ∀ (newYearIsGeneralHoliday : Bool), sizeOf (Ritsuryo.Period.RolloverRule.nationalTax10 newYearIsGeneralHoliday) = 1 + sizeOf newYearIsGeneralHoliday
+Ritsuryo.Period.TaxGeneral.expiryFromStartSpec : Ritsuryo.Date → Ritsuryo.Period.TaxLength → Ritsuryo.Date
+Ritsuryo.Period.TaxGeneral.expirySpec : Ritsuryo.Date → Bool → Ritsuryo.Period.TaxLength → Ritsuryo.Date
+Ritsuryo.Period.TaxGeneral.isHolidaySpec : (Ritsuryo.Date → Bool) → Bool → Ritsuryo.Date → Bool
+Ritsuryo.Period.TaxGeneral.startDateSpec : Ritsuryo.Date → Bool → Ritsuryo.Date
+Ritsuryo.Period.TaxLength : Type
+Ritsuryo.Period.TaxLength.days : Nat → Ritsuryo.Period.TaxLength
+Ritsuryo.Period.TaxLength.days.inj : ∀ {n n_1 : Nat}, Ritsuryo.Period.TaxLength.days n = Ritsuryo.Period.TaxLength.days n_1 → n = n_1
+Ritsuryo.Period.TaxLength.days.injEq : ∀ (n n_1 : Nat), (Ritsuryo.Period.TaxLength.days n = Ritsuryo.Period.TaxLength.days n_1) = (n = n_1)
+Ritsuryo.Period.TaxLength.days.sizeOf_spec : ∀ (n : Nat), sizeOf (Ritsuryo.Period.TaxLength.days n) = 1 + sizeOf n
+Ritsuryo.Period.TaxLength.months : Nat → Ritsuryo.Period.TaxLength
+Ritsuryo.Period.TaxLength.months.inj : ∀ {n n_1 : Nat}, Ritsuryo.Period.TaxLength.months n = Ritsuryo.Period.TaxLength.months n_1 → n = n_1
+Ritsuryo.Period.TaxLength.months.injEq : ∀ (n n_1 : Nat), (Ritsuryo.Period.TaxLength.months n = Ritsuryo.Period.TaxLength.months n_1) = (n = n_1)
+Ritsuryo.Period.TaxLength.months.sizeOf_spec : ∀ (n : Nat), sizeOf (Ritsuryo.Period.TaxLength.months n) = 1 + sizeOf n
+Ritsuryo.Period.TaxLength.toLength : Ritsuryo.Period.TaxLength → Ritsuryo.Period.Length
+Ritsuryo.Period.TaxLength.years : Nat → Ritsuryo.Period.TaxLength
+Ritsuryo.Period.TaxLength.years.inj : ∀ {n n_1 : Nat}, Ritsuryo.Period.TaxLength.years n = Ritsuryo.Period.TaxLength.years n_1 → n = n_1
+Ritsuryo.Period.TaxLength.years.injEq : ∀ (n n_1 : Nat), (Ritsuryo.Period.TaxLength.years n = Ritsuryo.Period.TaxLength.years n_1) = (n = n_1)
+Ritsuryo.Period.TaxLength.years.sizeOf_spec : ∀ (n : Nat), sizeOf (Ritsuryo.Period.TaxLength.years n) = 1 + sizeOf n
+Ritsuryo.Period.appealPeriod : Ritsuryo.Period.CourtPeriod
+Ritsuryo.Period.compute : Ritsuryo.Date → Bool → Ritsuryo.Period.Length → Ritsuryo.Period.Expiry
+Ritsuryo.Period.computeTax : Ritsuryo.Date → Bool → Ritsuryo.Period.TaxLength → Ritsuryo.Period.Expiry
+Ritsuryo.Period.correspondingDays : Ritsuryo.Date → Ritsuryo.Period.Length → Option Int
+Ritsuryo.Period.correspondingDays_spec : ∀ (start : Ritsuryo.Date), start.Valid → ∀ (len : Ritsuryo.Period.Length), Option.map Ritsuryo.Date.ofDays (Ritsuryo.Period.correspondingDays start len) = Ritsuryo.Period.Civil.correspondingDaySpec start len
+Ritsuryo.Period.courtDeadline : (Ritsuryo.Date → Bool) → Ritsuryo.Period.CourtPeriod → Ritsuryo.Date → Ritsuryo.Period.Expiry × Option Ritsuryo.Date
+Ritsuryo.Period.expiryFromStartDays : Ritsuryo.Date → Ritsuryo.Period.Length → Int
+Ritsuryo.Period.expiryFromStart_mono_start : ∀ (s1 s2 : Ritsuryo.Date), s1.Valid → s2.Valid → s1.toDays ≤ s2.toDays → ∀ (len : Ritsuryo.Period.Length), Ritsuryo.Period.expiryFromStartDays s1 len ≤ Ritsuryo.Period.expiryFromStartDays s2 len
+Ritsuryo.Period.expiryFromStart_spec : ∀ (start : Ritsuryo.Date), start.Valid → ∀ (len : Ritsuryo.Period.Length), Ritsuryo.Date.ofDays (Ritsuryo.Period.expiryFromStartDays start len) = Ritsuryo.Period.Civil.expiryFromStartSpec start len
+Ritsuryo.Period.finalAppealPeriod : Ritsuryo.Period.CourtPeriod
+Ritsuryo.Period.firstDay_addMonths_lt : ∀ (ym : Ritsuryo.YearMonth) (a b : Nat), a < b → (ym.addMonths a).firstDay.toDays + ↑(ym.addMonths a).daysInMonth ≤ (ym.addMonths b).firstDay.toDays
+Ritsuryo.Period.firstDay_valid : ∀ (ym : Ritsuryo.YearMonth), 1 ≤ ym.month → ym.month ≤ 12 → ym.firstDay.Valid
+Ritsuryo.Period.immediateAppealPeriod : Ritsuryo.Period.CourtPeriod
+Ritsuryo.Period.incomeTaxReturnDeadline : (Ritsuryo.Date → Bool) → Bool → Int → Option Ritsuryo.Date
+Ritsuryo.Period.incomeTaxReturnDue : Int → Ritsuryo.Date
+Ritsuryo.Period.index_le_of_toDays_le : ∀ (s1 s2 : Ritsuryo.Date), s1.Valid → s2.Valid → s1.toDays ≤ s2.toDays → s1.yearMonth.index ≤ s2.yearMonth.index
+Ritsuryo.Period.lastMonth : Ritsuryo.Date → Ritsuryo.Period.Length → Ritsuryo.YearMonth
+Ritsuryo.Period.lastMonth_eq : ∀ (start : Ritsuryo.Date), start.Valid → ∀ (len : Ritsuryo.Period.Length), Ritsuryo.Period.lastMonth start len = Ritsuryo.Period.Civil.lastMonthSpec start len
+Ritsuryo.Period.lastMonth_valid : ∀ (start : Ritsuryo.Date), start.Valid → ∀ (len : Ritsuryo.Period.Length), 1 ≤ (Ritsuryo.Period.lastMonth start len).month ∧ (Ritsuryo.Period.lastMonth start len).month ≤ 12
+Ritsuryo.Period.months_bounds : ∀ (s : Ritsuryo.Date), s.Valid → ∀ (n : Nat), (s.yearMonth.addMonths n).firstDay.toDays - 1 ≤ Ritsuryo.Period.expiryFromStartDays s (Ritsuryo.Period.Length.months n) ∧ Ritsuryo.Period.expiryFromStartDays s (Ritsuryo.Period.Length.months n) ≤ (s.yearMonth.addMonths n).firstDay.toDays + ↑(s.yearMonth.addMonths n).daysInMonth - 1
+Ritsuryo.Period.months_formula : ∀ (s : Ritsuryo.Date) (n : Nat), Ritsuryo.Period.expiryFromStartDays s (Ritsuryo.Period.Length.months n) = if s.day ≤ (s.yearMonth.addMonths n).daysInMonth then (s.yearMonth.addMonths n).firstDay.toDays + ↑s.day - 2 else (s.yearMonth.addMonths n).firstDay.toDays + ↑(s.yearMonth.addMonths n).daysInMonth - 1
+Ritsuryo.Period.months_mono_length : ∀ (s : Ritsuryo.Date), s.Valid → ∀ (a b : Nat), a ≤ b → Ritsuryo.Period.expiryFromStartDays s (Ritsuryo.Period.Length.months a) ≤ Ritsuryo.Period.expiryFromStartDays s (Ritsuryo.Period.Length.months b)
+Ritsuryo.Period.months_mono_start : ∀ (s1 s2 : Ritsuryo.Date), s1.Valid → s2.Valid → s1.toDays ≤ s2.toDays → ∀ (n : Nat), Ritsuryo.Period.expiryFromStartDays s1 (Ritsuryo.Period.Length.months n) ≤ Ritsuryo.Period.expiryFromStartDays s2 (Ritsuryo.Period.Length.months n)
+Ritsuryo.Period.nextDate_addDaysNaive : ∀ (d : Ritsuryo.Date), d.Valid → ∀ (k : Nat), (d.addDaysNaive k).nextDate = d.addDaysNaive (k + 1)
+Ritsuryo.Period.next_month_valid : ∀ (ym : Ritsuryo.YearMonth), 1 ≤ ym.month → ym.month ≤ 12 → 1 ≤ ym.next.month ∧ ym.next.month ≤ 12
+Ritsuryo.Period.per1_compute_eq_spec : ∀ (event : Ritsuryo.Date), event.Valid → ∀ (startAtMidnight : Bool) (len : Ritsuryo.Period.Length), (Ritsuryo.Period.compute event startAtMidnight len).start = Ritsuryo.Period.Civil.startDateSpec event startAtMidnight ∧ (Ritsuryo.Period.compute event startAtMidnight len).corresponding = Ritsuryo.Period.Civil.correspondingDaySpec (Ritsuryo.Period.Civil.startDateSpec event startAtMidnight) len ∧ (Ritsuryo.Period.compute event startAtMidnight len).expiry = Ritsuryo.Period.Civil.expirySpec event startAtMidnight len
+Ritsuryo.Period.per2_from_beginning : ∀ (start : Ritsuryo.Date), start.Valid → ∀ (n : Nat), 1 ≤ n → (start.day = 1 → Ritsuryo.Period.Civil.expiryFromStartSpec start (Ritsuryo.Period.Length.months n) = (start.yearMonth.addMonthsNaive (n - 1)).lastDay) ∧ (start.month = 1 → start.day = 1 → Ritsuryo.Period.Civil.expiryFromStartSpec start (Ritsuryo.Period.Length.years n) = { year := start.year + ↑n - 1, month := 12, day := 31 }) ∧ (start.weekday = Ritsuryo.Weekday.sunday → (Ritsuryo.Period.Civil.expiryFromStartSpec start (Ritsuryo.Period.Length.weeks n)).weekday = Ritsuryo.Weekday.saturday ∧ (Ritsuryo.Period.Civil.expiryFromStartSpec start (Ritsuryo.Period.Length.weeks n)).toDays = start.toDays + 7 * ↑n - 1)
+Ritsuryo.Period.per3_weeks_years : ∀ (start : Ritsuryo.Date), start.Valid → ∀ (n : Nat), Ritsuryo.Period.Civil.expiryFromStartSpec start (Ritsuryo.Period.Length.weeks n) = Ritsuryo.Period.Civil.expiryFromStartSpec start (Ritsuryo.Period.Length.days (7 * n)) ∧ Ritsuryo.Period.Civil.expiryFromStartSpec start (Ritsuryo.Period.Length.years n) = Ritsuryo.Period.Civil.expiryFromStartSpec start (Ritsuryo.Period.Length.months (12 * n))
+Ritsuryo.Period.per4_bound : ∀ (s : Ritsuryo.Date), s.Valid → ∀ (a b : Nat), 0 ≤ (Ritsuryo.Period.Civil.expiryFromStartSpec (Ritsuryo.Period.Civil.expiryFromStartSpec s (Ritsuryo.Period.Length.months a)).nextDate (Ritsuryo.Period.Length.months b)).toDays - (Ritsuryo.Period.Civil.expiryFromStartSpec s (Ritsuryo.Period.Length.months (a + b))).toDays ∧ (Ritsuryo.Period.Civil.expiryFromStartSpec (Ritsuryo.Period.Civil.expiryFromStartSpec s (Ritsuryo.Period.Length.months a)).nextDate (Ritsuryo.Period.Length.months b)).toDays - (Ritsuryo.Period.Civil.expiryFromStartSpec s (Ritsuryo.Period.Length.months (a + b))).toDays ≤ 3
+Ritsuryo.Period.per4_bound_attained : Ritsuryo.Period.Civil.expiryFromStartSpec (Ritsuryo.Period.Civil.expiryFromStartSpec { year := 2025, month := 1, day := 29 } (Ritsuryo.Period.Length.months 1)).nextDate (Ritsuryo.Period.Length.months 1) = { year := 2025, month := 3, day := 31 } ∧ Ritsuryo.Period.Civil.expiryFromStartSpec { year := 2025, month := 1, day := 29 } (Ritsuryo.Period.Length.months 2) = { year := 2025, month := 3, day := 28 } ∧ (Ritsuryo.Period.Civil.expiryFromStartSpec (Ritsuryo.Period.Civil.expiryFromStartSpec { year := 2025, month := 1, day := 29 } (Ritsuryo.Period.Length.months 1)).nextDate (Ritsuryo.Period.Length.months 1)).toDays = (Ritsuryo.Period.Civil.expiryFromStartSpec { year := 2025, month := 1, day := 29 } (Ritsuryo.Period.Length.months 2)).toDays + 3
+Ritsuryo.Period.per4_not_additive : Ritsuryo.Period.Civil.expiryFromStartSpec (Ritsuryo.Period.Civil.expiryFromStartSpec { year := 2025, month := 1, day := 31 } (Ritsuryo.Period.Length.months 1)).nextDate (Ritsuryo.Period.Length.months 1) = { year := 2025, month := 3, day := 31 } ∧ Ritsuryo.Period.Civil.expiryFromStartSpec { year := 2025, month := 1, day := 31 } (Ritsuryo.Period.Length.months 2) = { year := 2025, month := 3, day := 30 }
+Ritsuryo.Period.per5_monotone : ∀ (e1 e2 : Ritsuryo.Date) (startAtMidnight : Bool), (e1.toDays ≤ e2.toDays → ∀ (len : Ritsuryo.Period.Length), (Ritsuryo.Period.compute e1 startAtMidnight len).expiry.toDays ≤ (Ritsuryo.Period.compute e2 startAtMidnight len).expiry.toDays) ∧ ∀ (a b : Nat), a ≤ b → (Ritsuryo.Period.compute e1 startAtMidnight (Ritsuryo.Period.Length.days a)).expiry.toDays ≤ (Ritsuryo.Period.compute e1 startAtMidnight (Ritsuryo.Period.Length.days b)).expiry.toDays ∧ (Ritsuryo.Period.compute e1 startAtMidnight (Ritsuryo.Period.Length.weeks a)).expiry.toDays ≤ (Ritsuryo.Period.compute e1 startAtMidnight (Ritsuryo.Period.Length.weeks b)).expiry.toDays ∧ (Ritsuryo.Period.compute e1 startAtMidnight (Ritsuryo.Period.Length.months a)).expiry.toDays ≤ (Ritsuryo.Period.compute e1 startAtMidnight (Ritsuryo.Period.Length.months b)).expiry.toDays ∧ (Ritsuryo.Period.compute e1 startAtMidnight (Ritsuryo.Period.Length.years a)).expiry.toDays ≤ (Ritsuryo.Period.compute e1 startAtMidnight (Ritsuryo.Period.Length.years b)).expiry.toDays
+Ritsuryo.Period.per6_months_from_event : ∀ (event : Ritsuryo.Date), event.Valid → ∀ (n : Nat), (Ritsuryo.Period.compute event false (Ritsuryo.Period.Length.months n)).expiry = if event.day = Ritsuryo.Date.daysInMonth event.year event.month then (event.yearMonth.addMonths n).lastDay else { year := (event.yearMonth.addMonths n).year, month := (event.yearMonth.addMonths n).month, day := min event.day (event.yearMonth.addMonths n).daysInMonth }
+Ritsuryo.Period.per7_national_tax_general : ∀ (event : Ritsuryo.Date), event.Valid → ∀ (startAtMidnight : Bool) (len : Ritsuryo.Period.TaxLength), Ritsuryo.Period.TaxGeneral.expirySpec event startAtMidnight len = Ritsuryo.Period.Civil.expirySpec event startAtMidnight len.toLength ∧ (Ritsuryo.Period.computeTax event startAtMidnight len).expiry = Ritsuryo.Period.TaxGeneral.expirySpec event startAtMidnight len
+Ritsuryo.Period.rol1_least_non_holiday : ∀ (H : Ritsuryo.Date → Bool) (fuel : Nat) (d d' : Ritsuryo.Date), Ritsuryo.Period.rollover H fuel d = some d' → d.toDays ≤ d'.toDays ∧ H d' = false ∧ d'.Valid ∧ ∀ (x : Ritsuryo.Date), x.Valid → d.toDays ≤ x.toDays → x.toDays < d'.toDays → H x = true
+Ritsuryo.Period.rol2_idempotent_monotone : ∀ (H : Int → Bool) (fuel : Nat), (∀ (z z' : Int), Ritsuryo.Period.rolloverDays H fuel z = some z' → ∀ (fuel' : Nat), Ritsuryo.Period.rolloverDays H (fuel' + 1) z' = some z') ∧ (∀ (z1 z2 r1 r2 : Int), z1 ≤ z2 → Ritsuryo.Period.rolloverDays H fuel z1 = some r1 → Ritsuryo.Period.rolloverDays H fuel z2 = some r2 → r1 ≤ r2) ∧ ∀ (H' : Int → Bool) (z r r' : Int), (∀ (x : Int), H x = true → H' x = true) → Ritsuryo.Period.rolloverDays H fuel z = some r → Ritsuryo.Period.rolloverDays H' fuel z = some r' → r ≤ r'
+Ritsuryo.Period.rol3_procedure_vs_tax : ∀ (national : Ritsuryo.Date → Bool) (d : Ritsuryo.Date), Ritsuryo.Period.TaxGeneral.isHolidaySpec national true d = Ritsuryo.Period.CivilProcedure.isHolidaySpec national d ∧ ∀ (general : Bool), Ritsuryo.Period.HolidayClass.holds national d Ritsuryo.Period.HolidayClass.newYear = false → Ritsuryo.Period.TaxGeneral.isHolidaySpec national general d = Ritsuryo.Period.CivilProcedure.isHolidaySpec national d
+Ritsuryo.Period.rollover : (Ritsuryo.Date → Bool) → Nat → Ritsuryo.Date → Option Ritsuryo.Date
+Ritsuryo.Period.rolloverDays : (Int → Bool) → Nat → Int → Option Int
+Ritsuryo.Period.rolloverDays.eq_def : ∀ (isHoliday : Int → Bool) (x : Nat) (x_1 : Int), Ritsuryo.Period.rolloverDays isHoliday x x_1 = match x, x_1 with | 0, x => none | fuel.succ, z => if isHoliday z = true then Ritsuryo.Period.rolloverDays isHoliday fuel (z + 1) else some z
+Ritsuryo.Period.rolloverDays_of_not_holiday : ∀ (H : Int → Bool) (fuel : Nat) (z : Int), H z = false → Ritsuryo.Period.rolloverDays H (fuel + 1) z = some z
+Ritsuryo.Period.rolloverDays_spec : ∀ (H : Int → Bool) (fuel : Nat) (z z' : Int), Ritsuryo.Period.rolloverDays H fuel z = some z' → z ≤ z' ∧ H z' = false ∧ ∀ (x : Int), z ≤ x → x < z' → H x = true
+Ritsuryo.Period.sameWeekdayAfter_eq : ∀ (d : Ritsuryo.Date), d.Valid → ∀ (fuel k : Nat), 1 ≤ k → k ≤ 7 → fuel + k = 8 → Ritsuryo.Period.Civil.sameWeekdayAfterSpec d fuel (d.addDaysNaive k) = d.addDaysNaive 7
+Ritsuryo.Period.spec_toDays : ∀ (s : Ritsuryo.Date), s.Valid → ∀ (len : Ritsuryo.Period.Length), (Ritsuryo.Period.Civil.expiryFromStartSpec s len).toDays = Ritsuryo.Period.expiryFromStartDays s len
+Ritsuryo.Period.spec_valid : ∀ (s : Ritsuryo.Date), s.Valid → ∀ (len : Ritsuryo.Period.Length), (Ritsuryo.Period.Civil.expiryFromStartSpec s len).Valid
+Ritsuryo.Period.startDays : Ritsuryo.Date → Bool → Int
+Ritsuryo.Period.start_spec : ∀ (event : Ritsuryo.Date), event.Valid → ∀ (startAtMidnight : Bool), Ritsuryo.Date.ofDays (Ritsuryo.Period.startDays event startAtMidnight) = Ritsuryo.Period.Civil.startDateSpec event startAtMidnight ∧ (Ritsuryo.Period.Civil.startDateSpec event startAtMidnight).Valid
+Ritsuryo.Period.taxGeneral_fromStart : ∀ (start : Ritsuryo.Date) (len : Ritsuryo.Period.TaxLength), Ritsuryo.Period.TaxGeneral.expiryFromStartSpec start len = Ritsuryo.Period.Civil.expiryFromStartSpec start len.toLength
+Ritsuryo.Period.weekCorresponding_eq : ∀ (start : Ritsuryo.Date), start.Valid → ∀ (n : Nat), Ritsuryo.Period.Civil.weekCorrespondingSpec start n = start.addDaysNaive (7 * n)
+Ritsuryo.Period.weekday_addDaysNaive : ∀ (d : Ritsuryo.Date), d.Valid → ∀ (k : Nat), (d.addDaysNaive k).weekday = Ritsuryo.Weekday.ofDays (d.toDays + ↑k)
+Ritsuryo.Tax.Bracket : Type
+Ritsuryo.Tax.Bracket.mk : Option Nat → Nat → Ritsuryo.Tax.Bracket
+Ritsuryo.Tax.Bracket.mk.inj : ∀ {upper : Option Nat} {rate : Nat} {upper_1 : Option Nat} {rate_1 : Nat}, { upper := upper, rate := rate } = { upper := upper_1, rate := rate_1 } → upper = upper_1 ∧ rate = rate_1
+Ritsuryo.Tax.Bracket.mk.injEq : ∀ (upper : Option Nat) (rate : Nat) (upper_1 : Option Nat) (rate_1 : Nat), ({ upper := upper, rate := rate } = { upper := upper_1, rate := rate_1 }) = (upper = upper_1 ∧ rate = rate_1)
+Ritsuryo.Tax.Bracket.mk.sizeOf_spec : ∀ (upper : Option Nat) (rate : Nat), sizeOf { upper := upper, rate := rate } = 1 + sizeOf upper + sizeOf rate
+Ritsuryo.Tax.Consumption.Item : Type
+Ritsuryo.Tax.Consumption.Item.mk : Nat → Ritsuryo.Tax.Consumption.Rate → Ritsuryo.Tax.Consumption.Item
+Ritsuryo.Tax.Consumption.Item.mk.inj : ∀ {price : Nat} {rate : Ritsuryo.Tax.Consumption.Rate} {price_1 : Nat} {rate_1 : Ritsuryo.Tax.Consumption.Rate}, { price := price, rate := rate } = { price := price_1, rate := rate_1 } → price = price_1 ∧ rate = rate_1
+Ritsuryo.Tax.Consumption.Item.mk.injEq : ∀ (price : Nat) (rate : Ritsuryo.Tax.Consumption.Rate) (price_1 : Nat) (rate_1 : Ritsuryo.Tax.Consumption.Rate), ({ price := price, rate := rate } = { price := price_1, rate := rate_1 }) = (price = price_1 ∧ rate = rate_1)
+Ritsuryo.Tax.Consumption.Item.mk.sizeOf_spec : ∀ (price : Nat) (rate : Ritsuryo.Tax.Consumption.Rate), sizeOf { price := price, rate := rate } = 1 + sizeOf price + sizeOf rate
+Ritsuryo.Tax.Consumption.PriceBasis : Type
+Ritsuryo.Tax.Consumption.PriceBasis.exclusive : Ritsuryo.Tax.Consumption.PriceBasis
+Ritsuryo.Tax.Consumption.PriceBasis.exclusive.sizeOf_spec : sizeOf Ritsuryo.Tax.Consumption.PriceBasis.exclusive = 1
+Ritsuryo.Tax.Consumption.PriceBasis.inclusive : Ritsuryo.Tax.Consumption.PriceBasis
+Ritsuryo.Tax.Consumption.PriceBasis.inclusive.sizeOf_spec : sizeOf Ritsuryo.Tax.Consumption.PriceBasis.inclusive = 1
+Ritsuryo.Tax.Consumption.PriceBasis.ofNat_ctorIdx : ∀ (x : Ritsuryo.Tax.Consumption.PriceBasis), Ritsuryo.Tax.Consumption.PriceBasis.ofNat x.ctorIdx = x
+Ritsuryo.Tax.Consumption.Rate : Type
+Ritsuryo.Tax.Consumption.Rate.nationalPerTenThousand : Ritsuryo.Tax.Consumption.Rate → Nat
+Ritsuryo.Tax.Consumption.Rate.ofNat_ctorIdx : ∀ (x : Ritsuryo.Tax.Consumption.Rate), Ritsuryo.Tax.Consumption.Rate.ofNat x.ctorIdx = x
+Ritsuryo.Tax.Consumption.Rate.percent : Ritsuryo.Tax.Consumption.Rate → Nat
+Ritsuryo.Tax.Consumption.Rate.reduced : Ritsuryo.Tax.Consumption.Rate
+Ritsuryo.Tax.Consumption.Rate.reduced.sizeOf_spec : sizeOf Ritsuryo.Tax.Consumption.Rate.reduced = 1
+Ritsuryo.Tax.Consumption.Rate.standard : Ritsuryo.Tax.Consumption.Rate
+Ritsuryo.Tax.Consumption.Rate.standard.sizeOf_spec : sizeOf Ritsuryo.Tax.Consumption.Rate.standard = 1
+Ritsuryo.Tax.Consumption.RateTotal : Type
+Ritsuryo.Tax.Consumption.RateTotal.mk : Ritsuryo.Tax.Consumption.Rate → Nat → Nat → Nat → Ritsuryo.Tax.Consumption.RateTotal
+Ritsuryo.Tax.Consumption.RateTotal.mk.inj : ∀ {rate : Ritsuryo.Tax.Consumption.Rate} {priceTotal tax perItemTax : Nat} {rate_1 : Ritsuryo.Tax.Consumption.Rate} {priceTotal_1 tax_1 perItemTax_1 : Nat}, { rate := rate, priceTotal := priceTotal, tax := tax, perItemTax := perItemTax } = { rate := rate_1, priceTotal := priceTotal_1, tax := tax_1, perItemTax := perItemTax_1 } → rate = rate_1 ∧ priceTotal = priceTotal_1 ∧ tax = tax_1 ∧ perItemTax = perItemTax_1
+Ritsuryo.Tax.Consumption.RateTotal.mk.injEq : ∀ (rate : Ritsuryo.Tax.Consumption.Rate) (priceTotal tax perItemTax : Nat) (rate_1 : Ritsuryo.Tax.Consumption.Rate) (priceTotal_1 tax_1 perItemTax_1 : Nat), ({ rate := rate, priceTotal := priceTotal, tax := tax, perItemTax := perItemTax } = { rate := rate_1, priceTotal := priceTotal_1, tax := tax_1, perItemTax := perItemTax_1 }) = (rate = rate_1 ∧ priceTotal = priceTotal_1 ∧ tax = tax_1 ∧ perItemTax = perItemTax_1)
+Ritsuryo.Tax.Consumption.RateTotal.mk.sizeOf_spec : ∀ (rate : Ritsuryo.Tax.Consumption.Rate) (priceTotal tax perItemTax : Nat), sizeOf { rate := rate, priceTotal := priceTotal, tax := tax, perItemTax := perItemTax } = 1 + sizeOf rate + sizeOf priceTotal + sizeOf tax + sizeOf perItemTax
+Ritsuryo.Tax.Consumption.Rounding : Type
+Ritsuryo.Tax.Consumption.Rounding.ceil : Ritsuryo.Tax.Consumption.Rounding
+Ritsuryo.Tax.Consumption.Rounding.ceil.sizeOf_spec : sizeOf Ritsuryo.Tax.Consumption.Rounding.ceil = 1
+Ritsuryo.Tax.Consumption.Rounding.floor : Ritsuryo.Tax.Consumption.Rounding
+Ritsuryo.Tax.Consumption.Rounding.floor.sizeOf_spec : sizeOf Ritsuryo.Tax.Consumption.Rounding.floor = 1
+Ritsuryo.Tax.Consumption.Rounding.halfUp : Ritsuryo.Tax.Consumption.Rounding
+Ritsuryo.Tax.Consumption.Rounding.halfUp.sizeOf_spec : sizeOf Ritsuryo.Tax.Consumption.Rounding.halfUp = 1
+Ritsuryo.Tax.Consumption.Rounding.ofNat_ctorIdx : ∀ (x : Ritsuryo.Tax.Consumption.Rounding), Ritsuryo.Tax.Consumption.Rounding.ofNat x.ctorIdx = x
+Ritsuryo.Tax.Consumption.con1_combined_rate : ∀ (r : Ritsuryo.Tax.Consumption.Rate), r.nationalPerTenThousand * (78 + 22) * 100 = r.percent * 10000 * 78
+Ritsuryo.Tax.Consumption.con2_ceil_per_rate_le : ∀ (basis : Ritsuryo.Tax.Consumption.PriceBasis) (rate : Ritsuryo.Tax.Consumption.Rate) (prices : List Nat), Ritsuryo.Tax.Consumption.taxOf Ritsuryo.Tax.Consumption.Rounding.ceil basis rate prices.sum ≤ (List.map (Ritsuryo.Tax.Consumption.taxOf Ritsuryo.Tax.Consumption.Rounding.ceil basis rate) prices).sum
+Ritsuryo.Tax.Consumption.con2_floor_per_item_le : ∀ (basis : Ritsuryo.Tax.Consumption.PriceBasis) (rate : Ritsuryo.Tax.Consumption.Rate) (prices : List Nat), (List.map (Ritsuryo.Tax.Consumption.taxOf Ritsuryo.Tax.Consumption.Rounding.floor basis rate) prices).sum ≤ Ritsuryo.Tax.Consumption.taxOf Ritsuryo.Tax.Consumption.Rounding.floor basis rate prices.sum
+Ritsuryo.Tax.Consumption.con2_halfUp_either_direction : Ritsuryo.Tax.Consumption.taxOf Ritsuryo.Tax.Consumption.Rounding.halfUp Ritsuryo.Tax.Consumption.PriceBasis.exclusive Ritsuryo.Tax.Consumption.Rate.standard [5, 5].sum < (List.map (Ritsuryo.Tax.Consumption.taxOf Ritsuryo.Tax.Consumption.Rounding.halfUp Ritsuryo.Tax.Consumption.PriceBasis.exclusive Ritsuryo.Tax.Consumption.Rate.standard) [5, 5]).sum ∧ (List.map (Ritsuryo.Tax.Consumption.taxOf Ritsuryo.Tax.Consumption.Rounding.halfUp Ritsuryo.Tax.Consumption.PriceBasis.exclusive Ritsuryo.Tax.Consumption.Rate.standard) [4, 4]).sum < Ritsuryo.Tax.Consumption.taxOf Ritsuryo.Tax.Consumption.Rounding.halfUp Ritsuryo.Tax.Consumption.PriceBasis.exclusive Ritsuryo.Tax.Consumption.Rate.standard [4, 4].sum
+Ritsuryo.Tax.Consumption.con2_per_rate_rounding : ∀ (mode : Ritsuryo.Tax.Consumption.Rounding) (basis : Ritsuryo.Tax.Consumption.PriceBasis) (rate : Ritsuryo.Tax.Consumption.Rate) (prices : List Nat), prices ≠ [] → (List.map (Ritsuryo.Tax.Consumption.taxOf mode basis rate) prices).sum ≤ Ritsuryo.Tax.Consumption.taxOf mode basis rate prices.sum + (prices.length - 1) ∧ Ritsuryo.Tax.Consumption.taxOf mode basis rate prices.sum ≤ (List.map (Ritsuryo.Tax.Consumption.taxOf mode basis rate) prices).sum + (prices.length - 1)
+Ritsuryo.Tax.Consumption.div_bounds : ∀ (α β γ : Nat), 0 < γ → ∀ (a : Nat), γ * ((α * a + β) / γ) ≤ α * a + β ∧ α * a + β ≤ γ * ((α * a + β) / γ) + (γ - 1)
+Ritsuryo.Tax.Consumption.factor : Ritsuryo.Tax.Consumption.PriceBasis → Ritsuryo.Tax.Consumption.Rate → Nat × Nat
+Ritsuryo.Tax.Consumption.invoiceTax : Ritsuryo.Tax.Consumption.Rounding → Ritsuryo.Tax.Consumption.PriceBasis → List Ritsuryo.Tax.Consumption.Item → List Ritsuryo.Tax.Consumption.RateTotal
+Ritsuryo.Tax.Consumption.roundDiv : Ritsuryo.Tax.Consumption.Rounding → Nat → Nat → Nat
+Ritsuryo.Tax.Consumption.sum_div_bounds : ∀ (α β γ : Nat), 0 < γ → ∀ (as : List Nat), γ * (List.map (fun a => (α * a + β) / γ) as).sum ≤ α * as.sum + β * as.length ∧ α * as.sum + β * as.length ≤ γ * (List.map (fun a => (α * a + β) / γ) as).sum + (γ - 1) * as.length
+Ritsuryo.Tax.Consumption.sum_div_close : ∀ (α β γ : Nat), β ≤ γ → 0 < γ → ∀ (as : List Nat), as ≠ [] → (List.map (fun a => (α * a + β) / γ) as).sum ≤ (α * as.sum + β) / γ + (as.length - 1) ∧ (α * as.sum + β) / γ ≤ (List.map (fun a => (α * a + β) / γ) as).sum + (as.length - 1)
+Ritsuryo.Tax.Consumption.sum_map_mul : ∀ (n : Nat) (ps : List Nat), (List.map (fun p => p * n) ps).sum = ps.sum * n
+Ritsuryo.Tax.Consumption.taxOf : Ritsuryo.Tax.Consumption.Rounding → Ritsuryo.Tax.Consumption.PriceBasis → Ritsuryo.Tax.Consumption.Rate → Nat → Nat
+Ritsuryo.Tax.Delinquency.Result : Type
+Ritsuryo.Tax.Delinquency.Result.mk : Nat → Int → Nat → Option Int → List Ritsuryo.Tax.Delinquency.Segment → List Nat → Nat → Nat → Ritsuryo.Tax.Delinquency.Result
+Ritsuryo.Tax.Delinquency.Result.mk.inj : ∀ {base : Nat} {start : Int} {days : Nat} {lowerEnd : Option Int} {segments : List Ritsuryo.Tax.Delinquency.Segment} {amounts : List Nat} {totalBeforeRounding total base_1 : Nat} {start_1 : Int} {days_1 : Nat} {lowerEnd_1 : Option Int} {segments_1 : List Ritsuryo.Tax.Delinquency.Segment} {amounts_1 : List Nat} {totalBeforeRounding_1 total_1 : Nat}, { base := base, start := start, days := days, lowerEnd := lowerEnd, segments := segments, amounts := amounts, totalBeforeRounding := totalBeforeRounding, total := total } = { base := base_1, start := start_1, days := days_1, lowerEnd := lowerEnd_1, segments := segments_1, amounts := amounts_1, totalBeforeRounding := totalBeforeRounding_1, total := total_1 } → base = base_1 ∧ start = start_1 ∧ days = days_1 ∧ lowerEnd = lowerEnd_1 ∧ segments = segments_1 ∧ amounts = amounts_1 ∧ totalBeforeRounding = totalBeforeRounding_1 ∧ total = total_1
+Ritsuryo.Tax.Delinquency.Result.mk.injEq : ∀ (base : Nat) (start : Int) (days : Nat) (lowerEnd : Option Int) (segments : List Ritsuryo.Tax.Delinquency.Segment) (amounts : List Nat) (totalBeforeRounding total base_1 : Nat) (start_1 : Int) (days_1 : Nat) (lowerEnd_1 : Option Int) (segments_1 : List Ritsuryo.Tax.Delinquency.Segment) (amounts_1 : List Nat) (totalBeforeRounding_1 total_1 : Nat), ({ base := base, start := start, days := days, lowerEnd := lowerEnd, segments := segments, amounts := amounts, totalBeforeRounding := totalBeforeRounding, total := total } = { base := base_1, start := start_1, days := days_1, lowerEnd := lowerEnd_1, segments := segments_1, amounts := amounts_1, totalBeforeRounding := totalBeforeRounding_1, total := total_1 }) = (base = base_1 ∧ start = start_1 ∧ days = days_1 ∧ lowerEnd = lowerEnd_1 ∧ segments = segments_1 ∧ amounts = amounts_1 ∧ totalBeforeRounding = totalBeforeRounding_1 ∧ total = total_1)
+Ritsuryo.Tax.Delinquency.Result.mk.sizeOf_spec : ∀ (base : Nat) (start : Int) (days : Nat) (lowerEnd : Option Int) (segments : List Ritsuryo.Tax.Delinquency.Segment) (amounts : List Nat) (totalBeforeRounding total : Nat), sizeOf { base := base, start := start, days := days, lowerEnd := lowerEnd, segments := segments, amounts := amounts, totalBeforeRounding := totalBeforeRounding, total := total } = 1 + sizeOf base + sizeOf start + sizeOf days + sizeOf lowerEnd + sizeOf segments + sizeOf amounts + sizeOf totalBeforeRounding + sizeOf total
+Ritsuryo.Tax.Delinquency.Segment : Type
+Ritsuryo.Tax.Delinquency.Segment.mk : Int → Nat → Bool → Nat → Ritsuryo.Tax.Delinquency.Segment
+Ritsuryo.Tax.Delinquency.Segment.mk.inj : ∀ {first : Int} {days : Nat} {band : Bool} {rate : Nat} {first_1 : Int} {days_1 : Nat} {band_1 : Bool} {rate_1 : Nat}, { first := first, days := days, band := band, rate := rate } = { first := first_1, days := days_1, band := band_1, rate := rate_1 } → first = first_1 ∧ days = days_1 ∧ band = band_1 ∧ rate = rate_1
+Ritsuryo.Tax.Delinquency.Segment.mk.injEq : ∀ (first : Int) (days : Nat) (band : Bool) (rate : Nat) (first_1 : Int) (days_1 : Nat) (band_1 : Bool) (rate_1 : Nat), ({ first := first, days := days, band := band, rate := rate } = { first := first_1, days := days_1, band := band_1, rate := rate_1 }) = (first = first_1 ∧ days = days_1 ∧ band = band_1 ∧ rate = rate_1)
+Ritsuryo.Tax.Delinquency.Segment.mk.sizeOf_spec : ∀ (first : Int) (days : Nat) (band : Bool) (rate : Nat), sizeOf { first := first, days := days, band := band, rate := rate } = 1 + sizeOf first + sizeOf days + sizeOf band + sizeOf rate
+Ritsuryo.Tax.Delinquency.addDay : List Ritsuryo.Tax.Delinquency.Segment → Int → Bool → Nat → List Ritsuryo.Tax.Delinquency.Segment
+Ritsuryo.Tax.Delinquency.computeWith : Nat → (Int → Bool) → (Int → Nat) → Int → Nat → Option Int → Ritsuryo.Tax.Delinquency.Result
+Ritsuryo.Tax.Delinquency.del1_special_rates_le : ∀ (s : Nat) (y : Int), Ritsuryo.Tax.Delinquency.lowerRate s ≤ 73 ∧ Ritsuryo.Tax.Delinquency.higherRate s ≤ 146 ∧ Ritsuryo.Tax.Delinquency.lowerRate s ≤ Ritsuryo.Tax.Delinquency.higherRate s ∧ Ritsuryo.Tax.Delinquency.interestRate y s ≤ 73
+Ritsuryo.Tax.Delinquency.del2_additive_monotone : ∀ (base base' : Nat) (rateAt : Int → Nat) (bandAt : Int → Bool) (start : Int) (n m : Nat), Ritsuryo.Tax.Delinquency.rawSpec base rateAt start (n + m) = Ritsuryo.Tax.Delinquency.rawSpec base rateAt start n + Ritsuryo.Tax.Delinquency.rawSpec base rateAt (start + ↑n) m ∧ (base ≤ base' → Ritsuryo.Tax.Delinquency.rawSpec base rateAt start n ≤ Ritsuryo.Tax.Delinquency.rawSpec base' rateAt start n) ∧ Ritsuryo.Tax.Delinquency.rawSpec base rateAt start n ≤ Ritsuryo.Tax.Delinquency.rawSpec base rateAt start (n + m) ∧ Ritsuryo.Tax.Delinquency.segmentsRaw base (Ritsuryo.Tax.Delinquency.segments bandAt rateAt start n) = Ritsuryo.Tax.Delinquency.rawSpec base rateAt start n
+Ritsuryo.Tax.Delinquency.del3_no_accrual_by_legal_due_date : ∀ (rates : Int → Nat) (tax : Nat) (legalDueDate dueDate paymentDate : Ritsuryo.Date), paymentDate.toDays ≤ legalDueDate.toDays → have result := Ritsuryo.Tax.Delinquency.delinquencyTax rates tax legalDueDate dueDate paymentDate; result.start = legalDueDate.toDays + 1 ∧ result.days = 0 ∧ result.segments = [] ∧ result.total = 0
+Ritsuryo.Tax.Delinquency.del4_interest_tax : ∀ (rates : Int → Nat) (tax : Nat) (fromDate toDate : Ritsuryo.Date), have r := Ritsuryo.Tax.Delinquency.interestTax rates tax fromDate toDate; r.base = Ritsuryo.Tax.incidentalBase tax ∧ r.start = fromDate.toDays + 1 ∧ r.days = (toDate.toDays - fromDate.toDays).toNat ∧ (toDate.toDays ≤ fromDate.toDays → r.total = 0) ∧ 365000 * r.totalBeforeRounding ≤ r.base * 73 * r.days ∧ r.total ≤ r.totalBeforeRounding ∧ r.total % 100 = 0 ∧ (r.total = 0 ∨ 1000 ≤ r.total)
+Ritsuryo.Tax.Delinquency.delinquencyTax : (Int → Nat) → Nat → Ritsuryo.Date → Ritsuryo.Date → Ritsuryo.Date → Ritsuryo.Tax.Delinquency.Result
+Ritsuryo.Tax.Delinquency.firstSpecialBaseYear : Int
+Ritsuryo.Tax.Delinquency.higherRate : Nat → Nat
+Ritsuryo.Tax.Delinquency.interestRate : Int → Nat → Nat
+Ritsuryo.Tax.Delinquency.interestTax : (Int → Nat) → Nat → Ritsuryo.Date → Ritsuryo.Date → Ritsuryo.Tax.Delinquency.Result
+Ritsuryo.Tax.Delinquency.lastSpecialBaseYear : Int
+Ritsuryo.Tax.Delinquency.lowerRate : Nat → Nat
+Ritsuryo.Tax.Delinquency.rawSpec : Nat → (Int → Nat) → Int → Nat → Nat
+Ritsuryo.Tax.Delinquency.rawSpec_le : ∀ (base cap : Nat) (rateAt : Int → Nat), (∀ (z : Int), rateAt z ≤ cap) → ∀ (start : Int) (n : Nat), Ritsuryo.Tax.Delinquency.rawSpec base rateAt start n ≤ base * cap * n
+Ritsuryo.Tax.Delinquency.segmentAmount : Nat → Ritsuryo.Tax.Delinquency.Segment → Nat
+Ritsuryo.Tax.Delinquency.segments : (Int → Bool) → (Int → Nat) → Int → Nat → List Ritsuryo.Tax.Delinquency.Segment
+Ritsuryo.Tax.Delinquency.segmentsRaw : Nat → List Ritsuryo.Tax.Delinquency.Segment → Nat
+Ritsuryo.Tax.Delinquency.segmentsRaw_addDay : ∀ (base : Nat) (segs : List Ritsuryo.Tax.Delinquency.Segment) (z : Int) (b : Bool) (r : Nat), Ritsuryo.Tax.Delinquency.segmentsRaw base (Ritsuryo.Tax.Delinquency.addDay segs z b r) = Ritsuryo.Tax.Delinquency.segmentsRaw base segs + base * r
+Ritsuryo.Tax.Delinquency.segmentsRaw_foldl : ∀ (base : Nat) (bandAt : Int → Bool) (rateAt : Int → Nat) (start : Int) (n : Nat) (acc : List Ritsuryo.Tax.Delinquency.Segment), Ritsuryo.Tax.Delinquency.segmentsRaw base (List.foldl (fun acc i => Ritsuryo.Tax.Delinquency.addDay acc (start + ↑i) (bandAt (start + ↑i)) (rateAt (start + ↑i))) acc (List.range n)) = Ritsuryo.Tax.Delinquency.segmentsRaw base acc + Ritsuryo.Tax.Delinquency.rawSpec base rateAt start n
+Ritsuryo.Tax.Delinquency.specialBaseRate? : List (Int × Nat) → Int → Option Nat
+Ritsuryo.Tax.Delinquency.specialBaseRates : List (Int × Nat)
+Ritsuryo.Tax.Delinquency.sum_segmentAmount_le : ∀ (base : Nat) (segs : List Ritsuryo.Tax.Delinquency.Segment), 365000 * (List.map (Ritsuryo.Tax.Delinquency.segmentAmount base) segs).sum ≤ Ritsuryo.Tax.Delinquency.segmentsRaw base segs
+Ritsuryo.Tax.Delinquency.twoMonthsAfter : Ritsuryo.Date → Int
+Ritsuryo.Tax.Income.Result : Type
+Ritsuryo.Tax.Income.Result.mk : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Ritsuryo.Tax.Income.Result
+Ritsuryo.Tax.Income.Result.mk.inj : ∀ {ordinaryBase retirementBase timberBase ordinaryTax retirementTax timberTax incomeTax reconstructionTax defenseTax total payable ordinaryBase_1 retirementBase_1 timberBase_1 ordinaryTax_1 retirementTax_1 timberTax_1 incomeTax_1 reconstructionTax_1 defenseTax_1 total_1 payable_1 : Nat}, { ordinaryBase := ordinaryBase, retirementBase := retirementBase, timberBase := timberBase, ordinaryTax := ordinaryTax, retirementTax := retirementTax, timberTax := timberTax, incomeTax := incomeTax, reconstructionTax := reconstructionTax, defenseTax := defenseTax, total := total, payable := payable } = { ordinaryBase := ordinaryBase_1, retirementBase := retirementBase_1, timberBase := timberBase_1, ordinaryTax := ordinaryTax_1, retirementTax := retirementTax_1, timberTax := timberTax_1, incomeTax := incomeTax_1, reconstructionTax := reconstructionTax_1, defenseTax := defenseTax_1, total := total_1, payable := payable_1 } → ordinaryBase = ordinaryBase_1 ∧ retirementBase = retirementBase_1 ∧ timberBase = timberBase_1 ∧ ordinaryTax = ordinaryTax_1 ∧ retirementTax = retirementTax_1 ∧ timberTax = timberTax_1 ∧ incomeTax = incomeTax_1 ∧ reconstructionTax = reconstructionTax_1 ∧ defenseTax = defenseTax_1 ∧ total = total_1 ∧ payable = payable_1
+Ritsuryo.Tax.Income.Result.mk.injEq : ∀ (ordinaryBase retirementBase timberBase ordinaryTax retirementTax timberTax incomeTax reconstructionTax defenseTax total payable ordinaryBase_1 retirementBase_1 timberBase_1 ordinaryTax_1 retirementTax_1 timberTax_1 incomeTax_1 reconstructionTax_1 defenseTax_1 total_1 payable_1 : Nat), ({ ordinaryBase := ordinaryBase, retirementBase := retirementBase, timberBase := timberBase, ordinaryTax := ordinaryTax, retirementTax := retirementTax, timberTax := timberTax, incomeTax := incomeTax, reconstructionTax := reconstructionTax, defenseTax := defenseTax, total := total, payable := payable } = { ordinaryBase := ordinaryBase_1, retirementBase := retirementBase_1, timberBase := timberBase_1, ordinaryTax := ordinaryTax_1, retirementTax := retirementTax_1, timberTax := timberTax_1, incomeTax := incomeTax_1, reconstructionTax := reconstructionTax_1, defenseTax := defenseTax_1, total := total_1, payable := payable_1 }) = (ordinaryBase = ordinaryBase_1 ∧ retirementBase = retirementBase_1 ∧ timberBase = timberBase_1 ∧ ordinaryTax = ordinaryTax_1 ∧ retirementTax = retirementTax_1 ∧ timberTax = timberTax_1 ∧ incomeTax = incomeTax_1 ∧ reconstructionTax = reconstructionTax_1 ∧ defenseTax = defenseTax_1 ∧ total = total_1 ∧ payable = payable_1)
+Ritsuryo.Tax.Income.Result.mk.sizeOf_spec : ∀ (ordinaryBase retirementBase timberBase ordinaryTax retirementTax timberTax incomeTax reconstructionTax defenseTax total payable : Nat), sizeOf { ordinaryBase := ordinaryBase, retirementBase := retirementBase, timberBase := timberBase, ordinaryTax := ordinaryTax, retirementTax := retirementTax, timberTax := timberTax, incomeTax := incomeTax, reconstructionTax := reconstructionTax, defenseTax := defenseTax, total := total, payable := payable } = 1 + sizeOf ordinaryBase + sizeOf retirementBase + sizeOf timberBase + sizeOf ordinaryTax + sizeOf retirementTax + sizeOf timberTax + sizeOf incomeTax + sizeOf reconstructionTax + sizeOf defenseTax + sizeOf total + sizeOf payable
+Ritsuryo.Tax.Income.compute : Nat → Nat → Nat → Nat → Ritsuryo.Tax.Income.Result
+Ritsuryo.Tax.Income.compute_ordinary_floor : ∀ (year o : Nat), (Ritsuryo.Tax.Income.compute year o 0 0).payable = (Ritsuryo.Tax.Income.compute year (o / 1000 * 1000) 0 0).payable
+Ritsuryo.Tax.Income.defensePermille : Nat → Nat
+Ritsuryo.Tax.Income.incomeTax : Nat → Nat → Nat → Nat
+Ritsuryo.Tax.Income.incomeTaxCentsSpec : Nat → Nat
+Ritsuryo.Tax.Income.incomeTaxCentsSpec_eq_quickCents : Ritsuryo.Tax.Income.incomeTaxCentsSpec = Ritsuryo.Tax.Income.quickCents
+Ritsuryo.Tax.Income.lastRevisedYear : Nat
+Ritsuryo.Tax.Income.lastYear : Nat
+Ritsuryo.Tax.Income.quickCents : Nat → Nat
+Ritsuryo.Tax.Income.quickCents_bounds : ∀ (x y : Nat), x ≤ y → Ritsuryo.Tax.Income.quickCents x + 5 * (y - x) ≤ Ritsuryo.Tax.Income.quickCents y ∧ Ritsuryo.Tax.Income.quickCents y ≤ Ritsuryo.Tax.Income.quickCents x + 45 * (y - x)
+Ritsuryo.Tax.Income.quickCents_dvd : ∀ (x : Nat), x % 200 = 0 → Ritsuryo.Tax.Income.quickCents x % 100 = 0
+Ritsuryo.Tax.Income.quickCents_le : ∀ (x : Nat), Ritsuryo.Tax.Income.quickCents x ≤ 45 * x
+Ritsuryo.Tax.Income.reconstructionPermille : Nat → Nat
+Ritsuryo.Tax.Income.surtax : Nat → Nat → Nat
+Ritsuryo.Tax.Income.surtax_mono : ∀ (p : Nat) {x y : Nat}, x ≤ y → Ritsuryo.Tax.Income.surtax p x ≤ Ritsuryo.Tax.Income.surtax p y
+Ritsuryo.Tax.Income.table : List Ritsuryo.Tax.Bracket
+Ritsuryo.Tax.Income.tax1_quick_eq_spec : ∀ (x : Nat), Ritsuryo.Tax.Income.quickCents x = Ritsuryo.Tax.Income.incomeTaxCentsSpec x ∧ 100 * Ritsuryo.Tax.Income.taxOn x = Ritsuryo.Tax.Income.incomeTaxCentsSpec (Ritsuryo.Tax.taxBase x)
+Ritsuryo.Tax.Income.tax3_monotone : ∀ (x y : Nat), x ≤ y → Ritsuryo.Tax.Income.taxOn x ≤ Ritsuryo.Tax.Income.taxOn y ∧ Ritsuryo.Tax.taxBase x - Ritsuryo.Tax.Income.taxOn x ≤ Ritsuryo.Tax.taxBase y - Ritsuryo.Tax.Income.taxOn y ∧ Ritsuryo.Tax.taxBase x - Ritsuryo.Tax.finalAmount (Ritsuryo.Tax.Income.taxOn x) ≤ Ritsuryo.Tax.taxBase y - Ritsuryo.Tax.finalAmount (Ritsuryo.Tax.Income.taxOn y)
+Ritsuryo.Tax.Income.tax4_marginal_rate : ∀ (x y : Nat), x ≤ y → Ritsuryo.Tax.Income.incomeTaxCentsSpec x + 5 * (y - x) ≤ Ritsuryo.Tax.Income.incomeTaxCentsSpec y ∧ Ritsuryo.Tax.Income.incomeTaxCentsSpec y ≤ Ritsuryo.Tax.Income.incomeTaxCentsSpec x + 45 * (y - x) ∧ 100 * Ritsuryo.Tax.Income.taxOn y ≤ 100 * Ritsuryo.Tax.Income.taxOn x + 45 * (y - x + 999) ∧ 100 * Ritsuryo.Tax.Income.taxOn x + 5 * (y - x) ≤ 100 * Ritsuryo.Tax.Income.taxOn y + 5 * 999
+Ritsuryo.Tax.Income.tax5_timber : ∀ (x : Nat), 100 * Ritsuryo.Tax.Income.timberTaxOn x = Ritsuryo.Tax.Income.timberTaxCentsSpec (Ritsuryo.Tax.taxBase x) ∧ 5 * (Ritsuryo.Tax.taxBase x / 5) = Ritsuryo.Tax.taxBase x
+Ritsuryo.Tax.Income.tax6_compute : ∀ (year o r t : Nat), have res := Ritsuryo.Tax.Income.compute year o r t; res.incomeTax = res.ordinaryTax + res.retirementTax + res.timberTax ∧ res.total = res.incomeTax + res.reconstructionTax + res.defenseTax ∧ res.payable ≤ res.total ∧ res.total < res.payable + 100 ∧ res.payable % 100 = 0 ∧ ∀ (o' r' t' : Nat), o ≤ o' → r ≤ r' → t ≤ t' → res.payable ≤ (Ritsuryo.Tax.Income.compute year o' r' t').payable
+Ritsuryo.Tax.Income.tax7_surtax_split : (∀ (o r t : Nat), (Ritsuryo.Tax.Income.compute 2027 o r t).total ≤ (Ritsuryo.Tax.Income.compute 2026 o r t).total ∧ (Ritsuryo.Tax.Income.compute 2026 o r t).total ≤ (Ritsuryo.Tax.Income.compute 2027 o r t).total + 1) ∧ (∀ (o : Nat), o < 143000 → (Ritsuryo.Tax.Income.compute 2026 o 0 0).payable = (Ritsuryo.Tax.Income.compute 2027 o 0 0).payable) ∧ (Ritsuryo.Tax.Income.compute 2026 143000 0 0).payable = 7300 ∧ (Ritsuryo.Tax.Income.compute 2027 143000 0 0).payable = 7200
+Ritsuryo.Tax.Income.taxOn : Nat → Nat
+Ritsuryo.Tax.Income.timberTaxCentsSpec : Nat → Nat
+Ritsuryo.Tax.Income.timberTaxOn : Nat → Nat
+Ritsuryo.Tax.Income.timberTaxOn_mono : ∀ {x y : Nat}, x ≤ y → Ritsuryo.Tax.Income.timberTaxOn x ≤ Ritsuryo.Tax.Income.timberTaxOn y
+Ritsuryo.Tax.Inheritance.HeirKind : Type
+Ritsuryo.Tax.Inheritance.HeirKind.ascendant : Ritsuryo.Tax.Inheritance.HeirKind
+Ritsuryo.Tax.Inheritance.HeirKind.ascendant.sizeOf_spec : sizeOf Ritsuryo.Tax.Inheritance.HeirKind.ascendant = 1
+Ritsuryo.Tax.Inheritance.HeirKind.child : Ritsuryo.Tax.Inheritance.HeirKind
+Ritsuryo.Tax.Inheritance.HeirKind.child.sizeOf_spec : sizeOf Ritsuryo.Tax.Inheritance.HeirKind.child = 1
+Ritsuryo.Tax.Inheritance.HeirKind.fullSibling : Ritsuryo.Tax.Inheritance.HeirKind
+Ritsuryo.Tax.Inheritance.HeirKind.fullSibling.sizeOf_spec : sizeOf Ritsuryo.Tax.Inheritance.HeirKind.fullSibling = 1
+Ritsuryo.Tax.Inheritance.HeirKind.halfSibling : Ritsuryo.Tax.Inheritance.HeirKind
+Ritsuryo.Tax.Inheritance.HeirKind.halfSibling.sizeOf_spec : sizeOf Ritsuryo.Tax.Inheritance.HeirKind.halfSibling = 1
+Ritsuryo.Tax.Inheritance.HeirKind.ofNat_ctorIdx : ∀ (x : Ritsuryo.Tax.Inheritance.HeirKind), Ritsuryo.Tax.Inheritance.HeirKind.ofNat x.ctorIdx = x
+Ritsuryo.Tax.Inheritance.HeirKind.spouse : Ritsuryo.Tax.Inheritance.HeirKind
+Ritsuryo.Tax.Inheritance.HeirKind.spouse.sizeOf_spec : sizeOf Ritsuryo.Tax.Inheritance.HeirKind.spouse = 1
+Ritsuryo.Tax.Inheritance.HeirTax : Type
+Ritsuryo.Tax.Inheritance.HeirTax.mk : Ritsuryo.Tax.Inheritance.HeirKind → Nat → Nat → Nat → Ritsuryo.Tax.Inheritance.HeirTax
+Ritsuryo.Tax.Inheritance.HeirTax.mk.inj : ∀ {kind : Ritsuryo.Tax.Inheritance.HeirKind} {numerator acquired tax : Nat} {kind_1 : Ritsuryo.Tax.Inheritance.HeirKind} {numerator_1 acquired_1 tax_1 : Nat}, { kind := kind, numerator := numerator, acquired := acquired, tax := tax } = { kind := kind_1, numerator := numerator_1, acquired := acquired_1, tax := tax_1 } → kind = kind_1 ∧ numerator = numerator_1 ∧ acquired = acquired_1 ∧ tax = tax_1
+Ritsuryo.Tax.Inheritance.HeirTax.mk.injEq : ∀ (kind : Ritsuryo.Tax.Inheritance.HeirKind) (numerator acquired tax : Nat) (kind_1 : Ritsuryo.Tax.Inheritance.HeirKind) (numerator_1 acquired_1 tax_1 : Nat), ({ kind := kind, numerator := numerator, acquired := acquired, tax := tax } = { kind := kind_1, numerator := numerator_1, acquired := acquired_1, tax := tax_1 }) = (kind = kind_1 ∧ numerator = numerator_1 ∧ acquired = acquired_1 ∧ tax = tax_1)
+Ritsuryo.Tax.Inheritance.HeirTax.mk.sizeOf_spec : ∀ (kind : Ritsuryo.Tax.Inheritance.HeirKind) (numerator acquired tax : Nat), sizeOf { kind := kind, numerator := numerator, acquired := acquired, tax := tax } = 1 + sizeOf kind + sizeOf numerator + sizeOf acquired + sizeOf tax
+Ritsuryo.Tax.Inheritance.Heirs : Type
+Ritsuryo.Tax.Inheritance.Heirs.mk : Bool → Nat → Nat → Nat → Nat → Nat → Ritsuryo.Tax.Inheritance.Heirs
+Ritsuryo.Tax.Inheritance.Heirs.mk.inj : ∀ {spouse : Bool} {biologicalChildren adoptedChildren ascendants fullSiblings halfSiblings : Nat} {spouse_1 : Bool} {biologicalChildren_1 adoptedChildren_1 ascendants_1 fullSiblings_1 halfSiblings_1 : Nat}, { spouse := spouse, biologicalChildren := biologicalChildren, adoptedChildren := adoptedChildren, ascendants := ascendants, fullSiblings := fullSiblings, halfSiblings := halfSiblings } = { spouse := spouse_1, biologicalChildren := biologicalChildren_1, adoptedChildren := adoptedChildren_1, ascendants := ascendants_1, fullSiblings := fullSiblings_1, halfSiblings := halfSiblings_1 } → spouse = spouse_1 ∧ biologicalChildren = biologicalChildren_1 ∧ adoptedChildren = adoptedChildren_1 ∧ ascendants = ascendants_1 ∧ fullSiblings = fullSiblings_1 ∧ halfSiblings = halfSiblings_1
+Ritsuryo.Tax.Inheritance.Heirs.mk.injEq : ∀ (spouse : Bool) (biologicalChildren adoptedChildren ascendants fullSiblings halfSiblings : Nat) (spouse_1 : Bool) (biologicalChildren_1 adoptedChildren_1 ascendants_1 fullSiblings_1 halfSiblings_1 : Nat), ({ spouse := spouse, biologicalChildren := biologicalChildren, adoptedChildren := adoptedChildren, ascendants := ascendants, fullSiblings := fullSiblings, halfSiblings := halfSiblings } = { spouse := spouse_1, biologicalChildren := biologicalChildren_1, adoptedChildren := adoptedChildren_1, ascendants := ascendants_1, fullSiblings := fullSiblings_1, halfSiblings := halfSiblings_1 }) = (spouse = spouse_1 ∧ biologicalChildren = biologicalChildren_1 ∧ adoptedChildren = adoptedChildren_1 ∧ ascendants = ascendants_1 ∧ fullSiblings = fullSiblings_1 ∧ halfSiblings = halfSiblings_1)
+Ritsuryo.Tax.Inheritance.Heirs.mk.sizeOf_spec : ∀ (spouse : Bool) (biologicalChildren adoptedChildren ascendants fullSiblings halfSiblings : Nat), sizeOf { spouse := spouse, biologicalChildren := biologicalChildren, adoptedChildren := adoptedChildren, ascendants := ascendants, fullSiblings := fullSiblings, halfSiblings := halfSiblings } = 1 + sizeOf spouse + sizeOf biologicalChildren + sizeOf adoptedChildren + sizeOf ascendants + sizeOf fullSiblings + sizeOf halfSiblings
+Ritsuryo.Tax.Inheritance.Heirs.total : Ritsuryo.Tax.Inheritance.Heirs → Nat
+Ritsuryo.Tax.Inheritance.Rank : Type
+Ritsuryo.Tax.Inheritance.Rank.Valid : Ritsuryo.Tax.Inheritance.Rank → Prop
+Ritsuryo.Tax.Inheritance.Rank.ascendants : Nat → Ritsuryo.Tax.Inheritance.Rank
+Ritsuryo.Tax.Inheritance.Rank.ascendants.inj : ∀ {n n_1 : Nat}, Ritsuryo.Tax.Inheritance.Rank.ascendants n = Ritsuryo.Tax.Inheritance.Rank.ascendants n_1 → n = n_1
+Ritsuryo.Tax.Inheritance.Rank.ascendants.injEq : ∀ (n n_1 : Nat), (Ritsuryo.Tax.Inheritance.Rank.ascendants n = Ritsuryo.Tax.Inheritance.Rank.ascendants n_1) = (n = n_1)
+Ritsuryo.Tax.Inheritance.Rank.ascendants.sizeOf_spec : ∀ (n : Nat), sizeOf (Ritsuryo.Tax.Inheritance.Rank.ascendants n) = 1 + sizeOf n
+Ritsuryo.Tax.Inheritance.Rank.children : Nat → Ritsuryo.Tax.Inheritance.Rank
+Ritsuryo.Tax.Inheritance.Rank.children.inj : ∀ {n n_1 : Nat}, Ritsuryo.Tax.Inheritance.Rank.children n = Ritsuryo.Tax.Inheritance.Rank.children n_1 → n = n_1
+Ritsuryo.Tax.Inheritance.Rank.children.injEq : ∀ (n n_1 : Nat), (Ritsuryo.Tax.Inheritance.Rank.children n = Ritsuryo.Tax.Inheritance.Rank.children n_1) = (n = n_1)
+Ritsuryo.Tax.Inheritance.Rank.children.sizeOf_spec : ∀ (n : Nat), sizeOf (Ritsuryo.Tax.Inheritance.Rank.children n) = 1 + sizeOf n
+Ritsuryo.Tax.Inheritance.Rank.none : Ritsuryo.Tax.Inheritance.Rank
+Ritsuryo.Tax.Inheritance.Rank.none.sizeOf_spec : sizeOf Ritsuryo.Tax.Inheritance.Rank.none = 1
+Ritsuryo.Tax.Inheritance.Rank.siblings : Nat → Nat → Ritsuryo.Tax.Inheritance.Rank
+Ritsuryo.Tax.Inheritance.Rank.siblings.inj : ∀ {full half full_1 half_1 : Nat}, Ritsuryo.Tax.Inheritance.Rank.siblings full half = Ritsuryo.Tax.Inheritance.Rank.siblings full_1 half_1 → full = full_1 ∧ half = half_1
+Ritsuryo.Tax.Inheritance.Rank.siblings.injEq : ∀ (full half full_1 half_1 : Nat), (Ritsuryo.Tax.Inheritance.Rank.siblings full half = Ritsuryo.Tax.Inheritance.Rank.siblings full_1 half_1) = (full = full_1 ∧ half = half_1)
+Ritsuryo.Tax.Inheritance.Rank.siblings.sizeOf_spec : ∀ (full half : Nat), sizeOf (Ritsuryo.Tax.Inheritance.Rank.siblings full half) = 1 + sizeOf full + sizeOf half
+Ritsuryo.Tax.Inheritance.Result : Type
+Ritsuryo.Tax.Inheritance.Result.mk : Nat → Nat → Nat → Nat → List Ritsuryo.Tax.Inheritance.HeirTax → Nat → Nat → Ritsuryo.Tax.Inheritance.Result
+Ritsuryo.Tax.Inheritance.Result.mk.inj : ∀ {heirCount basicDeduction taxableEstate denominator : Nat} {heirs : List Ritsuryo.Tax.Inheritance.HeirTax} {totalBeforeRounding total heirCount_1 basicDeduction_1 taxableEstate_1 denominator_1 : Nat} {heirs_1 : List Ritsuryo.Tax.Inheritance.HeirTax} {totalBeforeRounding_1 total_1 : Nat}, { heirCount := heirCount, basicDeduction := basicDeduction, taxableEstate := taxableEstate, denominator := denominator, heirs := heirs, totalBeforeRounding := totalBeforeRounding, total := total } = { heirCount := heirCount_1, basicDeduction := basicDeduction_1, taxableEstate := taxableEstate_1, denominator := denominator_1, heirs := heirs_1, totalBeforeRounding := totalBeforeRounding_1, total := total_1 } → heirCount = heirCount_1 ∧ basicDeduction = basicDeduction_1 ∧ taxableEstate = taxableEstate_1 ∧ denominator = denominator_1 ∧ heirs = heirs_1 ∧ totalBeforeRounding = totalBeforeRounding_1 ∧ total = total_1
+Ritsuryo.Tax.Inheritance.Result.mk.injEq : ∀ (heirCount basicDeduction taxableEstate denominator : Nat) (heirs : List Ritsuryo.Tax.Inheritance.HeirTax) (totalBeforeRounding total heirCount_1 basicDeduction_1 taxableEstate_1 denominator_1 : Nat) (heirs_1 : List Ritsuryo.Tax.Inheritance.HeirTax) (totalBeforeRounding_1 total_1 : Nat), ({ heirCount := heirCount, basicDeduction := basicDeduction, taxableEstate := taxableEstate, denominator := denominator, heirs := heirs, totalBeforeRounding := totalBeforeRounding, total := total } = { heirCount := heirCount_1, basicDeduction := basicDeduction_1, taxableEstate := taxableEstate_1, denominator := denominator_1, heirs := heirs_1, totalBeforeRounding := totalBeforeRounding_1, total := total_1 }) = (heirCount = heirCount_1 ∧ basicDeduction = basicDeduction_1 ∧ taxableEstate = taxableEstate_1 ∧ denominator = denominator_1 ∧ heirs = heirs_1 ∧ totalBeforeRounding = totalBeforeRounding_1 ∧ total = total_1)
+Ritsuryo.Tax.Inheritance.Result.mk.sizeOf_spec : ∀ (heirCount basicDeduction taxableEstate denominator : Nat) (heirs : List Ritsuryo.Tax.Inheritance.HeirTax) (totalBeforeRounding total : Nat), sizeOf { heirCount := heirCount, basicDeduction := basicDeduction, taxableEstate := taxableEstate, denominator := denominator, heirs := heirs, totalBeforeRounding := totalBeforeRounding, total := total } = 1 + sizeOf heirCount + sizeOf basicDeduction + sizeOf taxableEstate + sizeOf denominator + sizeOf heirs + sizeOf totalBeforeRounding + sizeOf total
+Ritsuryo.Tax.Inheritance.Shares : Type
+Ritsuryo.Tax.Inheritance.Shares.mk : Nat → List (Ritsuryo.Tax.Inheritance.HeirKind × Nat) → Ritsuryo.Tax.Inheritance.Shares
+Ritsuryo.Tax.Inheritance.Shares.mk.inj : ∀ {denominator : Nat} {shares : List (Ritsuryo.Tax.Inheritance.HeirKind × Nat)} {denominator_1 : Nat} {shares_1 : List (Ritsuryo.Tax.Inheritance.HeirKind × Nat)}, { denominator := denominator, shares := shares } = { denominator := denominator_1, shares := shares_1 } → denominator = denominator_1 ∧ shares = shares_1
+Ritsuryo.Tax.Inheritance.Shares.mk.injEq : ∀ (denominator : Nat) (shares : List (Ritsuryo.Tax.Inheritance.HeirKind × Nat)) (denominator_1 : Nat) (shares_1 : List (Ritsuryo.Tax.Inheritance.HeirKind × Nat)), ({ denominator := denominator, shares := shares } = { denominator := denominator_1, shares := shares_1 }) = (denominator = denominator_1 ∧ shares = shares_1)
+Ritsuryo.Tax.Inheritance.Shares.mk.sizeOf_spec : ∀ (denominator : Nat) (shares : List (Ritsuryo.Tax.Inheritance.HeirKind × Nat)), sizeOf { denominator := denominator, shares := shares } = 1 + sizeOf denominator + sizeOf shares
+Ritsuryo.Tax.Inheritance.acquired_le : ∀ (v : Nat) (h : Ritsuryo.Tax.Inheritance.Heirs), (List.map (fun x => x.acquired) (Ritsuryo.Tax.Inheritance.compute v h).heirs).sum ≤ v - Ritsuryo.Tax.Inheritance.basicDeduction h
+Ritsuryo.Tax.Inheritance.basicDeduction : Ritsuryo.Tax.Inheritance.Heirs → Nat
+Ritsuryo.Tax.Inheritance.checkHeirs : Ritsuryo.Tax.Inheritance.Heirs → Except String Unit
+Ritsuryo.Tax.Inheritance.compute : Nat → Ritsuryo.Tax.Inheritance.Heirs → Ritsuryo.Tax.Inheritance.Result
+Ritsuryo.Tax.Inheritance.computeChecked : Nat → Ritsuryo.Tax.Inheritance.Heirs → Except String Ritsuryo.Tax.Inheritance.Result
+Ritsuryo.Tax.Inheritance.countedAdopted : Ritsuryo.Tax.Inheritance.Heirs → Nat
+Ritsuryo.Tax.Inheritance.groupShares : Bool → Ritsuryo.Tax.Inheritance.Rank → Nat × Nat × Nat
+Ritsuryo.Tax.Inheritance.heirCount : Ritsuryo.Tax.Inheritance.Heirs → Nat
+Ritsuryo.Tax.Inheritance.inh1_statutory_shares : ∀ (h : Ritsuryo.Tax.Inheritance.Heirs), h.spouse = true ∨ Ritsuryo.Tax.Inheritance.rankOf h ≠ Ritsuryo.Tax.Inheritance.Rank.none → have sh := Ritsuryo.Tax.Inheritance.statutoryShares h.spouse (Ritsuryo.Tax.Inheritance.rankOf h); (List.map (fun x => x.snd) sh.shares).sum = sh.denominator ∧ 0 < sh.denominator ∧ (∀ (p : Ritsuryo.Tax.Inheritance.HeirKind × Nat), p ∈ sh.shares → 0 < p.snd) ∧ ∀ (a b : Nat), (Ritsuryo.Tax.Inheritance.HeirKind.fullSibling, a) ∈ sh.shares → (Ritsuryo.Tax.Inheritance.HeirKind.halfSibling, b) ∈ sh.shares → a = 2 * b
+Ritsuryo.Tax.Inheritance.inh2_compute : ∀ (value : Nat) (h : Ritsuryo.Tax.Inheritance.Heirs), have r := Ritsuryo.Tax.Inheritance.compute value h; r.taxableEstate = value - Ritsuryo.Tax.Inheritance.basicDeduction h ∧ (value ≤ Ritsuryo.Tax.Inheritance.basicDeduction h → r.total = 0) ∧ (List.map (fun x => x.acquired) r.heirs).sum ≤ r.taxableEstate ∧ r.total ≤ r.totalBeforeRounding ∧ r.totalBeforeRounding < r.total + 100 ∧ r.total % 100 = 0 ∧ ∀ (value' : Nat), value ≤ value' → r.total ≤ (Ritsuryo.Tax.Inheritance.compute value' h).total
+Ritsuryo.Tax.Inheritance.inh3_heir_limit : ∀ (value : Nat) (h : Ritsuryo.Tax.Inheritance.Heirs), (h.total ≤ Ritsuryo.Tax.Inheritance.maxHeirs → Ritsuryo.Tax.Inheritance.computeChecked value h = Except.ok (Ritsuryo.Tax.Inheritance.compute value h) ∧ (Ritsuryo.Tax.Inheritance.compute value h).heirs.length ≤ Ritsuryo.Tax.Inheritance.maxHeirs) ∧ (Ritsuryo.Tax.Inheritance.maxHeirs < h.total → ∀ (r : Ritsuryo.Tax.Inheritance.Result), Ritsuryo.Tax.Inheritance.computeChecked value h ≠ Except.ok r)
+Ritsuryo.Tax.Inheritance.maxHeirs : Nat
+Ritsuryo.Tax.Inheritance.members : Ritsuryo.Tax.Inheritance.Rank → List (Ritsuryo.Tax.Inheritance.HeirKind × Nat)
+Ritsuryo.Tax.Inheritance.quickCents : Nat → Nat
+Ritsuryo.Tax.Inheritance.quickCents_dvd : ∀ (x : Nat), x % 200 = 0 → Ritsuryo.Tax.Inheritance.quickCents x % 100 = 0
+Ritsuryo.Tax.Inheritance.rankOf : Ritsuryo.Tax.Inheritance.Heirs → Ritsuryo.Tax.Inheritance.Rank
+Ritsuryo.Tax.Inheritance.rankOf_valid : ∀ (h : Ritsuryo.Tax.Inheritance.Heirs), (Ritsuryo.Tax.Inheritance.rankOf h).Valid
+Ritsuryo.Tax.Inheritance.shares_props : ∀ (spouse : Bool) (r : Ritsuryo.Tax.Inheritance.Rank), r.Valid → spouse = true ∨ r ≠ Ritsuryo.Tax.Inheritance.Rank.none → have sh := Ritsuryo.Tax.Inheritance.statutoryShares spouse r; (List.map (fun x => x.snd) sh.shares).sum = sh.denominator ∧ 0 < sh.denominator ∧ (∀ (p : Ritsuryo.Tax.Inheritance.HeirKind × Nat), p ∈ sh.shares → 0 < p.snd) ∧ ∀ (a b : Nat), (Ritsuryo.Tax.Inheritance.HeirKind.fullSibling, a) ∈ sh.shares → (Ritsuryo.Tax.Inheritance.HeirKind.halfSibling, b) ∈ sh.shares → a = 2 * b
+Ritsuryo.Tax.Inheritance.statutoryShares : Bool → Ritsuryo.Tax.Inheritance.Rank → Ritsuryo.Tax.Inheritance.Shares
+Ritsuryo.Tax.Inheritance.sum_acquired_le : ∀ (estate d : Nat) (xs : List (Ritsuryo.Tax.Inheritance.HeirKind × Nat)), (List.map (fun x => Ritsuryo.Tax.floorTo 1000 (estate * x.snd / d)) xs).sum * d ≤ estate * (List.map (fun x => x.snd) xs).sum
+Ritsuryo.Tax.Inheritance.sum_map_le : ∀ {α : Type} (xs : List α) (f g : α → Nat), (∀ (x : α), f x ≤ g x) → (List.map f xs).sum ≤ (List.map g xs).sum
+Ritsuryo.Tax.Inheritance.sum_map_mul : ∀ (g : Nat) (xs : List (Ritsuryo.Tax.Inheritance.HeirKind × Nat)), (List.map (fun x => x.snd) (List.map (fun x => match x with | (k, w) => (k, g * w)) xs)).sum = g * (List.map (fun x => x.snd) xs).sum
+Ritsuryo.Tax.Inheritance.table : List Ritsuryo.Tax.Bracket
+Ritsuryo.Tax.Inheritance.tax2_quick_eq_spec : ∀ (x : Nat), Ritsuryo.Tax.Inheritance.quickCents x = Ritsuryo.Tax.Inheritance.taxCentsSpec x ∧ (x % 1000 = 0 → 100 * Ritsuryo.Tax.Inheritance.taxOn x = Ritsuryo.Tax.Inheritance.taxCentsSpec x)
+Ritsuryo.Tax.Inheritance.taxCentsSpec : Nat → Nat
+Ritsuryo.Tax.Inheritance.taxCentsSpec_eq_quickCents : Ritsuryo.Tax.Inheritance.taxCentsSpec = Ritsuryo.Tax.Inheritance.quickCents
+Ritsuryo.Tax.Inheritance.taxOn : Nat → Nat
+Ritsuryo.Tax.Inheritance.taxOn_mono : ∀ {x y : Nat}, x ≤ y → Ritsuryo.Tax.Inheritance.taxOn x ≤ Ritsuryo.Tax.Inheritance.taxOn y
+Ritsuryo.Tax.Inheritance.totalBeforeRounding_eq : ∀ (v : Nat) (h : Ritsuryo.Tax.Inheritance.Heirs), (Ritsuryo.Tax.Inheritance.compute v h).totalBeforeRounding = if (Ritsuryo.Tax.Inheritance.statutoryShares h.spouse (Ritsuryo.Tax.Inheritance.rankOf h)).shares.isEmpty = true then Ritsuryo.Tax.Inheritance.taxOn (Ritsuryo.Tax.floorTo 1000 (v - Ritsuryo.Tax.Inheritance.basicDeduction h)) else (List.map (fun x => Ritsuryo.Tax.Inheritance.taxOn (Ritsuryo.Tax.floorTo 1000 ((v - Ritsuryo.Tax.Inheritance.basicDeduction h) * x.snd / (Ritsuryo.Tax.Inheritance.statutoryShares h.spouse (Ritsuryo.Tax.Inheritance.rankOf h)).denominator))) (Ritsuryo.Tax.Inheritance.statutoryShares h.spouse (Ritsuryo.Tax.Inheritance.rankOf h)).shares).sum
+Ritsuryo.Tax.Inheritance.totalWeight : Ritsuryo.Tax.Inheritance.Rank → Nat
+Ritsuryo.Tax.Inheritance.total_eq_zero : ∀ (h : Ritsuryo.Tax.Inheritance.Heirs) {v : Nat}, v ≤ Ritsuryo.Tax.Inheritance.basicDeduction h → (Ritsuryo.Tax.Inheritance.compute v h).total = 0
+Ritsuryo.Tax.Inheritance.total_mono : ∀ (h : Ritsuryo.Tax.Inheritance.Heirs) {v v' : Nat}, v ≤ v' → (Ritsuryo.Tax.Inheritance.compute v h).total ≤ (Ritsuryo.Tax.Inheritance.compute v' h).total
+Ritsuryo.Tax.Penalty.Input : Type
+Ritsuryo.Tax.Penalty.Input.mk : Ritsuryo.Tax.Penalty.Kind → Ritsuryo.Tax.Penalty.Timing → Nat → Nat → Nat → Bool → Bool → Ritsuryo.Tax.Penalty.Input
+Ritsuryo.Tax.Penalty.Input.mk.inj : ∀ {kind : Ritsuryo.Tax.Penalty.Kind} {timing : Ritsuryo.Tax.Penalty.Timing} {tax priorTax timelyTax : Nat} {fraud repeated : Bool} {kind_1 : Ritsuryo.Tax.Penalty.Kind} {timing_1 : Ritsuryo.Tax.Penalty.Timing} {tax_1 priorTax_1 timelyTax_1 : Nat} {fraud_1 repeated_1 : Bool}, { kind := kind, timing := timing, tax := tax, priorTax := priorTax, timelyTax := timelyTax, fraud := fraud, repeated := repeated } = { kind := kind_1, timing := timing_1, tax := tax_1, priorTax := priorTax_1, timelyTax := timelyTax_1, fraud := fraud_1, repeated := repeated_1 } → kind = kind_1 ∧ timing = timing_1 ∧ tax = tax_1 ∧ priorTax = priorTax_1 ∧ timelyTax = timelyTax_1 ∧ fraud = fraud_1 ∧ repeated = repeated_1
+Ritsuryo.Tax.Penalty.Input.mk.injEq : ∀ (kind : Ritsuryo.Tax.Penalty.Kind) (timing : Ritsuryo.Tax.Penalty.Timing) (tax priorTax timelyTax : Nat) (fraud repeated : Bool) (kind_1 : Ritsuryo.Tax.Penalty.Kind) (timing_1 : Ritsuryo.Tax.Penalty.Timing) (tax_1 priorTax_1 timelyTax_1 : Nat) (fraud_1 repeated_1 : Bool), ({ kind := kind, timing := timing, tax := tax, priorTax := priorTax, timelyTax := timelyTax, fraud := fraud, repeated := repeated } = { kind := kind_1, timing := timing_1, tax := tax_1, priorTax := priorTax_1, timelyTax := timelyTax_1, fraud := fraud_1, repeated := repeated_1 }) = (kind = kind_1 ∧ timing = timing_1 ∧ tax = tax_1 ∧ priorTax = priorTax_1 ∧ timelyTax = timelyTax_1 ∧ fraud = fraud_1 ∧ repeated = repeated_1)
+Ritsuryo.Tax.Penalty.Input.mk.sizeOf_spec : ∀ (kind : Ritsuryo.Tax.Penalty.Kind) (timing : Ritsuryo.Tax.Penalty.Timing) (tax priorTax timelyTax : Nat) (fraud repeated : Bool), sizeOf { kind := kind, timing := timing, tax := tax, priorTax := priorTax, timelyTax := timelyTax, fraud := fraud, repeated := repeated } = 1 + sizeOf kind + sizeOf timing + sizeOf tax + sizeOf priorTax + sizeOf timelyTax + sizeOf fraud + sizeOf repeated
+Ritsuryo.Tax.Penalty.Kind : Type
+Ritsuryo.Tax.Penalty.Kind.noReturn : Ritsuryo.Tax.Penalty.Kind
+Ritsuryo.Tax.Penalty.Kind.noReturn.sizeOf_spec : sizeOf Ritsuryo.Tax.Penalty.Kind.noReturn = 1
+Ritsuryo.Tax.Penalty.Kind.nonWithholding : Ritsuryo.Tax.Penalty.Kind
+Ritsuryo.Tax.Penalty.Kind.nonWithholding.sizeOf_spec : sizeOf Ritsuryo.Tax.Penalty.Kind.nonWithholding = 1
+Ritsuryo.Tax.Penalty.Kind.ofNat_ctorIdx : ∀ (x : Ritsuryo.Tax.Penalty.Kind), Ritsuryo.Tax.Penalty.Kind.ofNat x.ctorIdx = x
+Ritsuryo.Tax.Penalty.Kind.underpayment : Ritsuryo.Tax.Penalty.Kind
+Ritsuryo.Tax.Penalty.Kind.underpayment.sizeOf_spec : sizeOf Ritsuryo.Tax.Penalty.Kind.underpayment = 1
+Ritsuryo.Tax.Penalty.Result : Type
+Ritsuryo.Tax.Penalty.Result.mk : Nat → Nat → List String → Nat → Nat → Ritsuryo.Tax.Penalty.Result
+Ritsuryo.Tax.Penalty.Result.mk.inj : ∀ {base excess : Nat} {provisions : List String} {totalBeforeRounding total base_1 excess_1 : Nat} {provisions_1 : List String} {totalBeforeRounding_1 total_1 : Nat}, { base := base, excess := excess, provisions := provisions, totalBeforeRounding := totalBeforeRounding, total := total } = { base := base_1, excess := excess_1, provisions := provisions_1, totalBeforeRounding := totalBeforeRounding_1, total := total_1 } → base = base_1 ∧ excess = excess_1 ∧ provisions = provisions_1 ∧ totalBeforeRounding = totalBeforeRounding_1 ∧ total = total_1
+Ritsuryo.Tax.Penalty.Result.mk.injEq : ∀ (base excess : Nat) (provisions : List String) (totalBeforeRounding total base_1 excess_1 : Nat) (provisions_1 : List String) (totalBeforeRounding_1 total_1 : Nat), ({ base := base, excess := excess, provisions := provisions, totalBeforeRounding := totalBeforeRounding, total := total } = { base := base_1, excess := excess_1, provisions := provisions_1, totalBeforeRounding := totalBeforeRounding_1, total := total_1 }) = (base = base_1 ∧ excess = excess_1 ∧ provisions = provisions_1 ∧ totalBeforeRounding = totalBeforeRounding_1 ∧ total = total_1)
+Ritsuryo.Tax.Penalty.Result.mk.sizeOf_spec : ∀ (base excess : Nat) (provisions : List String) (totalBeforeRounding total : Nat), sizeOf { base := base, excess := excess, provisions := provisions, totalBeforeRounding := totalBeforeRounding, total := total } = 1 + sizeOf base + sizeOf excess + sizeOf provisions + sizeOf totalBeforeRounding + sizeOf total
+Ritsuryo.Tax.Penalty.Timing : Type
+Ritsuryo.Tax.Penalty.Timing.afterNotice : Ritsuryo.Tax.Penalty.Timing
+Ritsuryo.Tax.Penalty.Timing.afterNotice.sizeOf_spec : sizeOf Ritsuryo.Tax.Penalty.Timing.afterNotice = 1
+Ritsuryo.Tax.Penalty.Timing.afterPrediction : Ritsuryo.Tax.Penalty.Timing
+Ritsuryo.Tax.Penalty.Timing.afterPrediction.sizeOf_spec : sizeOf Ritsuryo.Tax.Penalty.Timing.afterPrediction = 1
+Ritsuryo.Tax.Penalty.Timing.beforeNotice : Ritsuryo.Tax.Penalty.Timing
+Ritsuryo.Tax.Penalty.Timing.beforeNotice.sizeOf_spec : sizeOf Ritsuryo.Tax.Penalty.Timing.beforeNotice = 1
+Ritsuryo.Tax.Penalty.Timing.ofNat_ctorIdx : ∀ (x : Ritsuryo.Tax.Penalty.Timing), Ritsuryo.Tax.Penalty.Timing.ofNat x.ctorIdx = x
+Ritsuryo.Tax.Penalty.compute : Ritsuryo.Tax.Penalty.Input → Except String Ritsuryo.Tax.Penalty.Result
+Ritsuryo.Tax.Penalty.error_ne_ok : ∀ {e : String} {r : Ritsuryo.Tax.Penalty.Result}, Except.error e = Except.ok r → False
+Ritsuryo.Tax.Penalty.finish_props : ∀ (r : Ritsuryo.Tax.Penalty.Result) (base : Nat), r.base = base → r.total = Ritsuryo.Tax.penaltyFinal r.totalBeforeRounding → 2 * r.totalBeforeRounding ≤ r.base → r.base = base ∧ 2 * r.totalBeforeRounding ≤ r.base ∧ r.total ≤ r.totalBeforeRounding ∧ r.total % 100 = 0 ∧ (r.total = 0 ∨ 5000 ≤ r.total)
+Ritsuryo.Tax.Penalty.noReturnCents : Nat → Nat → Nat → Nat
+Ritsuryo.Tax.Penalty.noReturnCentsArt2 : Nat → Nat → Nat → Nat
+Ritsuryo.Tax.Penalty.noReturnCents_le : ∀ (rate tax prior : Nat), rate = 10 ∨ rate = 15 → Ritsuryo.Tax.Penalty.noReturnCents rate tax prior ≤ tax * 30
+Ritsuryo.Tax.Penalty.ok_fields : ∀ {q r : Ritsuryo.Tax.Penalty.Result}, Except.ok q = Except.ok r → q.base = r.base ∧ q.total = r.total ∧ q.totalBeforeRounding = r.totalBeforeRounding
+Ritsuryo.Tax.Penalty.pct : Nat → Nat → Nat
+Ritsuryo.Tax.Penalty.pen1_no_return_tiers : ∀ (rate tax tax' prior : Nat), rate = 10 ∨ rate = 15 → (tax + prior ≤ 3000000 → Ritsuryo.Tax.Penalty.noReturnCents rate tax prior = Ritsuryo.Tax.Penalty.noReturnCentsArt2 rate tax prior) ∧ (tax ≤ tax' → Ritsuryo.Tax.Penalty.noReturnCents rate tax prior ≤ Ritsuryo.Tax.Penalty.noReturnCents rate tax' prior)
+Ritsuryo.Tax.Penalty.pen2_compute : ∀ (i : Ritsuryo.Tax.Penalty.Input) (r : Ritsuryo.Tax.Penalty.Result), Ritsuryo.Tax.Penalty.compute i = Except.ok r → r.base = Ritsuryo.Tax.incidentalBase i.tax ∧ 2 * r.totalBeforeRounding ≤ r.base ∧ r.total ≤ r.totalBeforeRounding ∧ r.total % 100 = 0 ∧ (r.total = 0 ∨ 5000 ≤ r.total)
+Ritsuryo.Tax.Penalty.raw_bounds : ∀ (base excess prior : Nat), excess ≤ base → 2 * (Ritsuryo.Tax.Penalty.pct 40 base + Ritsuryo.Tax.Penalty.pct 10 base) ≤ base ∧ 2 * (Ritsuryo.Tax.Penalty.pct 10 base + Ritsuryo.Tax.Penalty.pct 5 excess) ≤ base ∧ 2 * (Ritsuryo.Tax.Penalty.noReturnCents 15 base prior / 100 + Ritsuryo.Tax.Penalty.pct 10 base) ≤ base ∧ 2 * (Ritsuryo.Tax.Penalty.noReturnCents 10 base prior / 100 + Ritsuryo.Tax.Penalty.pct 10 base) ≤ base ∧ Ritsuryo.Tax.Penalty.pct 35 base ≤ Ritsuryo.Tax.Penalty.pct 40 base ∧ Ritsuryo.Tax.Penalty.pct 5 base ≤ Ritsuryo.Tax.Penalty.pct 10 base
+Ritsuryo.Tax.Penalty.tieredCents : Nat → Nat → Nat
+Ritsuryo.Tax.finalAmount : Nat → Nat
+Ritsuryo.Tax.floorTo : Nat → Nat → Nat
+Ritsuryo.Tax.floorTo_dvd : ∀ (k x : Nat), k ∣ Ritsuryo.Tax.floorTo k x
+Ritsuryo.Tax.floorTo_floorTo : ∀ (k x : Nat), Ritsuryo.Tax.floorTo k (Ritsuryo.Tax.floorTo k x) = Ritsuryo.Tax.floorTo k x
+Ritsuryo.Tax.floorTo_le : ∀ (k x : Nat), Ritsuryo.Tax.floorTo k x ≤ x
+Ritsuryo.Tax.floorTo_mono : ∀ (k : Nat) {x y : Nat}, x ≤ y → Ritsuryo.Tax.floorTo k x ≤ Ritsuryo.Tax.floorTo k y
+Ritsuryo.Tax.incidentalBase : Nat → Nat
+Ritsuryo.Tax.incidentalFinal : Nat → Nat → Nat
+Ritsuryo.Tax.interestFinal : Nat → Nat
+Ritsuryo.Tax.penaltyFinal : Nat → Nat
+Ritsuryo.Tax.progressiveCents : List Ritsuryo.Tax.Bracket → Nat → Nat → Nat
+Ritsuryo.Tax.progressiveCents.eq_def : ∀ (x : List Ritsuryo.Tax.Bracket) (x_1 x_2 : Nat), Ritsuryo.Tax.progressiveCents x x_1 x_2 = match x, x_1, x_2 with | [], x, x_3 => 0 | b :: bs, lower, x => match b.upper with | some u => (min x u - lower) * b.rate + Ritsuryo.Tax.progressiveCents bs u x | none => (x - lower) * b.rate
+Ritsuryo.Tax.rnd1_floorTo : ∀ (k : Nat), 0 < k → ∀ (x y : Nat), Ritsuryo.Tax.floorTo k x ≤ x ∧ x - Ritsuryo.Tax.floorTo k x < k ∧ k ∣ Ritsuryo.Tax.floorTo k x ∧ Ritsuryo.Tax.floorTo k (Ritsuryo.Tax.floorTo k x) = Ritsuryo.Tax.floorTo k x ∧ (x ≤ y → Ritsuryo.Tax.floorTo k x ≤ Ritsuryo.Tax.floorTo k y)
+Ritsuryo.Tax.rnd2_incidentalFinal : ∀ (m : Nat), 100 ∣ m → ∀ (x y : Nat), (x ≤ y → Ritsuryo.Tax.incidentalFinal m x ≤ Ritsuryo.Tax.incidentalFinal m y) ∧ Ritsuryo.Tax.incidentalFinal m x ≤ x ∧ 100 ∣ Ritsuryo.Tax.incidentalFinal m x ∧ (Ritsuryo.Tax.incidentalFinal m x = 0 ∨ m ≤ Ritsuryo.Tax.incidentalFinal m x)
+Ritsuryo.Tax.sub_floorTo : ∀ (k x : Nat), x - Ritsuryo.Tax.floorTo k x = x % k
+Ritsuryo.Tax.taxBase : Nat → Nat
+Ritsuryo.Weekday : Type
+Ritsuryo.Weekday.friday : Ritsuryo.Weekday
+Ritsuryo.Weekday.friday.sizeOf_spec : sizeOf Ritsuryo.Weekday.friday = 1
+Ritsuryo.Weekday.monday : Ritsuryo.Weekday
+Ritsuryo.Weekday.monday.sizeOf_spec : sizeOf Ritsuryo.Weekday.monday = 1
+Ritsuryo.Weekday.next : Ritsuryo.Weekday → Ritsuryo.Weekday
+Ritsuryo.Weekday.ofDays : Int → Ritsuryo.Weekday
+Ritsuryo.Weekday.ofDays_eq_iff : ∀ (a b : Int), Ritsuryo.Weekday.ofDays a = Ritsuryo.Weekday.ofDays b ↔ a % 7 = b % 7
+Ritsuryo.Weekday.ofDays_succ : ∀ (z : Int), Ritsuryo.Weekday.ofDays (z + 1) = (Ritsuryo.Weekday.ofDays z).next
+Ritsuryo.Weekday.ofIndex : Nat → Ritsuryo.Weekday
+Ritsuryo.Weekday.ofIndex_inj : ∀ (a b : Nat), a < 7 → b < 7 → Ritsuryo.Weekday.ofIndex a = Ritsuryo.Weekday.ofIndex b → a = b
+Ritsuryo.Weekday.ofNat_ctorIdx : ∀ (x : Ritsuryo.Weekday), Ritsuryo.Weekday.ofNat x.ctorIdx = x
+Ritsuryo.Weekday.saturday : Ritsuryo.Weekday
+Ritsuryo.Weekday.saturday.sizeOf_spec : sizeOf Ritsuryo.Weekday.saturday = 1
+Ritsuryo.Weekday.sunday : Ritsuryo.Weekday
+Ritsuryo.Weekday.sunday.sizeOf_spec : sizeOf Ritsuryo.Weekday.sunday = 1
+Ritsuryo.Weekday.thursday : Ritsuryo.Weekday
+Ritsuryo.Weekday.thursday.sizeOf_spec : sizeOf Ritsuryo.Weekday.thursday = 1
+Ritsuryo.Weekday.toString : Ritsuryo.Weekday → String
+Ritsuryo.Weekday.tuesday : Ritsuryo.Weekday
+Ritsuryo.Weekday.tuesday.sizeOf_spec : sizeOf Ritsuryo.Weekday.tuesday = 1
+Ritsuryo.Weekday.wednesday : Ritsuryo.Weekday
+Ritsuryo.Weekday.wednesday.sizeOf_spec : sizeOf Ritsuryo.Weekday.wednesday = 1
+Ritsuryo.YearMonth : Type
+Ritsuryo.YearMonth.addMonths : Ritsuryo.YearMonth → Nat → Ritsuryo.YearMonth
+Ritsuryo.YearMonth.addMonthsNaive : Ritsuryo.YearMonth → Nat → Ritsuryo.YearMonth
+Ritsuryo.YearMonth.addMonthsNaive.eq_def : ∀ (ym : Ritsuryo.YearMonth) (x : Nat), ym.addMonthsNaive x = match x with | 0 => ym | n.succ => ym.next.addMonthsNaive n
+Ritsuryo.YearMonth.addMonthsNaive_eq : ∀ (ym : Ritsuryo.YearMonth), 1 ≤ ym.month → ym.month ≤ 12 → ∀ (n : Nat), ym.addMonthsNaive n = ym.addMonths n
+Ritsuryo.YearMonth.addMonths_add : ∀ (ym : Ritsuryo.YearMonth) (a b : Nat), (ym.addMonths a).addMonths b = ym.addMonths (a + b)
+Ritsuryo.YearMonth.addMonths_next : ∀ (ym : Ritsuryo.YearMonth) (n : Nat), (ym.addMonths n).next = ym.addMonths (n + 1)
+Ritsuryo.YearMonth.addMonths_valid : ∀ (ym : Ritsuryo.YearMonth) (n : Nat), 1 ≤ (ym.addMonths n).month ∧ (ym.addMonths n).month ≤ 12
+Ritsuryo.YearMonth.addMonths_years : ∀ (ym : Ritsuryo.YearMonth), 1 ≤ ym.month → ym.month ≤ 12 → ∀ (n : Nat), ym.addMonths (12 * n) = { year := ym.year + ↑n, month := ym.month }
+Ritsuryo.YearMonth.daysInMonth : Ritsuryo.YearMonth → Nat
+Ritsuryo.YearMonth.firstDay : Ritsuryo.YearMonth → Ritsuryo.Date
+Ritsuryo.YearMonth.index : Ritsuryo.YearMonth → Int
+Ritsuryo.YearMonth.index_ofIndex : ∀ (k : Int), (Ritsuryo.YearMonth.ofIndex k).index = k
+Ritsuryo.YearMonth.lastDay : Ritsuryo.YearMonth → Ritsuryo.Date
+Ritsuryo.YearMonth.mk : Int → Nat → Ritsuryo.YearMonth
+Ritsuryo.YearMonth.mk.inj : ∀ {year : Int} {month : Nat} {year_1 : Int} {month_1 : Nat}, { year := year, month := month } = { year := year_1, month := month_1 } → year = year_1 ∧ month = month_1
+Ritsuryo.YearMonth.mk.injEq : ∀ (year : Int) (month : Nat) (year_1 : Int) (month_1 : Nat), ({ year := year, month := month } = { year := year_1, month := month_1 }) = (year = year_1 ∧ month = month_1)
+Ritsuryo.YearMonth.mk.sizeOf_spec : ∀ (year : Int) (month : Nat), sizeOf { year := year, month := month } = 1 + sizeOf year + sizeOf month
+Ritsuryo.YearMonth.next : Ritsuryo.YearMonth → Ritsuryo.YearMonth
+Ritsuryo.YearMonth.next_addMonths : ∀ (ym : Ritsuryo.YearMonth), 1 ≤ ym.month → ym.month ≤ 12 → ∀ (n : Nat), ym.next.addMonths n = ym.addMonths (n + 1)
+Ritsuryo.YearMonth.next_ofIndex : ∀ (k : Int), (Ritsuryo.YearMonth.ofIndex k).next = Ritsuryo.YearMonth.ofIndex (k + 1)
+Ritsuryo.YearMonth.ofIndex : Int → Ritsuryo.YearMonth
+Ritsuryo.YearMonth.ofIndex_index : ∀ (ym : Ritsuryo.YearMonth), 1 ≤ ym.month → ym.month ≤ 12 → Ritsuryo.YearMonth.ofIndex ym.index = ym
+Ritsuryo.YearMonth.ofIndex_valid : ∀ (k : Int), 1 ≤ (Ritsuryo.YearMonth.ofIndex k).month ∧ (Ritsuryo.YearMonth.ofIndex k).month ≤ 12
+Ritsuryo.basisEntries : Environment → Array Ritsuryo.BasisEntry
+Ritsuryo.basisExt : SimplePersistentEnvExtension Ritsuryo.BasisEntry (Array Ritsuryo.BasisEntry)
+Ritsuryo.laws : List Ritsuryo.Law
+Ritsuryo.proofIdExt : SimplePersistentEnvExtension (Name × String) (Array (Name × String))
+Ritsuryo.proofIds : Environment → Array (Name × String)
+Ritsuryo.specDecls : Environment → Array Name
+Ritsuryo.specExt : SimplePersistentEnvExtension Name (Array Name)
+
+ritsuryo 0.5.1
+--output --debug --version --describe --help -h --no-file-uri help
+period compute-expiry --event-date --days --weeks --months --years --rule --start-at-midnight --rollover-rule --holiday-classes --assume-no-trade-custom --new-year-general-holiday
+period compute-rollover --date --rollover-rule --holiday-classes --assume-no-trade-custom --new-year-general-holiday
+age get-attainment-date --birth-date --age
+age compute-age --birth-date --as-of
+holiday list-holidays --year
+holiday check-holiday --date --holiday-classes --new-year-general-holiday
+deadline compute-appeal-deadline --served-date
+deadline compute-final-appeal-deadline --served-date
+deadline compute-immediate-appeal-deadline --notified-date
+deadline get-income-tax-return-deadline --tax-year
+income-tax compute-tax --tax-year --taxable-income --taxable-retirement-income --taxable-timber-income
+inheritance-tax compute-total-tax --taxable-value-total --spouse --biological-children --adopted-children --ascendants --full-siblings --half-siblings
+inheritance-tax compute-statutory-shares --spouse --biological-children --adopted-children --ascendants --full-siblings --half-siblings
+consumption-tax compute-invoice-tax --items --price-basis --rounding
+delinquency-tax compute-tax --tax --legal-due-date --due-date --payment-date --special-base-rates
+interest-tax compute-tax --tax --from-date --to-date --special-base-rates
+penalty-tax compute-tax --kind --timing --tax --prior-tax --timely-tax --fraud --repeated

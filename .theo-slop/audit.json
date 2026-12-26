@@ -1,0 +1,57 @@
+{
+  "base": "d4a84a673429071ed0142ef3591284b8376cf794",
+  "stage": 1,
+  "scope": "Full-file scan of 69 Lean and 5 Python files including generated sources, plus Makefile, Nix, TOML and all workflows. Python AST and five-line duplicate windows supplement native checks.",
+  "negative": "No unconditional pass in normal test mode, redundant wrapper, dead legacy path or fixed sleep identified. Generated tables, statutory quotations and independent specification implementations are intentional.",
+  "findings": [
+    {
+      "id": "S1",
+      "category": "test bug",
+      "location": "scripts/test_cli.py:765-783",
+      "title": "Optimized Python drops value checks",
+      "evidence": "With the expected invoice total changed in memory from 143 to 144, normal Python reports 188 passes and 2 failures (exit 1). Python -O removes the assertions and reports 190 passes (exit 0). Use explicit comparisons if optimized runs are supported."
+    },
+    {
+      "id": "S2",
+      "category": "redundant condition",
+      "location": "scripts/lint.py:81-84",
+      "title": "Line comment guard always succeeds",
+      "evidence": "The slice starts with two hyphens, so any non-whitespace test succeeds on its first character. Check ordinary and indented comments against lean_doc_exempt_lines."
+    },
+    {
+      "id": "S3",
+      "category": "redundant condition",
+      "location": "Ritsuryo/Cli/Core.lean:288-302",
+      "title": "Decimal width is checked twice",
+      "evidence": "validDecimal already requires exactly one fractional digit. After its guard, parseTenths splits the same string again and repeats that length check. Compare integer, one-digit and two-digit fractional inputs."
+    },
+    {
+      "id": "S4",
+      "category": "duplicated logic",
+      "location": "Ritsuryo/Period/Proofs/Civil.lean:143-156",
+      "title": "Month and year proof branches match",
+      "evidence": "Both branches use the same six tactics with hlm and hv. Verify a shared branch against both constructor goals with Lean before consolidation."
+    },
+    {
+      "id": "S5",
+      "category": "duplicated logic",
+      "location": ".github/workflows/release.yml:106-120,201-215",
+      "title": "Elan installation steps match",
+      "evidence": "The target selection, digest check and installer commands are identical. Each isolated runner needs its own installation. Compare both blocks byte for byte before considering a shared script."
+    },
+    {
+      "id": "S6",
+      "category": "repetitive comment",
+      "location": "scripts/test_cli.py:815-823",
+      "title": "The stdin comment repeats the test",
+      "evidence": "The comment names the pipe and URI already present in the invocation and test label. The test checks real output and remains useful."
+    },
+    {
+      "id": "S7",
+      "category": "duplicated computation",
+      "location": "TaxCliffs.lean:16-20",
+      "title": "Adjacent pairs share a tax value",
+      "evidence": "largeJump at Ritsuryo/Experiments/BasicDeduction2025.lean:103-104 computes both endpoints. The next pair reuses the same income as its lower endpoint. See 10wh.md for the full-range comparison."
+    }
+  ]
+}
