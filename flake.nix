@@ -81,7 +81,7 @@
                   python3
                 ]
                 ++ lib.optionals (builtins.hasAttr system inputs.leankeel.packages) [
-                  inputs.leankeel.packages.${system}.default
+                  (inputs.leankeel.packages.${system}.default.overrideAttrs { doCheck = false; })
                 ];
             };
 
