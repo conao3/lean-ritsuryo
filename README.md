@@ -8,7 +8,7 @@
   <a href="https://github.com/conao3/lean-ritsuryo/releases/latest"><img src="https://img.shields.io/github/v/release/conao3/lean-ritsuryo" alt="Latest release"></a>
   <a href="https://github.com/conao3/lean-ritsuryo/actions/workflows/ci.yml"><img src="https://github.com/conao3/lean-ritsuryo/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/lean-ritsuryo" alt="License: Apache-2.0"></a>
-  <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean-v4.35.0-blue" alt="Lean v4.35.0"></a>
+  <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean-v4.37.1-blue" alt="Lean v4.37.1"></a>
   <a href="https://github.com/conao3/lean-ritsuryo/stargazers"><img src="https://img.shields.io/github/stars/conao3/lean-ritsuryo?style=flat" alt="GitHub stars"></a>
 </p>
 
